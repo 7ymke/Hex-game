@@ -1,5 +1,5 @@
-"""Składa wyrenderowane PNG w zasoby gry: atlas kafelków + ikony.
-Użycie: python pack.py KATALOG_KAFELKÓW KATALOG_IKON KATALOG_PROJEKTU"""
+"""Składa wyrenderowane PNG w zasoby gry: atlas kafelków + pionek.
+Użycie: python pack.py KATALOG_KAFELKÓW KATALOG_PIONKA KATALOG_PROJEKTU"""
 import glob
 import os
 import sys
@@ -48,9 +48,4 @@ for f in glob.glob(os.path.join(props_dir, "*.png")):
     im = Image.open(f).convert("RGBA")
     im = im.crop(im.getbbox())
     name = os.path.basename(f)[:-4]
-    if name != "meeple":
-        s = max(im.size)
-        sq = Image.new("RGBA", (s, s))
-        sq.paste(im, ((s - im.width) // 2, (s - im.height) // 2))
-        im = sq.resize((96, 96), Image.LANCZOS)
     im.save(project + "/assets/icons/%s.png" % name, optimize=True)

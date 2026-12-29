@@ -1,7 +1,7 @@
 class_name GameIcons
 extends RefCounted
-## Jedno miejsce z ikonami gry - renderowane ikony surowców (assets/icons/*.png,
-## z tools/art/render_props.py) i białe ikony interfejsu (assets/icons/ui/*.svg,
+## Jedno miejsce z ikonami gry - rysowane ikony surowców (assets/icons/*.png,
+## z tools/art/draw_icons.py) i białe ikony interfejsu (assets/icons/ui/*.svg,
 ## Tabler Icons, MIT), barwione kolorem w miejscu użycia.
 
 const RESOURCES = {

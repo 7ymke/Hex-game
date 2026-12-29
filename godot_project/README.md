@@ -338,7 +338,7 @@ godot_project/
 │                                 # rysowane cząsteczki (śnieg/żar/liście)
 ├── assets/
 │   ├── map/                     # atlas kafelków + plansza (renderowane)
-│   ├── icons/                   # ikony surowców/pionka (render), icons/ui/ -
+│   ├── icons/                   # ikony surowców (rysowane), pionek, icons/ui/ -
 │   │                             # Tabler Icons (MIT, licencja obok)
 │   ├── ui/                      # tekstury drewna/pergaminu/przycisków
 │   ├── menu/title.webp          # diorama z ekranu głównego
@@ -360,8 +360,9 @@ pip install numpy scipy pillow bpy
 python tools/generate_map.py countries-10m.json .      # data/map_data.json
 python tools/art/make_backdrop.py countries-10m.json czcionka.ttf .
 python tools/art/render_tiles.py kafelki/ [regex]      # PNG kafelków
-python tools/art/render_props.py ikony/                # ikony, pionek
-python tools/art/pack.py kafelki/ ikony/ .             # atlas + ikony
+python tools/art/render_props.py pionek/               # pionek
+python tools/art/draw_icons.py .                       # ikony surowców (Chromium)
+python tools/art/pack.py kafelki/ pionek/ .            # atlas + pionek
 python tools/art/make_ui.py .                          # tekstury interfejsu
 python tools/art/render_menu.py tlo.png                # tło menu
 ```
@@ -894,6 +895,14 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
 średnio 10 km od prawdziwego miejsca, najdalej 20 km (heks ma ok. 28 km).
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
+
+- **Rysowane ikony surowców zamiast modeli 3D** (na życzenie: "jeszcze nie
+  bardzo podobają mi się te modele zasobów, czy możesz zrobić je jako obrazki
+  lub zrobić jakiś lepszy model?"). Dziewięć ikon (7 surowców, pieniądze,
+  prestiż) z grubym konturem i płaskim cieniowaniem, opisanych jako SVG w
+  `tools/art/draw_icons.py`. Każda ma własną sylwetkę: miedź to sztabki, a
+  nikiel kryształy na skale (wcześniej różniły się tylko kolorem), ropa to
+  czerwona beczka z wyciekiem, żywność to chleb z kłosami.
 
 - **Smugi wiatru** (na życzenie: "możesz dodać jeszcze takie paski białe aby
   wyglądało że jest wiatr"). Białe, falujące linie, co trzecia z zawijasem,
