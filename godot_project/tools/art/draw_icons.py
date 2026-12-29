@@ -5,10 +5,16 @@ Użycie: python draw_icons.py KATALOG_PROJEKTU [KATALOG_WYNIKU]
 
 Każda ikona to funkcja składająca SVG 128x128. Najpierw rysowana jest gruba,
 ciemna sylwetka wszystkich kształtów, na niej same kształty z cieńszą kreską -
-stąd jednolity kontur na zewnątrz i lżejsze linie w środku."""
+stąd jednolity kontur na zewnątrz i lżejsze linie w środku.
+
+Na końcu `fit()` przycina rysunek do jego krawędzi i skaluje tak, żeby każda
+ikona zajmowała tyle samo miejsca i stała na środku - współrzędne w funkcjach
+nie muszą więc idealnie wypełniać kwadratu, ważne tylko, żeby rysunek był
+mniej więcej tak wysoki jak szeroki."""
 import base64
 import math
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -18,6 +24,9 @@ from PIL import Image
 INK = "#2b1709"
 OUTER, INNER = 9, 3.2
 SIZE = 192
+EXTENT = 178      # średnia (geometryczna) szerokości i wysokości rysunku
+MAX_SIDE = 188    # dłuższy bok nie wychodzi poza ikonę
+SUPERSAMPLE = 4
 _parts = []   # (ścieżka, kolor, [(ścieżka, kolor)], grubość kreski)
 
 
@@ -52,7 +61,25 @@ def svg():
         if line:
             out.append('<path d="%s" fill="none" stroke="%s" stroke-width="%s"/>' % (d, INK, line))
     _parts.clear()
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 134 134" stroke-linejoin="round" stroke-linecap="round">%s</svg>' % "".join(out)
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 160 160" stroke-linejoin="round" stroke-linecap="round">%s</svg>' % "".join(out)
+
+
+def widen(d, k):
+    """Rozciąga ścieżkę M/L/C w poziomie wokół osi x = 64."""
+    return re.sub(r"(-?[\d.]+) (-?[\d.]+)", lambda m: "%.1f %s" % (64 + (float(m[1]) - 64) * k, m[2]), d)
+
+
+def fit(image):
+    """Jednakowy rozmiar na oko: pełna bryła (beczka) wydaje się większa niż
+    gwiazda o tych samych wymiarach, więc jest odrobinę mniejsza."""
+    image = image.crop(image.getchannel("A").getbbox())
+    w, h = image.size
+    filled = sum(image.getchannel("A").histogram()[128:]) / (w * h)
+    scale = min(EXTENT / math.sqrt(w * h) * (0.72 / filled) ** 0.15, MAX_SIDE / max(w, h))
+    image = image.resize((round(w * scale), round(h * scale)), Image.LANCZOS)
+    canvas = Image.new("RGBA", (SIZE, SIZE))
+    canvas.paste(image, ((SIZE - image.width) // 2, (SIZE - image.height) // 2))
+    return canvas
 
 
 def f(d, color, opacity=1.0):
@@ -83,7 +110,7 @@ def rock(pts, dark, light, top=.5, shift=(-3, -5)):
 
 
 def ingot(x, y, base, light, dark):
-    w, h, dx, dy, t = 57, 30, 12, 14, 6
+    w, h, dx, dy, t = 55, 41, 12, 17, 7
     front = [(x, y), (x + w, y), (x + w - t, y - h), (x + t, y - h)]
     top = [front[3], front[2], (x + w - t + dx - 3, y - h - dy), (x + t + dx + 3, y - h - dy)]
     side = [front[1], (x + w + dx - 2, y - dy), top[2], front[2]]
@@ -101,7 +128,7 @@ def sparkle(x, y, r):
 
 
 def wood():
-    dx, dy, r = 37, -22, 21
+    dx, dy, r = 32, -31, 21
     ux, uy = dx / math.hypot(dx, dy), dy / math.hypot(dx, dy)
     for cx, cy in ((24, 101), (67, 101), (45.5, 64)):
         a, b = (cx - uy * r * -1, cy + ux * r * -1), (cx + uy * r * -1, cy - ux * r * -1)
@@ -136,9 +163,9 @@ def food():
 
 def copper():
     c = ("#e2743a", "#ffb27d", "#a3441c")
-    ingot(1, 118, *c)
-    ingot(58, 118, *c)
-    ingot(29, 81, *c)
+    ingot(1, 122, *c)
+    ingot(56, 122, *c)
+    ingot(28, 73, *c)
 
 
 def coal():
@@ -169,28 +196,28 @@ def nickel():
 
 
 def gas():
-    flame = "M66 3C70 30 107 46 107 82C107 107 88 123 64 123C40 123 21 107 21 83C21 65 33 56 36 39C43 46 48 52 50 60C56 42 52 22 66 3Z"
+    flame = widen("M66 3C70 30 107 46 107 82C107 107 88 123 64 123C40 123 21 107 21 83C21 65 33 56 36 39C43 46 48 52 50 60C56 42 52 22 66 3Z", 1.24)
     shape(flame, "#2c7be5", [
-        f("M66 3C70 30 107 46 107 82C107 107 88 123 64 123C84 112 94 98 92 80C90 56 66 40 66 3Z", "#1b55b8"),
-        s("M29 84C29 70 37 62 40 52", "#7cc0ff", 4.5),
-        f("M67 42C70 60 91 68 91 91C91 108 79 118 64 118C48 118 37 108 37 93C37 80 46 75 49 66C54 71 57 75 58 80C62 68 60 56 67 42Z", "#4fc0ff"),
-        f("M64 72C68 84 79 90 79 102C79 112 72 118 64 118C55 118 49 112 49 103C49 92 60 86 64 72Z", "#c9f4ff"),
+        f(widen("M66 3C70 30 107 46 107 82C107 107 88 123 64 123C84 112 94 98 92 80C90 56 66 40 66 3Z", 1.24), "#1b55b8"),
+        s(widen("M29 84C29 70 37 62 40 52", 1.24), "#7cc0ff", 4.5),
+        f(widen("M67 42C70 60 91 68 91 91C91 108 79 118 64 118C48 118 37 108 37 93C37 80 46 75 49 66C54 71 57 75 58 80C62 68 60 56 67 42Z", 1.24), "#4fc0ff"),
+        f(widen("M64 72C68 84 79 90 79 102C79 112 72 118 64 118C55 118 49 112 49 103C49 92 60 86 64 72Z", 1.24), "#c9f4ff"),
         f(ellipse(64, 109, 8, 8), "#ffffff")])
 
 
 def oil():
-    top, bot, rx, ry = 27, 105, 40, 14
+    top, bot, rx, ry = 27, 105, 48, 16
     body = "M%d %dL%d %dA%d %d 0 0 0 %d %dL%d %dZ" % (64 - rx, top, 64 - rx, bot, rx, ry, 64 + rx, bot, 64 + rx, top)
     arc = lambda y: "M%d %dA%d %d 0 0 0 %d %d" % (64 - rx, y, rx, ry, 64 + rx, y)
-    shades = [f("M82 0H128V128H82Z", "#a32a1f"), f("M97 0H128V128H97Z", "#7c1d17"),
-              f("M31 0H41V128H31Z", "#ff9a78"), f("M44 0H47V128H44Z", "#ff9a78")]
+    shades = [f("M86 0H128V128H86Z", "#a32a1f"), f("M103 0H128V128H103Z", "#7c1d17"),
+              f("M24 0H36V128H24Z", "#ff9a78"), f("M40 0H44V128H40Z", "#ff9a78")]
     for y in (55, 82):
         shades += [s(arc(y), INK, 9), s(arc(y), "#e8604a", 4)]
     shape(body, "#d8412f", shades)
     shape(ellipse(64, top, rx, ry), "#f0705a", [f(ellipse(64, top + 2, rx - 7, ry - 4), "#8d231b")])
     goo = ("M33 27C36 17 92 17 95 27C97 34 92 37 90 40L90 60C90 68 79 68 79 60L79 50C79 44 72 44 72 50L72 78"
            "C72 87 58 87 58 78L58 54C58 47 50 47 50 53C50 60 40 60 40 52L40 38C36 35 32 33 33 27Z")
-    shape(goo, "#262233", [s("M42 27C50 22 72 21 82 24", "#8b86ad", 4), s("M63 52L63 76", "#6a6590", 4), s("M84 44L84 58", "#6a6590", 3.4)], 2.4)
+    shape(widen(goo, 1.2), "#262233", [s(widen("M42 27C50 22 72 21 82 24", 1.2), "#8b86ad", 4), s(widen("M63 52L63 76", 1.2), "#6a6590", 4), s(widen("M84 44L84 58", 1.2), "#6a6590", 3.4)], 2.4)
 
 
 def coin(cx, cy, rx, ry, h):
@@ -201,15 +228,15 @@ def coin(cx, cy, rx, ry, h):
 
 
 def money():
-    for i in range(5):
-        coin(36, 98 - i * 14, 33, 13, 12)
-    cx, cy, r = 80, 80, 38
+    for i in range(7):
+        coin(37, 106 - i * 14, 34, 14, 12)
+    cx, cy, r = 82, 80, 41
     shape(ellipse(cx + 5, cy + 3, r), "#b26c0f")
     shape(ellipse(cx, cy, r), "#ffc93c", [
-        f("M%d %dA38 38 0 0 1 %d %dL%d %dZ" % (cx + 28, cy - 28, cx - 28, cy + 28, cx + 40, cy + 60), "#f0a822"),
+        f("M%d %dA41 41 0 0 1 %d %dL%d %dZ" % (cx + 28, cy - 28, cx - 28, cy + 28, cx + 40, cy + 60), "#f0a822"),
         s(ellipse(cx, cy, r - 8.5), "#c97f12", 3),
         s("M%d %dA32 32 0 0 1 %d %d" % (cx - 34, cy - 2, cx - 4, cy - 34), "#fff3b5", 4),
-        '<text x="%d" y="%d" text-anchor="middle" font-family="P" font-size="35" fill="#8a4d08">zł</text>' % (cx, cy + 12)])
+        '<text x="%d" y="%d" text-anchor="middle" font-family="P" font-size="38" fill="#8a4d08">zł</text>' % (cx, cy + 13)])
 
 
 def prestige():
@@ -235,15 +262,16 @@ if __name__ == "__main__":
     project = os.path.abspath(sys.argv[1])
     out = os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else project + "/assets/icons"
     font = base64.b64encode(open(project + "/assets/fonts/PaytoneOne-Regular.ttf", "rb").read()).decode()
+    big = SIZE * SUPERSAMPLE
     for icon in ICONS:
         icon()
         with tempfile.TemporaryDirectory() as tmp:
             with open(tmp + "/icon.html", "w", encoding="utf-8") as page:
                 page.write("<!DOCTYPE html><meta charset=utf-8><style>@font-face{font-family:P;src:url(data:font/ttf;base64,%s)}"
-                           "*{margin:0}body{overflow:hidden}svg{width:%dpx;height:%dpx;display:block}</style>%s" % (font, SIZE, SIZE, svg()))
+                           "*{margin:0}body{overflow:hidden}svg{width:%dpx;height:%dpx;display:block}</style>%s" % (font, big, big, svg()))
             subprocess.run([os.environ.get("CHROMIUM", "chromium"), "--headless", "--disable-background-networking", "--no-sandbox", "--user-data-dir=" + tmp,
-                            "--default-background-color=00000000", "--force-device-scale-factor=1", "--window-size=600,600",
+                            "--default-background-color=00000000", "--force-device-scale-factor=1", "--window-size=%d,%d" % (big, big + 300),
                             "--screenshot=%s/icon.png" % tmp, "file://%s/icon.html" % tmp],
                            check=True, stderr=subprocess.DEVNULL)
-            # Okno bywa niższe niż --window-size, stąd zapas i przycięcie.
-            Image.open(tmp + "/icon.png").crop((0, 0, SIZE, SIZE)).save("%s/%s.png" % (out, icon.__name__), optimize=True)
+            # Okno bywa niższe niż --window-size, stąd zapas wysokości i przycięcie.
+            fit(Image.open(tmp + "/icon.png").convert("RGBA").crop((0, 0, big, big))).save("%s/%s.png" % (out, icon.__name__), optimize=True)

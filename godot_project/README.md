@@ -946,6 +946,9 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
   nikiel kryształy na skale (wcześniej różniły się tylko kolorem), ropa to
   czerwona beczka z wyciekiem, żywność to jabłko (najpierw był chleb z
   kłosami, zmieniony na życzenie: "zmień food icon").
+  Wszystkie zajmują tyle samo miejsca i stoją na środku kwadratu (na życzenie:
+  "Zró aby wszystkie ikony były tego samego rozmiaru") - pilnuje tego `fit()`
+  na końcu skryptu, więc dotyczy to też ikon dodanych później.
 
 - **Smugi wiatru** (na życzenie: "możesz dodać jeszcze takie paski białe aby
   wyglądało że jest wiatr"). Białe, falujące linie, co trzecia z zawijasem,

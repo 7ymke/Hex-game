@@ -1494,7 +1494,7 @@ func _build_building_preview_row(building: Building) -> Control:
 	prestige_label.add_theme_font_size_override("font_size", 15)
 	prestige_label.add_theme_color_override("font_color", Palette.GOLD_BRIGHT)
 	top_row.add_child(prestige_label)
-	top_row.add_child(GameIcons.rect(GameIcons.PRESTIGE, 20))
+	top_row.add_child(GameIcons.rect(GameIcons.PRESTIGE, 21))
 
 	if unlocked:
 		var done_row = HBoxContainer.new()
