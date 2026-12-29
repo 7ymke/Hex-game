@@ -118,6 +118,10 @@ var _border_corners: Array[Vector2] = []
 
 
 
+## The mist layer - also asked by the weather where it may draw particles.
+var fog_view: FogOfWarView
+
+
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_prepare_layout()
@@ -132,7 +136,7 @@ func _ready() -> void:
 
 	_add_cloud_shadows()
 
-	var fog_view = FogOfWarView.new()
+	fog_view = FogOfWarView.new()
 	fog_view.map_view = self
 	add_child(fog_view)
 

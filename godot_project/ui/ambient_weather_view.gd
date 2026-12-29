@@ -31,11 +31,18 @@ extends Control
 ##
 ## Trzy "warstwy głębi" (`_depths`): bliższe cząsteczki są większe, szybsze i
 ## wyraźniejsze, dalsze małe i blade.
+##
+## Cząsteczki widać WYŁĄCZNIE nad odkrytym terenem ("zrób aby particles
+## (liście) nie generowały się nad fog of war") - lecą dalej, ale nad mgłą
+## gasną do zera (`FogOfWarView.clearness_at()`), płynnie na jej krawędzi.
 
 enum Mode { NONE, SNOW, EMBER, LEAVES }
 
 const COUNTS = {Mode.NONE: 0, Mode.SNOW: 130, Mode.EMBER: 45, Mode.LEAVES: 26}
 const LEAF_COLORS = [Color(0.85, 0.45, 0.13), Color(0.92, 0.66, 0.18), Color(0.70, 0.27, 0.12)]
+
+## Mapa, nad którą pada - ustawiana przez game_map_controller.gd.
+var map_view: HexMapView
 
 var _mode: Mode = Mode.NONE
 var _positions: PackedVector2Array = []
@@ -140,17 +147,21 @@ func _wrap_particle(i: int, viewport_size: Vector2) -> void:
 
 
 func _draw() -> void:
+	var screen_to_map = map_view.get_global_transform_with_canvas().affine_inverse()
 	for i in range(_positions.size()):
+		var clearness = map_view.fog_view.clearness_at(screen_to_map * _positions[i])
+		if clearness <= 0.0:
+			continue
 		var depth = _depths[i]
 		match _mode:
 			Mode.SNOW:
-				_draw_dot(_positions[i], lerpf(2.0, 6.5, depth * depth), Color(1, 1, 1, lerpf(0.45, 0.95, depth)))
+				_draw_dot(_positions[i], lerpf(2.0, 6.5, depth * depth), Color(1, 1, 1, lerpf(0.45, 0.95, depth) * clearness))
 			Mode.EMBER:
 				var flicker = 0.65 + 0.35 * sin(_time * 5.0 + _phases[i] * 3.0)
-				_draw_dot(_positions[i], lerpf(5.0, 13.0, depth), Color(1.0, 0.45, 0.10, 0.28 * flicker))
-				_draw_dot(_positions[i], lerpf(1.6, 4.0, depth), Color(1.0, 0.85, 0.45, flicker))
+				_draw_dot(_positions[i], lerpf(5.0, 13.0, depth), Color(1.0, 0.45, 0.10, 0.28 * flicker * clearness))
+				_draw_dot(_positions[i], lerpf(1.6, 4.0, depth), Color(1.0, 0.85, 0.45, flicker * clearness))
 			Mode.LEAVES:
-				_draw_leaf(i, lerpf(5.0, 10.0, depth))
+				_draw_leaf(i, lerpf(5.0, 10.0, depth), clearness)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -159,10 +170,10 @@ func _draw_dot(center: Vector2, radius: float, color: Color) -> void:
 
 
 ## Liść to romb z ogonkiem; zmienna szerokość udaje obracanie się w locie.
-func _draw_leaf(i: int, length: float) -> void:
+func _draw_leaf(i: int, length: float, alpha: float) -> void:
 	var spin = _time * 1.6 + _phases[i]
 	draw_set_transform(_positions[i], spin * 0.5, Vector2(1.0, 0.35 + 0.65 * absf(sin(spin))))
-	var color = LEAF_COLORS[i % LEAF_COLORS.size()]
+	var color = Color(LEAF_COLORS[i % LEAF_COLORS.size()], alpha)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-length, 0), Vector2(-length * 0.2, -length * 0.55), Vector2(length, 0), Vector2(-length * 0.2, length * 0.55),
 	]), color)

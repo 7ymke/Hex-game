@@ -111,13 +111,41 @@ func _process(delta: float) -> void:
 		_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
+## Jak bardzo punkt mapy jest wolny od mgły: 1 = czysto, 0 = pod chmurami.
+## Liczy to samo co maska (te same plamy odkrytych pól), tylko dla jednego
+## punktu i bez strzępienia szumem - do efektów, które mają się nie pokazywać
+## nad mgłą (ui/ambient_weather_view.gd).
+func clearness_at(point: Vector2) -> float:
+	var coord = HexGridUtils.pixel_to_offset(point, GameBalance.HEX_SIZE)
+	var hex = MapData.get_hex_at(coord.x, coord.y)
+	if hex == null or _reveal.get(hex.hex_id, 0.0) <= 0.0:
+		return 0.0
+	var covered = 1.0 - _stamp_alpha(hex.hex_id, point)
+	for neighbor in MapData.get_neighbors(hex.hex_id):
+		covered *= 1.0 - _stamp_alpha(neighbor.hex_id, point)
+	return 1.0 - smoothstep(0.12, 0.40, covered)
+
+
+## Rozmiar plamy pola odkrytego w stopniu `amount` (0..1), w pikselach mapy.
+static func _stamp_radius(amount: float) -> Vector2:
+	var full = Vector2(HexGridUtils.GEO_SCALE_X, HexGridUtils.GEO_SCALE_Y) * GameBalance.HEX_SIZE * STAMP_RADIUS
+	return full * lerpf(0.5, 1.0, smoothstep(0.0, 1.0, amount))
+
+
+func _stamp_alpha(hex_id: String, point: Vector2) -> float:
+	var amount = _reveal.get(hex_id, 0.0)
+	if amount <= 0.0:
+		return 0.0
+	var distance = ((point - map_view.center_of(hex_id)) / _stamp_radius(amount)).length()
+	return _stamp.gradient.sample(minf(distance, 1.0)).a * smoothstep(0.0, 1.0, amount)
+
+
 func _paint_mask() -> void:
 	_painter.draw_rect(Rect2(Vector2.ZERO, Vector2(_viewport.size)), Color.WHITE)
-	var radius = Vector2(HexGridUtils.GEO_SCALE_X, HexGridUtils.GEO_SCALE_Y) * GameBalance.HEX_SIZE * STAMP_RADIUS
 	for hex in map_view.hexes_in_draw_order():
 		var amount = _reveal.get(hex.hex_id, 0.0)
 		if amount <= 0.0:
 			continue
-		var size = radius * MASK_SCALE * lerpf(0.5, 1.0, smoothstep(0.0, 1.0, amount))
+		var size = _stamp_radius(amount) * MASK_SCALE
 		var center = (map_view.center_of(hex.hex_id) - _mask_rect.position) * MASK_SCALE
 		_painter.draw_texture_rect(_stamp, Rect2(center - size, size * 2.0), false, Color(1, 1, 1, smoothstep(0.0, 1.0, amount)))

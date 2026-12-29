@@ -221,6 +221,8 @@ var _active_market_resource: HexData.ResourceType = HexData.ResourceType.NONE
 
 
 func _ready() -> void:
+	ambient_weather_view.map_view = hex_map_view
+
 	# SaveManager.pending_load_data (ustawione przez scenes/main_menu.gd przed
 	# zmianą sceny, analogicznie do GameSetup.selected_player_ids) - puste,
 	# jeśli gracz wybrał "Nowa gra" (albo main.tscn uruchomiono wprost, z

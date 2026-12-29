@@ -895,6 +895,12 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
 
+- **Cząsteczki pogody tylko nad odkrytym terenem** (na życzenie: "zrób aby
+  particles (liście) nie generowały się nad fog of war"). Dotyczy liści, śniegu
+  i żaru: `FogOfWarView.clearness_at()` mówi, czy punkt mapy jest spod mgły
+  odsłonięty (te same plamy co maska mgły), a `AmbientWeatherView` rysuje
+  cząsteczkę z taką właśnie widocznością - na krawędzi mgły gaśnie płynnie.
+
 - **Nowa mapa z prawdziwej geografii + chmury jako mgła wojny** (na życzenie:
   "możesz też zrobić własną od nowa mapę w takim samym typie pliku co już mamy
   w grze. Postaraj się aby każda ważny obiekt który jest w polsce typu: park
