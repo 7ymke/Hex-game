@@ -895,6 +895,12 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
 
+- **Smugi wiatru** (na życzenie: "możesz dodać jeszcze takie paski białe aby
+  wyglądało że jest wiatr"). Białe, falujące linie, co trzecia z zawijasem,
+  przelatują nad mapą przez cały rok (jesienią częściej) w tę samą stronę co
+  liście i śnieg. Rysuje je `AmbientWeatherView` niezależnie od trybu pogody;
+  tak jak cząsteczki, nie pokazują się nad mgłą.
+
 - **Cząsteczki pogody tylko nad odkrytym terenem** (na życzenie: "zrób aby
   particles (liście) nie generowały się nad fog of war"). Dotyczy liści, śniegu
   i żaru: `FogOfWarView.clearness_at()` mówi, czy punkt mapy jest spod mgły

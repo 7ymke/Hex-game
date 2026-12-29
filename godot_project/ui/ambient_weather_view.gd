@@ -27,7 +27,7 @@ extends Control
 ## 2. W przeciwnym razie: zima (ta sama pora roku co "Sezonowa szata mapy",
 ##    `TurnManager.get_current_season()`) -> opadający śnieg (SNOW).
 ## 3. Jesień -> pojedyncze spadające liście (LEAVES).
-## 4. W przeciwnym razie: brak efektu (NONE).
+## 4. W przeciwnym razie: brak cząsteczek (NONE) - zostaje sam wiatr.
 ##
 ## Trzy "warstwy głębi" (`_depths`): bliższe cząsteczki są większe, szybsze i
 ## wyraźniejsze, dalsze małe i blade.
@@ -35,11 +35,27 @@ extends Control
 ## Cząsteczki widać WYŁĄCZNIE nad odkrytym terenem ("zrób aby particles
 ## (liście) nie generowały się nad fog of war") - lecą dalej, ale nad mgłą
 ## gasną do zera (`FogOfWarView.clearness_at()`), płynnie na jej krawędzi.
+##
+## Niezależnie od trybu, przez cały rok, nad mapą przelatują białe smugi
+## wiatru ("dodać jeszcze takie paski białe aby wyglądało że jest wiatr"):
+## falujące linie, część z zawijasem, wiejące w tę samą stronę, w którą lecą
+## liście i śnieg. Tor smugi jest zapisany w pikselach MAPY, więc przy
+## przesuwaniu kamery zostaje nad swoim miejscem.
 
 enum Mode { NONE, SNOW, EMBER, LEAVES }
 
 const COUNTS = {Mode.NONE: 0, Mode.SNOW: 130, Mode.EMBER: 45, Mode.LEAVES: 26}
 const LEAF_COLORS = [Color(0.85, 0.45, 0.13), Color(0.92, 0.66, 0.18), Color(0.70, 0.27, 0.12)]
+
+## Średnia przerwa między kolejnymi smugami wiatru, w sekundach (jesienią,
+## gdy lecą liście, wieje częściej).
+const GUST_INTERVAL = 0.9
+const GUST_INTERVAL_AUTUMN = 0.55
+const GUST_SPEED = 330.0          # piksele ekranu na sekundę
+const GUST_STEP = 9.0             # odstęp punktów toru, w pikselach ekranu
+const GUST_VISIBLE_POINTS = 26    # długość widocznej smugi, w punktach toru
+const GUST_LOOP_POINTS = 27       # ile punktów toru zajmuje zawijas
+const GUST_ALPHA = 0.8
 
 ## Mapa, nad którą pada - ustawiana przez game_map_controller.gd.
 var map_view: HexMapView
@@ -51,6 +67,10 @@ var _depths: PackedFloat32Array = []   # 0 = daleko, 1 = blisko
 var _phases: PackedFloat32Array = []   # indywidualne przesunięcie kołysania/migotania
 var _time = 0.0
 var _soft_dot: GradientTexture2D
+## Lecące smugi: {"path": PackedVector2Array (piksele mapy), "head": float
+## (indeks czoła smugi w torze), "width": float}.
+var _gusts: Array[Dictionary] = []
+var _next_gust = 0.4
 
 
 func _ready() -> void:
@@ -78,14 +98,6 @@ func refresh() -> void:
 		return
 	_mode = new_mode
 	_reset_particles()
-	# Bez tego: gdy tryb zmienia się na NONE, _process() od razu wraca (patrz
-	# niżej) i nigdy więcej nie woła queue_redraw() - ostatnia narysowana
-	# klatka (z cząsteczkami) zostawałaby na ekranie NA STAŁE, bo nic by już
-	# nie powiedziało silnikowi, żeby przerysować (i tym samym wyczyścić)
-	# tę warstwę. Jedno jawne wywołanie tutaj gwarantuje, że _draw() odpali
-	# się jeszcze raz zaraz po zmianie trybu, niezależnie od tego, czy
-	# _process() w ogóle je zawoła.
-	queue_redraw()
 
 
 func _pick_mode() -> Mode:
@@ -119,15 +131,60 @@ func _reset_particles() -> void:
 
 
 func _process(delta: float) -> void:
-	if _mode == Mode.NONE:
-		return
 	_time += delta
+	_process_gusts(delta)
 	var viewport_size = get_viewport_rect().size
 	for i in range(_positions.size()):
 		var sway = sin(_time * 1.3 + _phases[i]) * lerpf(8.0, 22.0, _depths[i])
 		_positions[i] += (_velocities[i] + Vector2(sway, 0.0)) * delta
 		_wrap_particle(i, viewport_size)
+	# Co klatkę, także w trybie NONE - inaczej ostatnio narysowane cząsteczki
+	# zostałyby na ekranie na stałe.
 	queue_redraw()
+
+
+func _process_gusts(delta: float) -> void:
+	for gust in _gusts:
+		gust["head"] += GUST_SPEED / GUST_STEP * delta
+	_gusts = _gusts.filter(func(gust): return gust["head"] < gust["path"].size() + GUST_VISIBLE_POINTS)
+	_next_gust -= delta
+	if _next_gust <= 0.0:
+		_next_gust = (GUST_INTERVAL_AUTUMN if _mode == Mode.LEAVES else GUST_INTERVAL) * randf_range(0.5, 1.5)
+		_spawn_gust()
+
+
+## Nowa smuga, której środek toru wypada nad odkrytym terenem. Gdy kilka
+## losowań trafi w mgłę (mało odkrytej mapy), smuga po prostu nie powstaje.
+func _spawn_gust() -> void:
+	var screen_to_map = map_view.get_global_transform_with_canvas().affine_inverse()
+	var viewport_size = get_viewport_rect().size
+	for attempt in range(8):
+		var middle = Vector2(randf(), randf()) * viewport_size
+		if map_view.fog_view.clearness_at(screen_to_map * middle) <= 0.0:
+			continue
+		var path = _make_gust_path()
+		var offset = middle - path[path.size() / 2]
+		for i in range(path.size()):
+			path[i] = screen_to_map * (path[i] + offset)
+		_gusts.append({"path": path, "head": 0.0, "width": randf_range(2.0, 3.4)})
+		return
+
+
+## Tor smugi: krok po kroku z lekko falującym kierunkiem, a w co trzeciej
+## dodatkowo pełny obrót (zawijas) w drugiej połowie.
+func _make_gust_path() -> PackedVector2Array:
+	var count = randi_range(38, 56)
+	var base_angle = randf_range(0.02, 0.22)
+	var phase = randf() * TAU
+	var loop_start = int(count * 0.5) if randf() < 0.34 else -1
+	var total = count + (GUST_LOOP_POINTS if loop_start >= 0 else 0)
+	var path = PackedVector2Array([Vector2.ZERO])
+	for i in range(1, total):
+		var angle = base_angle + 0.28 * sin(phase + i * 0.16)
+		if loop_start >= 0 and i >= loop_start:
+			angle -= TAU * smoothstep(0.0, 1.0, float(i - loop_start) / GUST_LOOP_POINTS)
+		path.append(path[i - 1] + Vector2.from_angle(angle) * GUST_STEP)
+	return path
 
 
 ## Zawija cząsteczkę na przeciwną krawędź ekranu, gdy wyjdzie poza widoczny
@@ -163,6 +220,26 @@ func _draw() -> void:
 			Mode.LEAVES:
 				_draw_leaf(i, lerpf(5.0, 10.0, depth), clearness)
 	draw_set_transform(Vector2.ZERO)
+	for gust in _gusts:
+		_draw_gust(gust, screen_to_map)
+
+
+## Widoczny odcinek toru: najjaśniejszy pośrodku, oba końce zanikają; do tego
+## cała smuga łagodnie pojawia się i gaśnie na początku i końcu toru.
+func _draw_gust(gust: Dictionary, screen_to_map: Transform2D) -> void:
+	var path: PackedVector2Array = gust["path"]
+	var head: float = gust["head"]
+	var map_to_screen = screen_to_map.affine_inverse()
+	var points = PackedVector2Array()
+	var colors = PackedColorArray()
+	for i in range(maxi(0, ceili(head - GUST_VISIBLE_POINTS)), mini(path.size(), floori(head) + 1)):
+		var along = (head - i) / GUST_VISIBLE_POINTS
+		var path_fade = sin(PI * float(i) / (path.size() - 1))
+		var alpha = GUST_ALPHA * sin(PI * along) * minf(1.0, path_fade * 2.0)
+		points.append(map_to_screen * path[i])
+		colors.append(Color(1, 1, 1, alpha * map_view.fog_view.clearness_at(path[i])))
+	if points.size() >= 2:
+		draw_polyline_colors(points, colors, gust["width"], true)
 
 
 func _draw_dot(center: Vector2, radius: float, color: Color) -> void:
