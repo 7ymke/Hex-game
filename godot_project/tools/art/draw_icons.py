@@ -101,9 +101,9 @@ def sparkle(x, y, r):
 
 
 def wood():
-    dx, dy, r = 42, -26, 20
+    dx, dy, r = 37, -22, 21
     ux, uy = dx / math.hypot(dx, dy), dy / math.hypot(dx, dy)
-    for cx, cy in ((25, 82), (64, 102), (47, 54)):
+    for cx, cy in ((24, 101), (67, 101), (45.5, 64)):
         a, b = (cx - uy * r * -1, cy + ux * r * -1), (cx + uy * r * -1, cy - ux * r * -1)
         body = "M%.1f %.1fL%.1f %.1fA%d %d 0 0 1 %.1f %.1fL%.1f %.1fZ" % (*a, a[0] + dx, a[1] + dy, r, r, b[0] + dx, b[1] + dy, *b)
         def along(k, t0, t1):
