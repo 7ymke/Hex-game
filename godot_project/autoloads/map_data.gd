@@ -1,7 +1,7 @@
 extends Node
 ## Autoload: MapData
 ## Wczytuje siatkę heksów z data/map_data.json (wygenerowanego przez
-## tools/convert_kml_to_json.py, Faza 1 planu implementacji) i udostępnia
+## tools/generate_map.py) i udostępnia
 ## dostęp do niej po ID oraz po współrzędnych osiowych.
 
 const MAP_DATA_PATH = "res://data/map_data.json"
@@ -45,7 +45,7 @@ func load_map() -> void:
 ## Budynki znalezione na mapie - cel gry to "znajdowanie budynków na mapie,
 ## żeby je naprawić i dostawać materiały" (sekcja 2.3/3 GDD). `building_dict`
 ## pochodzi z pola "building" w map_data.json, wygenerowanego przez
-## tools/convert_kml_to_json.py (klasyfikacja etykiety KML - gazoport, huta,
+## tools/generate_map.py (dawniej klasyfikacja etykiety KML - gazoport, huta,
 ## kopalnia, zakłady, ale też zwykłe "obszar rolniczy", bo sekcja 6 GDD każe
 ## KAŻDEMU posiadanemu heksowi z zasobem dawać dochód, nie tylko fabrykom).
 ## `null`, jeśli etykieta nie wskazywała na żaden realny obiekt gospodarczy

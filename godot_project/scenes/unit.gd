@@ -15,6 +15,15 @@ extends Node2D
 const CIRCLE_RADIUS = 14.0
 const SELECTION_RING_MARGIN = 6.0
 
+## Domyślny wygląd: drewniany pionek z planszówki (tools/art/render_props.py).
+## Biały render mnożony przez `color`, więc jedna grafika obsługuje wszystkich
+## graczy, a zmiana koloru w player_setup.gd działa od razu.
+const PAWN_TEXTURE = preload("res://assets/icons/meeple.png")
+const PAWN_HEIGHT = 34.0
+## Punkt siatki to środek heksa - pionek stoi stopami nieco poniżej niego.
+const PAWN_FEET = Vector2(0, 17)
+const HOP_HEIGHT = 15.0
+
 @export var player_id: int = -1
 @export var color: Color = Color(0.9, 0.2, 0.2)
 
@@ -72,6 +81,9 @@ var route_destination: String = ""
 ## heads somewhere specific on purpose).
 var auto_annex: bool = false
 
+var _time: float = 0.0
+var _hop: float = 0.0
+
 
 func _ready() -> void:
 	movement_points_current = movement_points_max
@@ -81,19 +93,59 @@ func _ready() -> void:
 	add_to_group("units")
 
 
+func _process(delta: float) -> void:
+	_time += delta
+	if selected or is_moving:
+		queue_redraw()
+
+
 func _draw() -> void:
-	var visual_radius = CIRCLE_RADIUS
-	if sprite_texture != null:
-		visual_radius = _draw_sprite()
-	else:
-		draw_circle(Vector2.ZERO, CIRCLE_RADIUS, color)
-		draw_arc(Vector2.ZERO, CIRCLE_RADIUS, 0.0, TAU, 32, Color.BLACK, 2.0)
+	# Cień na ziemi - zostaje na dole, gdy pionek podskakuje.
+	var shadow = 1.0 - _hop * 0.35
+	_draw_ellipse(PAWN_FEET + Vector2(3, 1), Vector2(15, 6) * shadow, Color(0.05, 0.04, 0.05, 0.4 * shadow))
 
 	if selected:
-		draw_arc(
-			Vector2.ZERO, visual_radius + SELECTION_RING_MARGIN, 0.0, TAU, 32,
-			GameBalance.UNIT_SELECTED_HIGHLIGHT_COLOR, GameBalance.UNIT_SELECTED_HIGHLIGHT_WIDTH
-		)
+		_draw_selection_ring()
+
+	if sprite_texture != null:
+		_draw_sprite()
+	else:
+		_draw_pawn()
+
+
+func _draw_pawn() -> void:
+	var tex_size = PAWN_TEXTURE.get_size()
+	var draw_size = tex_size * (PAWN_HEIGHT / tex_size.y)
+	# Wybrany pionek lekko "oddycha" w miejscu, w ruchu podskakuje po łuku.
+	var bob = 0.0 if is_moving or not selected else 1.6 * absf(sin(_time * 3.2))
+	var rect = Rect2(PAWN_FEET - Vector2(draw_size.x / 2.0, draw_size.y + bob + _hop * HOP_HEIGHT), draw_size)
+	for offset in [Vector2(-1.6, 0), Vector2(1.6, 0), Vector2(0, -1.6), Vector2(0, 1.6), Vector2(-1.1, -1.1), Vector2(1.1, -1.1), Vector2(-1.1, 1.1), Vector2(1.1, 1.1)]:
+		draw_texture_rect(PAWN_TEXTURE, Rect2(rect.position + offset, rect.size), false, Color(color.darkened(0.78), 1.0))
+	draw_texture_rect(PAWN_TEXTURE, rect, false, color.lightened(0.12))
+
+
+## Pierścień na ziemi pod pionkiem: obracające się kreski w perspektywie mapy.
+func _draw_selection_ring() -> void:
+	var radius = Vector2(21, 21 * HexGridUtils.GEO_SCALE_Y / HexGridUtils.GEO_SCALE_X)
+	var segments = 8
+	for pass_index in range(2):
+		for i in range(segments):
+			var points = PackedVector2Array()
+			for k in range(6):
+				var angle = _time * 0.9 + TAU * (i + 0.62 * k / 5.0) / segments
+				points.append(PAWN_FEET + Vector2(cos(angle), sin(angle)) * radius)
+			if pass_index == 0:
+				draw_polyline(points, Color(0.1, 0.06, 0.03, 0.7), GameBalance.UNIT_SELECTED_HIGHLIGHT_WIDTH + 2.5, true)
+			else:
+				draw_polyline(points, GameBalance.UNIT_SELECTED_HIGHLIGHT_COLOR, GameBalance.UNIT_SELECTED_HIGHLIGHT_WIDTH, true)
+
+
+func _draw_ellipse(center: Vector2, radius: Vector2, fill: Color) -> void:
+	var points = PackedVector2Array()
+	for i in range(24):
+		var angle = TAU * i / 24.0
+		points.append(center + Vector2(cos(angle), sin(angle)) * radius)
+	draw_colored_polygon(points, fill)
 
 
 ## Draws `sprite_texture` centered on the unit, scaled to
@@ -108,7 +160,7 @@ func _draw_sprite() -> float:
 	var diameter = GameBalance.UNIT_SPRITE_DIAMETER
 	var scale_factor = diameter / maxf(tex_size.x, tex_size.y)
 	var draw_size = tex_size * scale_factor
-	draw_texture_rect(sprite_texture, Rect2(-draw_size / 2.0, draw_size), false)
+	draw_texture_rect(sprite_texture, Rect2(-draw_size / 2.0 - Vector2(0, _hop * HOP_HEIGHT), draw_size), false)
 	return draw_size.length() / 2.0
 
 
@@ -118,7 +170,9 @@ func set_selected(value: bool) -> void:
 	if selected == value:
 		return
 	selected = value
-	scale = Vector2.ONE * GameBalance.UNIT_SELECTED_SCALE if selected else Vector2.ONE
+	var target_scale = Vector2.ONE * GameBalance.UNIT_SELECTED_SCALE if selected else Vector2.ONE
+	var tween = create_tween()
+	tween.tween_property(self, "scale", target_scale, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	queue_redraw()
 
 
@@ -159,7 +213,16 @@ func animate_to_hex(hex_id: String) -> void:
 
 	var tween = create_tween()
 	tween.tween_property(self, "position", target, duration)
+	tween.parallel().tween_method(_set_hop, 0.0, 1.0, duration)
 	await tween.finished
+	_hop = 0.0
+	queue_redraw()
+
+
+## `progress` 0..1 wzdłuż kroku -> wysokość podskoku po łuku (0 na końcach).
+func _set_hop(progress: float) -> void:
+	_hop = sin(progress * PI)
+	queue_redraw()
 
 
 func reset_movement_points() -> void:

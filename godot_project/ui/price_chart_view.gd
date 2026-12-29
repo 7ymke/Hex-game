@@ -39,9 +39,10 @@ extends Control
 ## see the class comment above.
 @export var end_round: int = 0
 
-const MARGIN = 4.0
-const HOVER_LABEL_FONT_SIZE = 12
-const HOVER_LABEL_PADDING = Vector2(6, 4)
+const MARGIN = 8.0
+const GRID_LINES = 4
+const HOVER_LABEL_FONT_SIZE = 14
+const HOVER_LABEL_PADDING = Vector2(9, 5)
 
 ## Index into `values` the mouse is currently nearest to, or -1 when the
 ## mouse isn't hovering the chart at all.
@@ -93,12 +94,28 @@ func _draw() -> void:
 	if points.size() == 1:
 		points.append(Vector2(MARGIN + plot_size.x, points[0].y))
 
-	var area_points = points.duplicate()
-	area_points.append(Vector2(points[-1].x, size.y - MARGIN))
-	area_points.append(Vector2(points[0].x, size.y - MARGIN))
-	draw_colored_polygon(area_points, area_color)
+	for i in range(GRID_LINES):
+		var y = MARGIN + plot_size.y * i / (GRID_LINES - 1.0)
+		draw_line(Vector2(MARGIN, y), Vector2(MARGIN + plot_size.x, y), Color(1, 0.9, 0.7, 0.08), 1.0)
 
-	draw_polyline(points, line_color, 2.5, true)
+	# Area under the line fading out towards the bottom. One quad per segment -
+	# a single polygon can't carry a vertical gradient under a jagged line.
+	var floor_y = size.y - MARGIN
+	for i in range(points.size() - 1):
+		var a = points[i]
+		var b = points[i + 1]
+		var top_a = Color(area_color, area_color.a * 2.4 * (0.35 + 0.65 * (floor_y - a.y) / plot_size.y))
+		var top_b = Color(area_color, area_color.a * 2.4 * (0.35 + 0.65 * (floor_y - b.y) / plot_size.y))
+		var bottom = Color(area_color, 0.0)
+		draw_polygon(
+			PackedVector2Array([a, b, Vector2(b.x, floor_y), Vector2(a.x, floor_y)]),
+			PackedColorArray([top_a, top_b, bottom, bottom])
+		)
+
+	draw_polyline(points, Color(0, 0, 0, 0.4), 6.0, true)
+	draw_polyline(points, line_color, 3.0, true)
+	draw_circle(points[-1], 6.5, Color(0.08, 0.045, 0.02))
+	draw_circle(points[-1], 4.5, Palette.GOLD_BRIGHT)
 
 	if _hover_index >= 0 and _hover_index < points.size():
 		_draw_hover_readout(points[_hover_index], _hover_index)
@@ -106,7 +123,8 @@ func _draw() -> void:
 
 func _draw_hover_readout(point: Vector2, index: int) -> void:
 	draw_line(Vector2(point.x, 0.0), Vector2(point.x, size.y), Palette.CREAM_DIM, 1.0)
-	draw_circle(point, 3.5, Palette.GOLD_BRIGHT)
+	draw_circle(point, 6.5, Color(0.08, 0.045, 0.02))
+	draw_circle(point, 4.5, Palette.CREAM)
 
 	var round_number = end_round - (values.size() - 1 - index)
 	var text = "Runda %d: %.2f" % [round_number, values[index]]

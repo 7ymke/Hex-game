@@ -26,26 +26,37 @@ extends Control
 ##    -> żar/dym unoszący się w górę (EMBER).
 ## 2. W przeciwnym razie: zima (ta sama pora roku co "Sezonowa szata mapy",
 ##    `TurnManager.get_current_season()`) -> opadający śnieg (SNOW).
-## 3. W przeciwnym razie: brak efektu (NONE) - reszta pór roku nie ma
-##    swojego odpowiednika w życzeniu ("ogień, śnieg" to jedyne dwa podane
-##    przykłady), więc celowo nie wymyśla się trzeciego/czwartego efektu.
+## 3. Jesień -> pojedyncze spadające liście (LEAVES).
+## 4. W przeciwnym razie: brak efektu (NONE).
+##
+## Trzy "warstwy głębi" (`_depths`): bliższe cząsteczki są większe, szybsze i
+## wyraźniejsze, dalsze małe i blade.
 
-const PARTICLE_COUNT = 40
+enum Mode { NONE, SNOW, EMBER, LEAVES }
 
-enum Mode { NONE, SNOW, EMBER }
+const COUNTS = {Mode.NONE: 0, Mode.SNOW: 130, Mode.EMBER: 45, Mode.LEAVES: 26}
+const LEAF_COLORS = [Color(0.85, 0.45, 0.13), Color(0.92, 0.66, 0.18), Color(0.70, 0.27, 0.12)]
 
 var _mode: Mode = Mode.NONE
 var _positions: PackedVector2Array = []
 var _velocities: PackedVector2Array = []
-var _radii: PackedFloat32Array = []
-var _alphas: PackedFloat32Array = []
+var _depths: PackedFloat32Array = []   # 0 = daleko, 1 = blisko
+var _phases: PackedFloat32Array = []   # indywidualne przesunięcie kołysania/migotania
+var _time = 0.0
+var _soft_dot: GradientTexture2D
 
 
 func _ready() -> void:
-	_positions.resize(PARTICLE_COUNT)
-	_velocities.resize(PARTICLE_COUNT)
-	_radii.resize(PARTICLE_COUNT)
-	_alphas.resize(PARTICLE_COUNT)
+	var gradient = Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.75), Color(1, 1, 1, 0)])
+	_soft_dot = GradientTexture2D.new()
+	_soft_dot.width = 32
+	_soft_dot.height = 32
+	_soft_dot.gradient = gradient
+	_soft_dot.fill = GradientTexture2D.FILL_RADIAL
+	_soft_dot.fill_from = Vector2(0.5, 0.5)
+	_soft_dot.fill_to = Vector2(1.0, 0.5)
 	refresh()
 
 
@@ -76,29 +87,38 @@ func _pick_mode() -> Mode:
 			return Mode.EMBER
 	if TurnManager.get_current_season() == GameBalance.Season.WINTER:
 		return Mode.SNOW
+	if TurnManager.get_current_season() == GameBalance.Season.AUTUMN:
+		return Mode.LEAVES
 	return Mode.NONE
 
 
 func _reset_particles() -> void:
+	var count = COUNTS[_mode]
+	for array in [_positions, _velocities, _depths, _phases]:
+		array.resize(count)
 	var viewport_size = get_viewport_rect().size
-	for i in range(PARTICLE_COUNT):
-		_positions[i] = Vector2(randf() * viewport_size.x, randf() * viewport_size.y)
-		_radii[i] = randf_range(1.5, 3.5)
-		_alphas[i] = randf_range(0.3, 0.75)
-		if _mode == Mode.SNOW:
-			_velocities[i] = Vector2(randf_range(-8.0, 8.0), randf_range(20.0, 45.0))
-		elif _mode == Mode.EMBER:
-			_velocities[i] = Vector2(randf_range(-6.0, 6.0), randf_range(-35.0, -15.0))
-		else:
-			_velocities[i] = Vector2.ZERO
+	for i in range(count):
+		var depth = randf()
+		_depths[i] = depth
+		_phases[i] = randf() * TAU
+		_positions[i] = Vector2(randf(), randf()) * viewport_size
+		match _mode:
+			Mode.SNOW:
+				_velocities[i] = Vector2(12.0, 38.0) * lerpf(0.6, 1.8, depth)
+			Mode.EMBER:
+				_velocities[i] = Vector2(9.0, -34.0) * lerpf(0.6, 1.8, depth)
+			Mode.LEAVES:
+				_velocities[i] = Vector2(34.0, 30.0) * lerpf(0.7, 1.5, depth)
 
 
 func _process(delta: float) -> void:
 	if _mode == Mode.NONE:
 		return
+	_time += delta
 	var viewport_size = get_viewport_rect().size
-	for i in range(PARTICLE_COUNT):
-		_positions[i] += _velocities[i] * delta
+	for i in range(_positions.size()):
+		var sway = sin(_time * 1.3 + _phases[i]) * lerpf(8.0, 22.0, _depths[i])
+		_positions[i] += (_velocities[i] + Vector2(sway, 0.0)) * delta
 		_wrap_particle(i, viewport_size)
 	queue_redraw()
 
@@ -112,7 +132,7 @@ func _wrap_particle(i: int, viewport_size: Vector2) -> void:
 		pos.x = viewport_size.x
 	elif pos.x > viewport_size.x:
 		pos.x = 0.0
-	if _mode == Mode.SNOW and pos.y > viewport_size.y:
+	if _mode != Mode.EMBER and pos.y > viewport_size.y:
 		pos.y = 0.0
 	elif _mode == Mode.EMBER and pos.y < 0.0:
 		pos.y = viewport_size.y
@@ -120,8 +140,30 @@ func _wrap_particle(i: int, viewport_size: Vector2) -> void:
 
 
 func _draw() -> void:
-	if _mode == Mode.NONE:
-		return
-	var base_color = Color.WHITE if _mode == Mode.SNOW else Palette.GOLD
-	for i in range(PARTICLE_COUNT):
-		draw_circle(_positions[i], _radii[i], Color(base_color.r, base_color.g, base_color.b, _alphas[i]))
+	for i in range(_positions.size()):
+		var depth = _depths[i]
+		match _mode:
+			Mode.SNOW:
+				_draw_dot(_positions[i], lerpf(2.0, 6.5, depth * depth), Color(1, 1, 1, lerpf(0.45, 0.95, depth)))
+			Mode.EMBER:
+				var flicker = 0.65 + 0.35 * sin(_time * 5.0 + _phases[i] * 3.0)
+				_draw_dot(_positions[i], lerpf(5.0, 13.0, depth), Color(1.0, 0.45, 0.10, 0.28 * flicker))
+				_draw_dot(_positions[i], lerpf(1.6, 4.0, depth), Color(1.0, 0.85, 0.45, flicker))
+			Mode.LEAVES:
+				_draw_leaf(i, lerpf(5.0, 10.0, depth))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_dot(center: Vector2, radius: float, color: Color) -> void:
+	draw_texture_rect(_soft_dot, Rect2(center - Vector2(radius, radius), Vector2(radius, radius) * 2.0), false, color)
+
+
+## Liść to romb z ogonkiem; zmienna szerokość udaje obracanie się w locie.
+func _draw_leaf(i: int, length: float) -> void:
+	var spin = _time * 1.6 + _phases[i]
+	draw_set_transform(_positions[i], spin * 0.5, Vector2(1.0, 0.35 + 0.65 * absf(sin(spin))))
+	var color = LEAF_COLORS[i % LEAF_COLORS.size()]
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-length, 0), Vector2(-length * 0.2, -length * 0.55), Vector2(length, 0), Vector2(-length * 0.2, length * 0.55),
+	]), color)
+	draw_line(Vector2(-length * 1.45, 0), Vector2(length * 0.7, 0), color.darkened(0.4), 1.2)

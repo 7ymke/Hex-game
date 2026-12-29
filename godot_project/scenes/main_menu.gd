@@ -11,9 +11,9 @@ extends Control
 ## wyświetlała listę wszystkich gier jakie były grane"), zamiast cicho
 ## wczytywać jeden domyślny zapis.
 
-@onready var new_game_button: Button = $CenterContainer/Panel/VBox/NewGameButton
-@onready var load_game_button: Button = $CenterContainer/Panel/VBox/LoadGameButton
-@onready var exit_button: Button = $CenterContainer/Panel/VBox/ExitButton
+@onready var new_game_button: Button = $Menu/NewGameButton
+@onready var load_game_button: Button = $Menu/LoadGameButton
+@onready var exit_button: Button = $Menu/ExitButton
 
 
 func _ready() -> void:

@@ -8,16 +8,6 @@ extends CanvasLayer
 ## (both also `extends CanvasLayer`, parented directly at the scene root
 ## so they draw above the map and the main UI regardless of tree order).
 ##
-## `Background` (the actual PanelContainer) and `CloseButton` are two
-## independent children of this CanvasLayer, not of each other - a
-## CanvasLayer, unlike a PanelContainer or any other Container, never
-## force-fits its children into a shared rect, so the close button can sit
-## in the panel's absolute corner (its own fixed offsets) while `Background`
-## lays out its own content normally. (ui/unit_card.gd has a real version of
-## this problem and fixes it differently - its card lives INSIDE the main
-## UI's Control tree, not on its own CanvasLayer, so its root has to be a
-## plain Control instead.)
-##
 ## Deliberately shows NOTHING about how prices are computed (no mention of
 ## mean-reversion, background demand/supply, or the model at all) - see
 ## the restyle spec, section 5.1 point 5: "to wiedza projektowa, nie coś,
@@ -43,13 +33,13 @@ const CHART_WINDOW_15 = 15
 const CHART_WINDOW_ALL = -1
 
 @onready var background: PanelContainer = $Background
-@onready var close_button: Button = $CloseButton
-@onready var head_dot: Panel = $Background/VBox/HeaderRow/HeadDot
+@onready var close_button: Button = $Background/VBox/HeaderRow/CloseButton
+@onready var head_icon: TextureRect = $Background/VBox/HeaderRow/HeadIcon
 @onready var name_label: Label = $Background/VBox/HeaderRow/NameLabel
 @onready var range_5_button: Button = $Background/VBox/ChartRangeRow/Range5Button
 @onready var range_15_button: Button = $Background/VBox/ChartRangeRow/Range15Button
 @onready var range_all_button: Button = $Background/VBox/ChartRangeRow/RangeAllButton
-@onready var chart_view: PriceChartView = $Background/VBox/ChartArea
+@onready var chart_view: PriceChartView = $Background/VBox/ChartInset/ChartArea
 @onready var qty_value_label: Label = $Background/VBox/QtyRow/QtyValueLabel
 @onready var qty_slider: HSlider = $Background/VBox/QtySlider
 @onready var buy_total_label: Label = $Background/VBox/BuyRow/BuyRowHBox/BuyTotalLabel
@@ -85,7 +75,9 @@ func _ready() -> void:
 func open_for_resource(resource: HexData.ResourceType, player: PlayerData) -> void:
 	_current_resource = resource
 	_current_player = player
-	visible = true
+	if not visible:
+		visible = true
+		PanelMotion.pop_in(background)
 	_refresh()
 
 
@@ -98,8 +90,8 @@ func _refresh() -> void:
 	if _current_player == null or not MarketBalance.RESOURCE_PARAMS.has(_current_resource):
 		return
 
-	name_label.text = HexData.RESOURCE_DISPLAY_NAMES.get(_current_resource, "?")
-	head_dot.self_modulate = _resource_dot_color(_current_resource)
+	name_label.text = "Rynek: %s" % HexData.RESOURCE_DISPLAY_NAMES.get(_current_resource, "?")
+	head_icon.texture = GameIcons.resource(_current_resource)
 
 	_update_chart_range_buttons()
 	chart_view.values = MarketManager.get_price_history(_current_resource, _chart_window)
@@ -115,7 +107,6 @@ func _refresh() -> void:
 		qty_slider.value = maxf(1.0, roundf(limit / 2.0))
 
 	_update_totals()
-	_fit_height_to_content()
 
 
 ## Only offers a shorter window once the game has actually run long enough
@@ -135,38 +126,6 @@ func _update_chart_range_buttons() -> void:
 func _on_chart_range_pressed(window: int) -> void:
 	_chart_window = window
 	_refresh()
-
-
-## The makieta's `.market-frame` shrink-wraps its content (no CSS height set)
-## - `Background`'s width stays fixed (340..800 in main.tscn, matching the
-## makieta's 460px `max-width`), but its height was a guessed fixed value
-## that left a large empty gap below the Sell row. Reading Godot's own
-## `get_combined_minimum_size()` after every refresh (rather than a second
-## hand-guessed constant) means this can never under- or over-shoot the
-## actual content, whatever its final text/font metrics turn out to be.
-func _fit_height_to_content() -> void:
-	var content_height = background.get_combined_minimum_size().y
-	background.size = Vector2(background.size.x, content_height)
-
-
-func _resource_dot_color(resource: HexData.ResourceType) -> Color:
-	match resource:
-		HexData.ResourceType.WOOD:
-			return Palette.RESOURCE_DOT_WOOD
-		HexData.ResourceType.FOOD:
-			return Palette.RESOURCE_DOT_FOOD
-		HexData.ResourceType.COPPER:
-			return Palette.RESOURCE_DOT_COPPER
-		HexData.ResourceType.COAL:
-			return Palette.RESOURCE_DOT_COAL
-		HexData.ResourceType.GAS:
-			return Palette.RESOURCE_DOT_GAS
-		HexData.ResourceType.NICKEL:
-			return Palette.RESOURCE_DOT_NICKEL
-		HexData.ResourceType.OIL:
-			return Palette.RESOURCE_DOT_OIL
-		_:
-			return Palette.GOLD
 
 
 func _on_qty_changed(_value: float) -> void:

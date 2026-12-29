@@ -1,4 +1,4 @@
-[gd_scene load_steps=43 format=3 uid="uid://cmapmain0001"]
+[gd_scene load_steps=39 format=3 uid="uid://cmapmain0001"]
 
 [ext_resource type="Script" path="res://scenes/game_map_controller.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/camera_controller.gd" id="2"]
@@ -10,342 +10,33 @@
 [ext_resource type="Script" path="res://scenes/skill_graph_view.gd" id="8"]
 [ext_resource type="Script" path="res://ui/hex_shape.gd" id="9"]
 [ext_resource type="Script" path="res://ui/unit_card.gd" id="10"]
-[ext_resource type="Script" path="res://scenes/market_panel.gd" id="15"]
-[ext_resource type="Script" path="res://ui/price_chart_view.gd" id="16"]
-[ext_resource type="FontFile" path="res://assets/fonts/Nunito-Variable.ttf" id="17"]
-[ext_resource type="Script" path="res://scenes/diplomacy_panel.gd" id="18"]
-[ext_resource type="Script" path="res://ui/ambient_weather_view.gd" id="19"]
-
-[sub_resource type="FontVariation" id="FontVariation_nunito_800"]
-base_font = ExtResource("17")
-variation_opentype = {"wght": 800.0}
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar_bg"]
-bg_color = Color(0.478431, 0.309804, 0.172549, 1)
-border_width_bottom = 4
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-content_margin_left = 14.0
-content_margin_right = 14.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_infobar_bg"]
-bg_color = Color(0.419608, 0.266667, 0.14902, 1)
-content_margin_left = 14.0
-content_margin_right = 14.0
-content_margin_top = 3.0
-content_margin_bottom = 3.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sidebar_bg"]
-bg_color = Color(0.478431, 0.309804, 0.172549, 1)
-border_width_left = 4
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
-bg_color = Color(0, 0, 0, 0.22)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_bg"]
-bg_color = Color(0, 0, 0, 0.18)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0, 0, 0, 0.3)
-corner_radius_top_left = 999
-corner_radius_top_right = 999
-corner_radius_bottom_right = 999
-corner_radius_bottom_left = 999
-content_margin_left = 5.0
-content_margin_top = 4.0
-content_margin_right = 9.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_chip_bg"]
-bg_color = Color(0, 0, 0, 0.2)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0, 0, 0, 0.3)
-corner_radius_top_left = 999
-corner_radius_top_right = 999
-corner_radius_bottom_right = 999
-corner_radius_bottom_left = 999
-content_margin_left = 6.0
-content_margin_top = 4.0
-content_margin_right = 11.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_round_dot"]
-bg_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 999
-corner_radius_top_right = 999
-corner_radius_bottom_right = 999
-corner_radius_bottom_left = 999
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0, 0, 0, 0.35)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_bg"]
-bg_color = Color(0.937255, 0.827451, 0.658824, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-content_margin_left = 14.0
-content_margin_top = 12.0
-content_margin_right = 14.0
-content_margin_bottom = 12.0
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 12
-shadow_offset = Vector2(0, 6)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_bg_small"]
-bg_color = Color(0.937255, 0.827451, 0.658824, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-content_margin_left = 12.0
-content_margin_top = 10.0
-content_margin_right = 12.0
-content_margin_bottom = 10.0
-shadow_color = Color(0, 0, 0, 0.4)
-shadow_size = 10
-shadow_offset = Vector2(0, 4)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cancel_circle"]
-bg_color = Color(0.878431, 0.313725, 0.227451, 1)
-corner_radius_top_left = 11
-corner_radius_top_right = 11
-corner_radius_bottom_right = 11
-corner_radius_bottom_left = 11
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cancel_circle_hover"]
-bg_color = Color(0.94902, 0.407843, 0.317647, 1)
-corner_radius_top_left = 11
-corner_radius_top_right = 11
-corner_radius_bottom_right = 11
-corner_radius_bottom_left = 11
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_green_normal"]
-bg_color = Color(0.486275, 0.72549, 0.247059, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.298039, 0.478431, 0.133333, 1)
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_green_hover"]
-bg_color = Color(0.556863, 0.788235, 0.309804, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.298039, 0.478431, 0.133333, 1)
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge_bg"]
-bg_color = Color(0.878431, 0.313725, 0.227451, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-content_margin_left = 4.0
-content_margin_top = 1.0
-content_margin_right = 4.0
-content_margin_bottom = 1.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_red_normal"]
-bg_color = Color(0.878431, 0.313725, 0.227451, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.627451, 0.184314, 0.117647, 1)
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_red_hover"]
-bg_color = Color(0.94902, 0.407843, 0.317647, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.627451, 0.184314, 0.117647, 1)
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_skill_circle_normal"]
-bg_color = Color(0.549020, 0.368627, 0.211765, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-corner_radius_top_left = 19
-corner_radius_top_right = 19
-corner_radius_bottom_right = 19
-corner_radius_bottom_left = 19
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_skill_circle_hover"]
-bg_color = Color(0.647059, 0.443137, 0.258824, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-corner_radius_top_left = 19
-corner_radius_top_right = 19
-corner_radius_bottom_right = 19
-corner_radius_bottom_left = 19
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gold_circle_normal"]
-bg_color = Color(0.960784, 0.760784, 0.258824, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-corner_radius_top_left = 19
-corner_radius_top_right = 19
-corner_radius_bottom_right = 19
-corner_radius_bottom_left = 19
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gold_circle_hover"]
-bg_color = Color(1, 0.839216, 0.360784, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-corner_radius_top_left = 19
-corner_radius_top_right = 19
-corner_radius_bottom_right = 19
-corner_radius_bottom_left = 19
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sidebar_bottom_bg"]
-bg_color = Color(0, 0, 0, 0)
-border_width_top = 3
-border_color = Color(0, 0, 0, 0.22)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_selector_normal"]
-bg_color = Color(0.549020, 0.368627, 0.211765, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 6.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_selector_hover"]
-bg_color = Color(0.647059, 0.443137, 0.258824, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 6.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_harvest_track"]
-bg_color = Color(0.549020, 0.368627, 0.211765, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0, 0, 0, 0.35)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_transparent"]
-bg_color = Color(0, 0, 0, 0)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_market_bg"]
-bg_color = Color(0.478431, 0.309804, 0.172549, 1)
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-content_margin_left = 18.0
-content_margin_top = 14.0
-content_margin_right = 18.0
-content_margin_bottom = 14.0
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 14
-shadow_offset = Vector2(0, 8)
+[ext_resource type="Script" path="res://scenes/market_panel.gd" id="11"]
+[ext_resource type="Script" path="res://ui/price_chart_view.gd" id="12"]
+[ext_resource type="Script" path="res://scenes/diplomacy_panel.gd" id="13"]
+[ext_resource type="Script" path="res://ui/ambient_weather_view.gd" id="14"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/summer.svg" id="15"]
+[ext_resource type="Texture2D" path="res://assets/icons/wood.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/icons/food.png" id="17"]
+[ext_resource type="FontVariation" path="res://theme/font_bold.tres" id="18"]
+[ext_resource type="Texture2D" path="res://assets/icons/copper.png" id="19"]
+[ext_resource type="Texture2D" path="res://assets/icons/coal.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/icons/gas.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/icons/nickel.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/icons/oil.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/icons/prestige.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/icons/money.png" id="25"]
+[ext_resource type="Texture2D" path="res://assets/icons/meeple.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/info.svg" id="27"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/tree.svg" id="28"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/handshake.svg" id="29"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/axe.svg" id="30"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/wrench.svg" id="31"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/fire.svg" id="32"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/hourglass.svg" id="33"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/close.svg" id="34"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/check.svg" id="35"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/flag.svg" id="36"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/swords.svg" id="37"]
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_chart_range"]
 
@@ -353,9 +44,6 @@ shadow_offset = Vector2(0, 8)
 script = ExtResource("1")
 
 [node name="Camera2D" type="Camera2D" parent="."]
-position = Vector2(270, 589)
-zoom = Vector2(0.55, 0.55)
-current = true
 script = ExtResource("2")
 
 [node name="HexMapView" type="Node2D" parent="."]
@@ -368,15 +56,13 @@ script = ExtResource("4")
 layer = 2
 
 [node name="AmbientWeatherView" type="Control" parent="AmbientWeatherLayer"]
-anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-script = ExtResource("19")
+script = ExtResource("14")
 
 [node name="UI" type="CanvasLayer" parent="."]
+layer = 3
 
 [node name="Root" type="Control" parent="UI"]
 mouse_filter = 2
@@ -385,645 +71,697 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="TopBar" type="PanelContainer" parent="UI/Root"]
-custom_minimum_size = Vector2(0, 60)
 anchor_right = 1.0
-offset_bottom = 60.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_topbar_bg")
+offset_bottom = 66.0
+theme_type_variation = &"TopBar"
 
 [node name="HBox" type="HBoxContainer" parent="UI/Root/TopBar"]
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="RoundChip" type="HBoxContainer" parent="UI/Root/TopBar/HBox"]
-theme_override_constants/separation = 7
+theme_override_constants/separation = 9
 
 [node name="HexNumBadge" type="Control" parent="UI/Root/TopBar/HBox/RoundChip"]
-custom_minimum_size = Vector2(32, 28)
+custom_minimum_size = Vector2(50, 44)
+size_flags_vertical = 4
+mouse_filter = 0
 script = ExtResource("9")
 fill_color = Color(0.960784, 0.760784, 0.258824, 1)
-border_color = Color(0.180392, 0.105882, 0.062745, 1)
-border_width = 2.5
+border_color = Color(0.105882, 0.058824, 0.027451, 1)
+border_width = 3.0
 
 [node name="RoundNumberLabel" type="Label" parent="UI/Root/TopBar/HBox/RoundChip/HexNumBadge"]
 anchor_right = 1.0
 anchor_bottom = 1.0
+theme_type_variation = &"Value"
 theme_override_colors/font_color = Color(0.231373, 0.141176, 0.082353, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 20
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="RoundCaptionLabel" type="Label" parent="UI/Root/TopBar/HBox/RoundChip"]
-theme_override_colors/font_color = Color(0.890196, 0.803922, 0.658824, 1)
-theme_override_font_sizes/font_size = 11
-text = "RUNDA"
-vertical_alignment = 1
+[node name="RoundTexts" type="VBoxContainer" parent="UI/Root/TopBar/HBox/RoundChip"]
+custom_minimum_size = Vector2(78, 0)
+alignment = 1
+theme_override_constants/separation = -4
 
-[node name="Divider1" type="Panel" parent="UI/Root/TopBar/HBox"]
-custom_minimum_size = Vector2(1, 30)
+[node name="RoundCaptionLabel" type="Label" parent="UI/Root/TopBar/HBox/RoundChip/RoundTexts"]
+theme_type_variation = &"Caption"
+text = "RUNDA"
+
+[node name="SeasonRow" type="HBoxContainer" parent="UI/Root/TopBar/HBox/RoundChip/RoundTexts"]
+theme_override_constants/separation = 4
+
+[node name="SeasonIcon" type="TextureRect" parent="UI/Root/TopBar/HBox/RoundChip/RoundTexts/SeasonRow"]
+custom_minimum_size = Vector2(17, 17)
 size_flags_vertical = 4
-theme_override_styles/panel = SubResource("StyleBoxFlat_divider")
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("15")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SeasonLabel" type="Label" parent="UI/Root/TopBar/HBox/RoundChip/RoundTexts/SeasonRow"]
+theme_type_variation = &"Small"
+text = "Lato"
 
 [node name="ResourcesRow" type="HBoxContainer" parent="UI/Root/TopBar/HBox"]
 size_flags_horizontal = 3
-theme_override_constants/separation = 5
+alignment = 1
+theme_override_constants/separation = 7
 
 [node name="ResourceWood" type="PanelContainer" parent="UI/Root/TopBar/HBox/ResourcesRow"]
+size_flags_vertical = 4
 mouse_filter = 1
 mouse_default_cursor_shape = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_pill_bg")
+tooltip_text = "Drewno - kliknij, żeby otworzyć rynek"
+theme_type_variation = &"Pill"
 
 [node name="ResourceWoodBox" type="HBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceWood"]
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
-[node name="DotWood" type="Panel" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceWood/ResourceWoodBox"]
-mouse_filter = 2
-custom_minimum_size = Vector2(11, 11)
+[node name="IconWood" type="TextureRect" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceWood/ResourceWoodBox"]
+custom_minimum_size = Vector2(34, 34)
 size_flags_vertical = 4
-self_modulate = Color(0.54902, 0.776471, 0.247059, 1)
-theme_override_styles/panel = SubResource("StyleBoxFlat_round_dot")
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("16")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="ResourceWoodCaption" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceWood/ResourceWoodBox"]
-theme_override_font_sizes/font_size = 11
+[node name="Texts" type="VBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceWood/ResourceWoodBox"]
+mouse_filter = 2
+theme_override_constants/separation = -5
+
+[node name="ResourceWoodCaption" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceWood/ResourceWoodBox/Texts"]
+theme_type_variation = &"Small"
+theme_override_font_sizes/font_size = 12
 text = "Drewno"
 
-[node name="ResourceWoodValue" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceWood/ResourceWoodBox"]
-theme_override_colors/font_color = Color(1, 0.839216, 0.360784, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 11
+[node name="Numbers" type="HBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceWood/ResourceWoodBox/Texts"]
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="ResourceWoodValue" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceWood/ResourceWoodBox/Texts/Numbers"]
+custom_minimum_size = Vector2(28, 0)
+theme_type_variation = &"Value"
 text = "0"
 
 [node name="ResourceFood" type="PanelContainer" parent="UI/Root/TopBar/HBox/ResourcesRow"]
+size_flags_vertical = 4
 mouse_filter = 1
 mouse_default_cursor_shape = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_pill_bg")
+tooltip_text = "Żywność - kliknij, żeby otworzyć rynek"
+theme_type_variation = &"Pill"
 
 [node name="ResourceFoodBox" type="HBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceFood"]
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
-[node name="DotFood" type="Panel" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceFood/ResourceFoodBox"]
-mouse_filter = 2
-custom_minimum_size = Vector2(11, 11)
+[node name="IconFood" type="TextureRect" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceFood/ResourceFoodBox"]
+custom_minimum_size = Vector2(34, 34)
 size_flags_vertical = 4
-self_modulate = Color(1, 0.839216, 0.360784, 1)
-theme_override_styles/panel = SubResource("StyleBoxFlat_round_dot")
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("17")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="ResourceFoodCaption" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceFood/ResourceFoodBox"]
-theme_override_font_sizes/font_size = 11
+[node name="Texts" type="VBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceFood/ResourceFoodBox"]
+mouse_filter = 2
+theme_override_constants/separation = -5
+
+[node name="ResourceFoodCaption" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceFood/ResourceFoodBox/Texts"]
+theme_type_variation = &"Small"
+theme_override_font_sizes/font_size = 12
 text = "Żywność"
 
-[node name="ResourceFoodValue" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceFood/ResourceFoodBox"]
-theme_override_colors/font_color = Color(1, 0.839216, 0.360784, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 11
+[node name="Numbers" type="HBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceFood/ResourceFoodBox/Texts"]
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="ResourceFoodValue" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceFood/ResourceFoodBox/Texts/Numbers"]
+custom_minimum_size = Vector2(28, 0)
+theme_type_variation = &"Value"
 text = "0"
 
-[node name="ResourceFoodProd" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceFood/ResourceFoodBox"]
-theme_override_colors/font_color = Color(0.643137, 0.847059, 0.494118, 1)
-theme_override_font_sizes/font_size = 10
+[node name="ResourceFoodProd" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceFood/ResourceFoodBox/Texts/Numbers"]
+theme_type_variation = &"Small"
+theme_override_fonts/font = ExtResource("18")
+theme_override_colors/font_color = Color(0.72, 0.9, 0.5, 1)
 text = "+0"
 
 [node name="ResourceCopper" type="PanelContainer" parent="UI/Root/TopBar/HBox/ResourcesRow"]
+size_flags_vertical = 4
 mouse_filter = 1
 mouse_default_cursor_shape = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_pill_bg")
+tooltip_text = "Miedź - kliknij, żeby otworzyć rynek"
+theme_type_variation = &"Pill"
 
 [node name="ResourceCopperBox" type="HBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper"]
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
-[node name="DotCopper" type="Panel" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper/ResourceCopperBox"]
-mouse_filter = 2
-custom_minimum_size = Vector2(11, 11)
+[node name="IconCopper" type="TextureRect" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper/ResourceCopperBox"]
+custom_minimum_size = Vector2(34, 34)
 size_flags_vertical = 4
-self_modulate = Color(0.878431, 0.6, 0.372549, 1)
-theme_override_styles/panel = SubResource("StyleBoxFlat_round_dot")
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("19")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="ResourceCopperCaption" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper/ResourceCopperBox"]
-theme_override_font_sizes/font_size = 11
+[node name="Texts" type="VBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper/ResourceCopperBox"]
+mouse_filter = 2
+theme_override_constants/separation = -5
+
+[node name="ResourceCopperCaption" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper/ResourceCopperBox/Texts"]
+theme_type_variation = &"Small"
+theme_override_font_sizes/font_size = 12
 text = "Miedź"
 
-[node name="ResourceCopperValue" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper/ResourceCopperBox"]
-theme_override_colors/font_color = Color(1, 0.839216, 0.360784, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 11
+[node name="Numbers" type="HBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper/ResourceCopperBox/Texts"]
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="ResourceCopperValue" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper/ResourceCopperBox/Texts/Numbers"]
+custom_minimum_size = Vector2(28, 0)
+theme_type_variation = &"Value"
 text = "0"
 
-[node name="ResourceCopperProd" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper/ResourceCopperBox"]
-theme_override_colors/font_color = Color(0.643137, 0.847059, 0.494118, 1)
-theme_override_font_sizes/font_size = 10
+[node name="ResourceCopperProd" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper/ResourceCopperBox/Texts/Numbers"]
+theme_type_variation = &"Small"
+theme_override_fonts/font = ExtResource("18")
+theme_override_colors/font_color = Color(0.72, 0.9, 0.5, 1)
 text = "+0"
 
 [node name="ResourceCoal" type="PanelContainer" parent="UI/Root/TopBar/HBox/ResourcesRow"]
+size_flags_vertical = 4
 mouse_filter = 1
 mouse_default_cursor_shape = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_pill_bg")
+tooltip_text = "Węgiel - kliknij, żeby otworzyć rynek"
+theme_type_variation = &"Pill"
 
 [node name="ResourceCoalBox" type="HBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal"]
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
-[node name="DotCoal" type="Panel" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal/ResourceCoalBox"]
-mouse_filter = 2
-custom_minimum_size = Vector2(11, 11)
+[node name="IconCoal" type="TextureRect" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal/ResourceCoalBox"]
+custom_minimum_size = Vector2(34, 34)
 size_flags_vertical = 4
-self_modulate = Color(0.360784, 0.32549, 0.290196, 1)
-theme_override_styles/panel = SubResource("StyleBoxFlat_round_dot")
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("20")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="ResourceCoalCaption" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal/ResourceCoalBox"]
-theme_override_font_sizes/font_size = 11
+[node name="Texts" type="VBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal/ResourceCoalBox"]
+mouse_filter = 2
+theme_override_constants/separation = -5
+
+[node name="ResourceCoalCaption" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal/ResourceCoalBox/Texts"]
+theme_type_variation = &"Small"
+theme_override_font_sizes/font_size = 12
 text = "Węgiel"
 
-[node name="ResourceCoalValue" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal/ResourceCoalBox"]
-theme_override_colors/font_color = Color(1, 0.839216, 0.360784, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 11
+[node name="Numbers" type="HBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal/ResourceCoalBox/Texts"]
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="ResourceCoalValue" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal/ResourceCoalBox/Texts/Numbers"]
+custom_minimum_size = Vector2(28, 0)
+theme_type_variation = &"Value"
 text = "0"
 
-[node name="ResourceCoalProd" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal/ResourceCoalBox"]
-theme_override_colors/font_color = Color(0.643137, 0.847059, 0.494118, 1)
-theme_override_font_sizes/font_size = 10
+[node name="ResourceCoalProd" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal/ResourceCoalBox/Texts/Numbers"]
+theme_type_variation = &"Small"
+theme_override_fonts/font = ExtResource("18")
+theme_override_colors/font_color = Color(0.72, 0.9, 0.5, 1)
 text = "+0"
 
 [node name="ResourceGas" type="PanelContainer" parent="UI/Root/TopBar/HBox/ResourcesRow"]
+size_flags_vertical = 4
 mouse_filter = 1
 mouse_default_cursor_shape = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_pill_bg")
+tooltip_text = "Gaz - kliknij, żeby otworzyć rynek"
+theme_type_variation = &"Pill"
 
 [node name="ResourceGasBox" type="HBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceGas"]
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
-[node name="DotGas" type="Panel" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceGas/ResourceGasBox"]
-mouse_filter = 2
-custom_minimum_size = Vector2(11, 11)
+[node name="IconGas" type="TextureRect" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceGas/ResourceGasBox"]
+custom_minimum_size = Vector2(34, 34)
 size_flags_vertical = 4
-self_modulate = Color(0.435294, 0.756863, 0.909804, 1)
-theme_override_styles/panel = SubResource("StyleBoxFlat_round_dot")
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("21")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="ResourceGasCaption" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceGas/ResourceGasBox"]
-theme_override_font_sizes/font_size = 11
+[node name="Texts" type="VBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceGas/ResourceGasBox"]
+mouse_filter = 2
+theme_override_constants/separation = -5
+
+[node name="ResourceGasCaption" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceGas/ResourceGasBox/Texts"]
+theme_type_variation = &"Small"
+theme_override_font_sizes/font_size = 12
 text = "Gaz"
 
-[node name="ResourceGasValue" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceGas/ResourceGasBox"]
-theme_override_colors/font_color = Color(1, 0.839216, 0.360784, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 11
+[node name="Numbers" type="HBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceGas/ResourceGasBox/Texts"]
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="ResourceGasValue" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceGas/ResourceGasBox/Texts/Numbers"]
+custom_minimum_size = Vector2(28, 0)
+theme_type_variation = &"Value"
 text = "0"
 
-[node name="ResourceGasProd" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceGas/ResourceGasBox"]
-theme_override_colors/font_color = Color(0.643137, 0.847059, 0.494118, 1)
-theme_override_font_sizes/font_size = 10
+[node name="ResourceGasProd" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceGas/ResourceGasBox/Texts/Numbers"]
+theme_type_variation = &"Small"
+theme_override_fonts/font = ExtResource("18")
+theme_override_colors/font_color = Color(0.72, 0.9, 0.5, 1)
 text = "+0"
 
 [node name="ResourceNickel" type="PanelContainer" parent="UI/Root/TopBar/HBox/ResourcesRow"]
+size_flags_vertical = 4
 mouse_filter = 1
 mouse_default_cursor_shape = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_pill_bg")
+tooltip_text = "Nikiel - kliknij, żeby otworzyć rynek"
+theme_type_variation = &"Pill"
 
 [node name="ResourceNickelBox" type="HBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel"]
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
-[node name="DotNickel" type="Panel" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel/ResourceNickelBox"]
-mouse_filter = 2
-custom_minimum_size = Vector2(11, 11)
+[node name="IconNickel" type="TextureRect" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel/ResourceNickelBox"]
+custom_minimum_size = Vector2(34, 34)
 size_flags_vertical = 4
-self_modulate = Color(0.662745, 0.717647, 0.67451, 1)
-theme_override_styles/panel = SubResource("StyleBoxFlat_round_dot")
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("22")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="ResourceNickelCaption" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel/ResourceNickelBox"]
-theme_override_font_sizes/font_size = 11
+[node name="Texts" type="VBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel/ResourceNickelBox"]
+mouse_filter = 2
+theme_override_constants/separation = -5
+
+[node name="ResourceNickelCaption" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel/ResourceNickelBox/Texts"]
+theme_type_variation = &"Small"
+theme_override_font_sizes/font_size = 12
 text = "Nikiel"
 
-[node name="ResourceNickelValue" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel/ResourceNickelBox"]
-theme_override_colors/font_color = Color(1, 0.839216, 0.360784, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 11
+[node name="Numbers" type="HBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel/ResourceNickelBox/Texts"]
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="ResourceNickelValue" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel/ResourceNickelBox/Texts/Numbers"]
+custom_minimum_size = Vector2(28, 0)
+theme_type_variation = &"Value"
 text = "0"
 
-[node name="ResourceNickelProd" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel/ResourceNickelBox"]
-theme_override_colors/font_color = Color(0.643137, 0.847059, 0.494118, 1)
-theme_override_font_sizes/font_size = 10
+[node name="ResourceNickelProd" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel/ResourceNickelBox/Texts/Numbers"]
+theme_type_variation = &"Small"
+theme_override_fonts/font = ExtResource("18")
+theme_override_colors/font_color = Color(0.72, 0.9, 0.5, 1)
 text = "+0"
 
 [node name="ResourceOil" type="PanelContainer" parent="UI/Root/TopBar/HBox/ResourcesRow"]
+size_flags_vertical = 4
 mouse_filter = 1
 mouse_default_cursor_shape = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_pill_bg")
+tooltip_text = "Ropa - kliknij, żeby otworzyć rynek"
+theme_type_variation = &"Pill"
 
 [node name="ResourceOilBox" type="HBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceOil"]
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
-[node name="DotOil" type="Panel" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceOil/ResourceOilBox"]
-mouse_filter = 2
-custom_minimum_size = Vector2(11, 11)
+[node name="IconOil" type="TextureRect" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceOil/ResourceOilBox"]
+custom_minimum_size = Vector2(34, 34)
 size_flags_vertical = 4
-self_modulate = Color(0.207843, 0.219608, 0.25098, 1)
-theme_override_styles/panel = SubResource("StyleBoxFlat_round_dot")
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("23")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="ResourceOilCaption" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceOil/ResourceOilBox"]
-theme_override_font_sizes/font_size = 11
+[node name="Texts" type="VBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceOil/ResourceOilBox"]
+mouse_filter = 2
+theme_override_constants/separation = -5
+
+[node name="ResourceOilCaption" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceOil/ResourceOilBox/Texts"]
+theme_type_variation = &"Small"
+theme_override_font_sizes/font_size = 12
 text = "Ropa"
 
-[node name="ResourceOilValue" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceOil/ResourceOilBox"]
-theme_override_colors/font_color = Color(1, 0.839216, 0.360784, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 11
+[node name="Numbers" type="HBoxContainer" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceOil/ResourceOilBox/Texts"]
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="ResourceOilValue" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceOil/ResourceOilBox/Texts/Numbers"]
+custom_minimum_size = Vector2(28, 0)
+theme_type_variation = &"Value"
 text = "0"
 
-[node name="ResourceOilProd" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceOil/ResourceOilBox"]
-theme_override_colors/font_color = Color(0.643137, 0.847059, 0.494118, 1)
-theme_override_font_sizes/font_size = 10
+[node name="ResourceOilProd" type="Label" parent="UI/Root/TopBar/HBox/ResourcesRow/ResourceOil/ResourceOilBox/Texts/Numbers"]
+theme_type_variation = &"Small"
+theme_override_fonts/font = ExtResource("18")
+theme_override_colors/font_color = Color(0.72, 0.9, 0.5, 1)
 text = "+0"
 
-[node name="PrestigeChip" type="HBoxContainer" parent="UI/Root/TopBar/HBox"]
-tooltip_text = "Prestiż"
-theme_override_constants/separation = 5
-
-[node name="PrestigeChipBg" type="PanelContainer" parent="UI/Root/TopBar/HBox/PrestigeChip"]
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_chip_bg")
-
-[node name="PrestigeChipBox" type="HBoxContainer" parent="UI/Root/TopBar/HBox/PrestigeChip/PrestigeChipBg"]
-mouse_filter = 2
-theme_override_constants/separation = 5
-
-[node name="PrestigeDot" type="Panel" parent="UI/Root/TopBar/HBox/PrestigeChip/PrestigeChipBg/PrestigeChipBox"]
-mouse_filter = 2
-custom_minimum_size = Vector2(13, 13)
+[node name="PrestigeChip" type="PanelContainer" parent="UI/Root/TopBar/HBox"]
 size_flags_vertical = 4
-self_modulate = Color(1, 0.839216, 0.360784, 1)
-theme_override_styles/panel = SubResource("StyleBoxFlat_round_dot")
+mouse_filter = 1
+tooltip_text = "Prestiż"
+theme_type_variation = &"Pill"
 
-[node name="PrestigeValueLabel" type="Label" parent="UI/Root/TopBar/HBox/PrestigeChip/PrestigeChipBg/PrestigeChipBox"]
+[node name="PrestigeChipBox" type="HBoxContainer" parent="UI/Root/TopBar/HBox/PrestigeChip"]
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="PrestigeIcon" type="TextureRect" parent="UI/Root/TopBar/HBox/PrestigeChip/PrestigeChipBox"]
+custom_minimum_size = Vector2(34, 34)
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("24")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PrestigeValueLabel" type="Label" parent="UI/Root/TopBar/HBox/PrestigeChip/PrestigeChipBox"]
+custom_minimum_size = Vector2(42, 0)
+theme_type_variation = &"Value"
+theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(1, 0.839216, 0.360784, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 13
 text = "0"
 
-[node name="PrestigeStarLabel" type="Label" parent="UI/Root/TopBar/HBox/PrestigeChip/PrestigeChipBg/PrestigeChipBox"]
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 9
-text = "★"
-
-[node name="MoneyChip" type="HBoxContainer" parent="UI/Root/TopBar/HBox"]
-tooltip_text = "Pieniądze"
-theme_override_constants/separation = 5
-
-[node name="MoneyChipBg" type="PanelContainer" parent="UI/Root/TopBar/HBox/MoneyChip"]
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_chip_bg")
-
-[node name="MoneyChipBox" type="HBoxContainer" parent="UI/Root/TopBar/HBox/MoneyChip/MoneyChipBg"]
-mouse_filter = 2
-theme_override_constants/separation = 5
-
-[node name="MoneyDot" type="Panel" parent="UI/Root/TopBar/HBox/MoneyChip/MoneyChipBg/MoneyChipBox"]
-mouse_filter = 2
-custom_minimum_size = Vector2(13, 13)
+[node name="MoneyChip" type="PanelContainer" parent="UI/Root/TopBar/HBox"]
 size_flags_vertical = 4
-self_modulate = Color(1, 0.913725, 0.658824, 1)
-theme_override_styles/panel = SubResource("StyleBoxFlat_round_dot")
+mouse_filter = 1
+tooltip_text = "Pieniądze"
+theme_type_variation = &"Pill"
 
-[node name="MoneyValueLabel" type="Label" parent="UI/Root/TopBar/HBox/MoneyChip/MoneyChipBg/MoneyChipBox"]
-theme_override_colors/font_color = Color(1, 0.913725, 0.658824, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 13
+[node name="MoneyChipBox" type="HBoxContainer" parent="UI/Root/TopBar/HBox/MoneyChip"]
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="MoneyIcon" type="TextureRect" parent="UI/Root/TopBar/HBox/MoneyChip/MoneyChipBox"]
+custom_minimum_size = Vector2(34, 34)
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("25")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoneyValueLabel" type="Label" parent="UI/Root/TopBar/HBox/MoneyChip/MoneyChipBox"]
+custom_minimum_size = Vector2(42, 0)
+theme_type_variation = &"Value"
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.839216, 0.360784, 1)
 text = "0"
 
 [node name="InfoBar" type="PanelContainer" parent="UI/Root"]
-anchor_right = 1.0
-offset_top = 60.0
-offset_bottom = 84.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_infobar_bg")
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -148.0
+offset_right = -140.0
+offset_top = 76.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"Tag"
 
 [node name="InfoLabel" type="Label" parent="UI/Root/InfoBar"]
-theme_override_colors/font_color = Color(0.890196, 0.803922, 0.658824, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 14
 text = "Ładowanie..."
-autowrap_mode = 2
-vertical_alignment = 1
+horizontal_alignment = 1
 
 [node name="Sidebar" type="PanelContainer" parent="UI/Root"]
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -264.0
-offset_top = 84.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_sidebar_bg")
+offset_left = -296.0
+offset_top = 66.0
+theme_type_variation = &"SidePanel"
 
-[node name="SidebarVBox" type="VBoxContainer" parent="UI/Root/Sidebar"]
-theme_override_constants/separation = 0
-
-[node name="CityBlockMargin" type="MarginContainer" parent="UI/Root/Sidebar/SidebarVBox"]
-theme_override_constants/margin_left = 15
+[node name="Margin" type="MarginContainer" parent="UI/Root/Sidebar"]
+theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 15
+theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 14
 
-[node name="CityBlockVBox" type="VBoxContainer" parent="UI/Root/Sidebar/SidebarVBox/CityBlockMargin"]
-theme_override_constants/separation = 3
+[node name="SidebarVBox" type="VBoxContainer" parent="UI/Root/Sidebar/Margin"]
+theme_override_constants/separation = 10
 
-[node name="CityLabelSmall" type="Label" parent="UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox"]
-theme_override_colors/font_color = Color(0.890196, 0.803922, 0.658824, 1)
-theme_override_font_sizes/font_size = 10
-text = "MIASTO"
+[node name="CityNameRow" type="HBoxContainer" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
+theme_override_constants/separation = 6
 
-[node name="CityNameRow" type="HBoxContainer" parent="UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox"]
+[node name="PawnIcon" type="TextureRect" parent="UI/Root/Sidebar/Margin/SidebarVBox/CityNameRow"]
+custom_minimum_size = Vector2(34, 34)
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("26")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CityNameLabel" type="Label" parent="UI/Root/Sidebar/Margin/SidebarVBox/CityNameRow"]
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
+text = "-"
+clip_text = true
+
+[node name="CityButtons" type="HBoxContainer" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
 theme_override_constants/separation = 8
 
-[node name="CityNameLabel" type="Label" parent="UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox/CityNameRow"]
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 20
-text = "-"
-
-[node name="CitySpacer" type="Control" parent="UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox/CityNameRow"]
+[node name="InfoIconButton" type="Button" parent="UI/Root/Sidebar/Margin/SidebarVBox/CityButtons"]
+custom_minimum_size = Vector2(0, 46)
 size_flags_horizontal = 3
-
-[node name="InfoIconButton" type="Button" parent="UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox/CityNameRow"]
-custom_minimum_size = Vector2(38, 38)
 tooltip_text = "Informacje"
-theme_override_styles/normal = SubResource("StyleBoxFlat_skill_circle_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_skill_circle_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_skill_circle_hover")
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 18
-text = "i"
+theme_type_variation = &"IconButton"
+icon = ExtResource("27")
+icon_alignment = 1
 
-[node name="UnreadBadge" type="PanelContainer" parent="UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox/CityNameRow/InfoIconButton"]
+[node name="UnreadBadge" type="PanelContainer" parent="UI/Root/Sidebar/Margin/SidebarVBox/CityButtons/InfoIconButton"]
 visible = false
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -14.0
-offset_top = -6.0
-offset_right = 6.0
-offset_bottom = 14.0
+offset_left = -16.0
+offset_top = -5.0
+offset_right = 4.0
+offset_bottom = 15.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_badge_bg")
+theme_type_variation = &"Badge"
 
-[node name="UnreadBadgeLabel" type="Label" parent="UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox/CityNameRow/InfoIconButton/UnreadBadge"]
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 10
+[node name="UnreadBadgeLabel" type="Label" parent="UI/Root/Sidebar/Margin/SidebarVBox/CityButtons/InfoIconButton/UnreadBadge"]
+theme_type_variation = &"Small"
+theme_override_fonts/font = ExtResource("18")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 12
 horizontal_alignment = 1
 vertical_alignment = 1
 text = "0"
 
-[node name="SkillTreeButton" type="Button" parent="UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox/CityNameRow"]
-custom_minimum_size = Vector2(38, 38)
-tooltip_text = "Drzewko Umiejętności"
-theme_override_styles/normal = SubResource("StyleBoxFlat_gold_circle_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_gold_circle_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_gold_circle_hover")
-text = ""
+[node name="SkillTreeButton" type="Button" parent="UI/Root/Sidebar/Margin/SidebarVBox/CityButtons"]
+custom_minimum_size = Vector2(0, 46)
+size_flags_horizontal = 3
+tooltip_text = "Drzewko umiejętności"
+theme_type_variation = &"IconGold"
+icon = ExtResource("28")
+icon_alignment = 1
 
-[node name="DiplomacyButton" type="Button" parent="UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox/CityNameRow"]
-custom_minimum_size = Vector2(38, 38)
+[node name="DiplomacyButton" type="Button" parent="UI/Root/Sidebar/Margin/SidebarVBox/CityButtons"]
+custom_minimum_size = Vector2(0, 46)
+size_flags_horizontal = 3
 tooltip_text = "Dyplomacja"
-theme_override_styles/normal = SubResource("StyleBoxFlat_skill_circle_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_skill_circle_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_skill_circle_hover")
-theme_override_font_sizes/font_size = 16
-text = "🤝"
+theme_type_variation = &"IconButton"
+icon = ExtResource("29")
+icon_alignment = 1
 
-[node name="DividerCity" type="Panel" parent="UI/Root/Sidebar/SidebarVBox"]
-custom_minimum_size = Vector2(0, 1)
-theme_override_styles/panel = SubResource("StyleBoxFlat_divider")
+[node name="Separator1" type="HSeparator" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
 
-[node name="BuildingsBlockMargin" type="MarginContainer" parent="UI/Root/Sidebar/SidebarVBox"]
-size_flags_vertical = 3
-theme_override_constants/margin_left = 15
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 15
-theme_override_constants/margin_bottom = 12
+[node name="BTitleLabel" type="Label" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
+theme_type_variation = &"Caption"
+text = "ZABYTKI MIASTA"
 
-[node name="BuildingsBlockVBox" type="VBoxContainer" parent="UI/Root/Sidebar/SidebarVBox/BuildingsBlockMargin"]
-theme_override_constants/separation = 8
-
-[node name="BTitleLabel" type="Label" parent="UI/Root/Sidebar/SidebarVBox/BuildingsBlockMargin/BuildingsBlockVBox"]
-theme_override_colors/font_color = Color(1, 0.839216, 0.360784, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 10
-text = "BUDYNKI Z KARTY MIASTA"
-autowrap_mode = 2
-
-[node name="BuildingsScroll" type="ScrollContainer" parent="UI/Root/Sidebar/SidebarVBox/BuildingsBlockMargin/BuildingsBlockVBox"]
+[node name="BuildingsScroll" type="ScrollContainer" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="BuildingList" type="VBoxContainer" parent="UI/Root/Sidebar/SidebarVBox/BuildingsBlockMargin/BuildingsBlockVBox/BuildingsScroll"]
+[node name="BuildingList" type="VBoxContainer" parent="UI/Root/Sidebar/Margin/SidebarVBox/BuildingsScroll"]
 size_flags_horizontal = 3
-theme_override_constants/separation = 5
-
-[node name="DividerBuildings" type="Panel" parent="UI/Root/Sidebar/SidebarVBox"]
-custom_minimum_size = Vector2(0, 1)
-theme_override_styles/panel = SubResource("StyleBoxFlat_divider")
-
-[node name="ActionRowMargin" type="MarginContainer" parent="UI/Root/Sidebar/SidebarVBox"]
-theme_override_constants/margin_left = 15
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 15
-theme_override_constants/margin_bottom = 10
-
-[node name="ActionRow" type="VBoxContainer" parent="UI/Root/Sidebar/SidebarVBox/ActionRowMargin"]
-theme_override_constants/separation = 6
-
-[node name="RepairButton" type="Button" parent="UI/Root/Sidebar/SidebarVBox/ActionRowMargin/ActionRow"]
-size_flags_horizontal = 3
-text = "🔧 Napraw budynek"
-
-[node name="ExtinguishFireButton" type="Button" parent="UI/Root/Sidebar/SidebarVBox/ActionRowMargin/ActionRow"]
-size_flags_horizontal = 3
-text = "🔥 Gaś pożar"
-
-[node name="HarvestBlockMargin" type="MarginContainer" parent="UI/Root/Sidebar/SidebarVBox"]
-theme_override_constants/margin_left = 15
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 15
-theme_override_constants/margin_bottom = 13
-
-[node name="HarvestBlockVBox" type="VBoxContainer" parent="UI/Root/Sidebar/SidebarVBox/HarvestBlockMargin"]
 theme_override_constants/separation = 7
 
-[node name="HTitleRow" type="HBoxContainer" parent="UI/Root/Sidebar/SidebarVBox/HarvestBlockMargin/HarvestBlockVBox"]
+[node name="HarvestBlock" type="PanelContainer" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
+theme_type_variation = &"Inset"
 
-[node name="HTitleLabel" type="Label" parent="UI/Root/Sidebar/SidebarVBox/HarvestBlockMargin/HarvestBlockVBox/HTitleRow"]
-theme_override_colors/font_color = Color(1, 0.839216, 0.360784, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 10
-text = "ZETNIJ DRZEWA"
+[node name="HarvestVBox" type="VBoxContainer" parent="UI/Root/Sidebar/Margin/SidebarVBox/HarvestBlock"]
+theme_override_constants/separation = 7
 
-[node name="HTitleSpacer" type="Control" parent="UI/Root/Sidebar/SidebarVBox/HarvestBlockMargin/HarvestBlockVBox/HTitleRow"]
+[node name="HTitleRow" type="HBoxContainer" parent="UI/Root/Sidebar/Margin/SidebarVBox/HarvestBlock/HarvestVBox"]
+theme_override_constants/separation = 6
+
+[node name="AxeIcon" type="TextureRect" parent="UI/Root/Sidebar/Margin/SidebarVBox/HarvestBlock/HarvestVBox/HTitleRow"]
+custom_minimum_size = Vector2(18, 18)
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("30")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(1, 0.839216, 0.360784, 1)
+
+[node name="HTitleLabel" type="Label" parent="UI/Root/Sidebar/Margin/SidebarVBox/HarvestBlock/HarvestVBox/HTitleRow"]
 size_flags_horizontal = 3
+theme_type_variation = &"Caption"
+text = "ŚCINANIE DRZEW"
 
-[node name="HarvestValueLabel" type="Label" parent="UI/Root/Sidebar/SidebarVBox/HarvestBlockMargin/HarvestBlockVBox/HTitleRow"]
-theme_override_colors/font_color = Color(1, 0.839216, 0.360784, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 14
+[node name="HarvestValueLabel" type="Label" parent="UI/Root/Sidebar/Margin/SidebarVBox/HarvestBlock/HarvestVBox/HTitleRow"]
+theme_type_variation = &"Value"
 text = "50%"
 
-[node name="HarvestSlider" type="HSlider" parent="UI/Root/Sidebar/SidebarVBox/HarvestBlockMargin/HarvestBlockVBox"]
-custom_minimum_size = Vector2(0, 18)
-theme_override_styles/slider = SubResource("StyleBoxFlat_harvest_track")
-theme_override_styles/grabber_area = SubResource("StyleBoxFlat_transparent")
-theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_transparent")
-min_value = 0.0
+[node name="HarvestSlider" type="HSlider" parent="UI/Root/Sidebar/Margin/SidebarVBox/HarvestBlock/HarvestVBox"]
+custom_minimum_size = Vector2(0, 22)
 max_value = 100.0
 step = 1.0
 value = 50.0
 
-[node name="HarvestButton" type="Button" parent="UI/Root/Sidebar/SidebarVBox/HarvestBlockMargin/HarvestBlockVBox"]
-theme_override_font_sizes/font_size = 12
-text = "Wydobądź drewno"
+[node name="HarvestButton" type="Button" parent="UI/Root/Sidebar/Margin/SidebarVBox/HarvestBlock/HarvestVBox"]
+text = "Pozyskaj drewno"
 
-[node name="DividerHarvest" type="Panel" parent="UI/Root/Sidebar/SidebarVBox"]
-custom_minimum_size = Vector2(0, 1)
-theme_override_styles/panel = SubResource("StyleBoxFlat_divider")
+[node name="ActionRow" type="VBoxContainer" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
+theme_override_constants/separation = 7
 
-[node name="SidebarBottom" type="PanelContainer" parent="UI/Root/Sidebar/SidebarVBox"]
-theme_override_styles/panel = SubResource("StyleBoxFlat_sidebar_bottom_bg")
+[node name="RepairButton" type="Button" parent="UI/Root/Sidebar/Margin/SidebarVBox/ActionRow"]
+text = "Napraw budynek"
+icon = ExtResource("31")
 
-[node name="SidebarBottomMargin" type="MarginContainer" parent="UI/Root/Sidebar/SidebarVBox/SidebarBottom"]
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 8
+[node name="ExtinguishFireButton" type="Button" parent="UI/Root/Sidebar/Margin/SidebarVBox/ActionRow"]
+theme_type_variation = &"RedButton"
+text = "Gaś pożar"
+icon = ExtResource("32")
 
-[node name="SidebarBottomHBox" type="HBoxContainer" parent="UI/Root/Sidebar/SidebarVBox/SidebarBottom/SidebarBottomMargin"]
-theme_override_constants/separation = 6
+[node name="Separator2" type="HSeparator" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
 
-[node name="PlayerSelector" type="OptionButton" parent="UI/Root/Sidebar/SidebarVBox/SidebarBottom/SidebarBottomMargin/SidebarBottomHBox"]
-size_flags_horizontal = 3
-theme_override_styles/normal = SubResource("StyleBoxFlat_selector_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_selector_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_selector_hover")
-theme_override_font_sizes/font_size = 12
+[node name="PlayerSelector" type="OptionButton" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
+tooltip_text = "Aktywny gracz"
 
-[node name="EndRoundButton" type="Button" parent="UI/Root/Sidebar/SidebarVBox/SidebarBottom/SidebarBottomMargin/SidebarBottomHBox"]
-size_flags_horizontal = 3
-theme_override_styles/normal = SubResource("StyleBoxFlat_green_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_green_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_green_hover")
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_colors/font_hover_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 13
+[node name="EndRoundButton" type="Button" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
+theme_type_variation = &"BigGreenButton"
 text = "Zakończ rundę"
+icon = ExtResource("33")
 
 [node name="HexInfoPanel" type="PanelContainer" parent="UI/Root"]
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -520.0
-offset_top = 96.0
-offset_right = -280.0
-offset_bottom = 216.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_card_bg_small")
+offset_left = -584.0
+offset_top = 78.0
+offset_right = -306.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"PaperPanel"
 
-[node name="HexInfoLabel" type="Label" parent="UI/Root/HexInfoPanel"]
-theme_override_colors/font_color = Color(0.231373, 0.141176, 0.082353, 1)
-theme_override_font_sizes/font_size = 12
-text = "Zaznacz pole (kliknij na mapie)."
+[node name="VBox" type="VBoxContainer" parent="UI/Root/HexInfoPanel"]
+theme_override_constants/separation = 3
+
+[node name="HexTitleLabel" type="Label" parent="UI/Root/HexInfoPanel/VBox"]
+custom_minimum_size = Vector2(230, 0)
+theme_type_variation = &"PaperHeading"
+text = "Wybierz pole"
+autowrap_mode = 2
+
+[node name="HexInfoLabel" type="Label" parent="UI/Root/HexInfoPanel/VBox"]
+custom_minimum_size = Vector2(230, 0)
+theme_type_variation = &"PaperText"
+text = "Kliknij dowolne pole na mapie."
 autowrap_mode = 2
 
 [node name="UnitCard" type="Control" parent="UI"]
-top_level = true
+theme = ExtResource("7")
 script = ExtResource("10")
 
 [node name="Background" type="PanelContainer" parent="UI/UnitCard"]
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_card_bg")
+theme_type_variation = &"PaperPanel"
 
 [node name="VBox" type="VBoxContainer" parent="UI/UnitCard/Background"]
-theme_override_constants/separation = 8
+theme_override_constants/separation = 9
 
 [node name="Head" type="HBoxContainer" parent="UI/UnitCard/Background/VBox"]
-mouse_filter = 1
-custom_minimum_size = Vector2(0, 24)
+mouse_filter = 0
+mouse_default_cursor_shape = 13
+theme_override_constants/separation = 8
+
+[node name="PawnIcon" type="TextureRect" parent="UI/UnitCard/Background/VBox/Head"]
+custom_minimum_size = Vector2(36, 36)
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("26")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="NameLabel" type="Label" parent="UI/UnitCard/Background/VBox/Head"]
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.231373, 0.141176, 0.082353, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 16
+size_flags_horizontal = 3
+theme_type_variation = &"PaperHeading"
 text = "Karta ludzika"
 
+[node name="CloseButton" type="Button" parent="UI/UnitCard/Background/VBox/Head"]
+custom_minimum_size = Vector2(44, 46)
+tooltip_text = "Zamknij kartę ludzika"
+theme_type_variation = &"RoundRed"
+icon = ExtResource("34")
+icon_alignment = 1
+
 [node name="PipsRow" type="HBoxContainer" parent="UI/UnitCard/Background/VBox"]
-theme_override_constants/separation = 4
+tooltip_text = "Punkty ruchu"
+mouse_filter = 0
+theme_override_constants/separation = 3
 
 [node name="StatusLabel" type="Label" parent="UI/UnitCard/Background/VBox"]
-theme_override_colors/font_color = Color(0.419608, 0.290196, 0.172549, 1)
-theme_override_font_sizes/font_size = 11
+custom_minimum_size = Vector2(256, 0)
+theme_type_variation = &"PaperText"
 autowrap_mode = 2
 text = "Kliknij pole na mapie, żeby zaplanować trasę."
 
 [node name="ConfirmButton" type="Button" parent="UI/UnitCard/Background/VBox"]
-theme_override_styles/normal = SubResource("StyleBoxFlat_green_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_green_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_green_hover")
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_colors/font_hover_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 13
+theme_type_variation = &"GreenButton"
 text = "Potwierdź trasę"
+icon = ExtResource("35")
 
 [node name="Links" type="VBoxContainer" parent="UI/UnitCard/Background/VBox"]
-theme_override_constants/separation = 5
+theme_override_constants/separation = 6
 
 [node name="AnnexButton" type="Button" parent="UI/UnitCard/Background/VBox/Links"]
-flat = true
-alignment = 0
-theme_override_colors/font_color = Color(0.231373, 0.141176, 0.082353, 1)
-theme_override_colors/font_hover_color = Color(0.960784, 0.760784, 0.258824, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"GoldButton"
 text = "Zaanektuj"
+icon = ExtResource("36")
 
 [node name="TakeoverButton" type="Button" parent="UI/UnitCard/Background/VBox/Links"]
-flat = true
-alignment = 0
-theme_override_colors/font_color = Color(0.231373, 0.141176, 0.082353, 1)
-theme_override_colors/font_hover_color = Color(0.960784, 0.760784, 0.258824, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"RedButton"
 text = "Przejmij teren gracza"
+icon = ExtResource("37")
 
 [node name="CancelRouteLink" type="Button" parent="UI/UnitCard/Background/VBox/Links"]
-flat = true
-alignment = 0
-theme_override_colors/font_color = Color(0.231373, 0.141176, 0.082353, 1)
-theme_override_colors/font_hover_color = Color(0.960784, 0.760784, 0.258824, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"PaperButton"
 text = "Anuluj trasę"
+icon = ExtResource("34")
 
 [node name="AutoAnnexToggle" type="Button" parent="UI/UnitCard/Background/VBox/Links"]
-flat = true
 toggle_mode = true
+flat = true
 alignment = 0
-theme_override_colors/font_color = Color(0.419608, 0.290196, 0.172549, 1)
-theme_override_colors/font_hover_color = Color(0.231373, 0.141176, 0.082353, 1)
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"PaperButton"
 text = "Anektuj napotkane pola"
-
-[node name="CloseButton" type="Button" parent="UI/UnitCard"]
-anchor_left = 1.0
-offset_left = -32.0
-offset_top = 8.0
-custom_minimum_size = Vector2(22, 22)
-tooltip_text = "Zamknij kartę ludzika"
-theme_override_styles/normal = SubResource("StyleBoxFlat_cancel_circle")
-theme_override_styles/hover = SubResource("StyleBoxFlat_cancel_circle_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_cancel_circle_hover")
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_font_sizes/font_size = 10
-text = "✕"
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_focus_color = Color(1, 1, 1, 1)
 
 [node name="NotificationsPanel" type="CanvasLayer" parent="."]
 layer = 12
@@ -1031,259 +769,310 @@ script = ExtResource("5")
 
 [node name="Background" type="PanelContainer" parent="NotificationsPanel"]
 theme = ExtResource("7")
-offset_left = 350.0
-offset_top = 80.0
-offset_right = 850.0
-offset_bottom = 620.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_market_bg")
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -438.0
+offset_right = 142.0
+grow_vertical = 2
+theme_type_variation = &"DarkPanel"
 
 [node name="VBox" type="VBoxContainer" parent="NotificationsPanel/Background"]
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="NotificationsPanel/Background/VBox"]
 theme_override_constants/separation = 10
 
-[node name="TitleLabel" type="Label" parent="NotificationsPanel/Background/VBox"]
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 20
+[node name="HeadIcon" type="TextureRect" parent="NotificationsPanel/Background/VBox/HeaderRow"]
+custom_minimum_size = Vector2(30, 30)
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("27")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(1, 0.839216, 0.360784, 1)
+
+[node name="NameLabel" type="Label" parent="NotificationsPanel/Background/VBox/HeaderRow"]
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
 text = "Informacje"
 
+[node name="CloseButton" type="Button" parent="NotificationsPanel/Background/VBox/HeaderRow"]
+custom_minimum_size = Vector2(44, 46)
+tooltip_text = "Zamknij panel powiadomień"
+theme_type_variation = &"RoundRed"
+icon = ExtResource("34")
+icon_alignment = 1
+
 [node name="ScrollContainer" type="ScrollContainer" parent="NotificationsPanel/Background/VBox"]
-custom_minimum_size = Vector2(0, 420)
-size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 430)
 horizontal_scroll_mode = 0
 
 [node name="NotificationList" type="VBoxContainer" parent="NotificationsPanel/Background/VBox/ScrollContainer"]
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
-
-[node name="CloseButton" type="Button" parent="NotificationsPanel"]
-offset_left = 818.0
-offset_top = 88.0
-custom_minimum_size = Vector2(22, 22)
-tooltip_text = "Zamknij panel powiadomień"
-theme_override_styles/normal = SubResource("StyleBoxFlat_cancel_circle")
-theme_override_styles/hover = SubResource("StyleBoxFlat_cancel_circle_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_cancel_circle_hover")
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_font_sizes/font_size = 10
-text = "✕"
+theme_override_constants/separation = 8
 
 [node name="DiplomacyPanel" type="CanvasLayer" parent="."]
 layer = 13
-script = ExtResource("18")
+script = ExtResource("13")
 
 [node name="Background" type="PanelContainer" parent="DiplomacyPanel"]
 theme = ExtResource("7")
-offset_left = 350.0
-offset_top = 80.0
-offset_right = 900.0
-offset_bottom = 500.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_market_bg")
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -478.0
+offset_right = 182.0
+grow_vertical = 2
+theme_type_variation = &"DarkPanel"
 
 [node name="VBox" type="VBoxContainer" parent="DiplomacyPanel/Background"]
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="DiplomacyPanel/Background/VBox"]
 theme_override_constants/separation = 10
 
-[node name="TitleLabel" type="Label" parent="DiplomacyPanel/Background/VBox"]
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 20
-text = "Dyplomacja - Pakt o nieagresji"
+[node name="HeadIcon" type="TextureRect" parent="DiplomacyPanel/Background/VBox/HeaderRow"]
+custom_minimum_size = Vector2(30, 30)
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("29")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(1, 0.839216, 0.360784, 1)
+
+[node name="NameLabel" type="Label" parent="DiplomacyPanel/Background/VBox/HeaderRow"]
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
+text = "Dyplomacja"
+
+[node name="CloseButton" type="Button" parent="DiplomacyPanel/Background/VBox/HeaderRow"]
+custom_minimum_size = Vector2(44, 46)
+tooltip_text = "Zamknij panel dyplomacji"
+theme_type_variation = &"RoundRed"
+icon = ExtResource("34")
+icon_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="DiplomacyPanel/Background/VBox"]
+theme_type_variation = &"Small"
+text = "Pakt o nieagresji blokuje przejmowanie pól między Wami. Zerwanie go kosztuje prestiż."
+autowrap_mode = 2
 
 [node name="ScrollContainer" type="ScrollContainer" parent="DiplomacyPanel/Background/VBox"]
-custom_minimum_size = Vector2(0, 300)
-size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 390)
 horizontal_scroll_mode = 0
 
 [node name="PlayerList" type="VBoxContainer" parent="DiplomacyPanel/Background/VBox/ScrollContainer"]
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
-
-[node name="CloseButton" type="Button" parent="DiplomacyPanel"]
-offset_left = 868.0
-offset_top = 88.0
-custom_minimum_size = Vector2(22, 22)
-tooltip_text = "Zamknij panel dyplomacji"
-theme_override_styles/normal = SubResource("StyleBoxFlat_cancel_circle")
-theme_override_styles/hover = SubResource("StyleBoxFlat_cancel_circle_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_cancel_circle_hover")
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_font_sizes/font_size = 10
-text = "✕"
+theme_override_constants/separation = 8
 
 [node name="MarketPanel" type="CanvasLayer" parent="."]
 layer = 15
-script = ExtResource("15")
+script = ExtResource("11")
 
 [node name="Background" type="PanelContainer" parent="MarketPanel"]
-offset_left = 340.0
-offset_top = 90.0
-offset_right = 800.0
-offset_bottom = 560.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_market_bg")
+theme = ExtResource("7")
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -398.0
+offset_right = 102.0
+grow_vertical = 2
+theme_type_variation = &"DarkPanel"
 
 [node name="VBox" type="VBoxContainer" parent="MarketPanel/Background"]
 theme_override_constants/separation = 12
 
 [node name="HeaderRow" type="HBoxContainer" parent="MarketPanel/Background/VBox"]
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 
-[node name="HeadDot" type="Panel" parent="MarketPanel/Background/VBox/HeaderRow"]
-custom_minimum_size = Vector2(20, 20)
+[node name="HeadIcon" type="TextureRect" parent="MarketPanel/Background/VBox/HeaderRow"]
+custom_minimum_size = Vector2(48, 48)
 size_flags_vertical = 4
-theme_override_styles/panel = SubResource("StyleBoxFlat_round_dot")
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("16")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="NameLabel" type="Label" parent="MarketPanel/Background/VBox/HeaderRow"]
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"Heading"
 text = "Rynek"
 
+[node name="CloseButton" type="Button" parent="MarketPanel/Background/VBox/HeaderRow"]
+custom_minimum_size = Vector2(44, 46)
+tooltip_text = "Zamknij panel rynku"
+theme_type_variation = &"RoundRed"
+icon = ExtResource("34")
+icon_alignment = 1
+
 [node name="ChartRangeRow" type="HBoxContainer" parent="MarketPanel/Background/VBox"]
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
+
+[node name="RangeTitleLabel" type="Label" parent="MarketPanel/Background/VBox/ChartRangeRow"]
+size_flags_horizontal = 3
+theme_type_variation = &"Caption"
+text = "CENA - OSTATNIE RUNDY"
 
 [node name="Range5Button" type="Button" parent="MarketPanel/Background/VBox/ChartRangeRow"]
 toggle_mode = true
+theme_type_variation = &"TabButton"
 button_group = SubResource("ButtonGroup_chart_range")
-theme_override_font_sizes/font_size = 11
 text = "5"
 
 [node name="Range15Button" type="Button" parent="MarketPanel/Background/VBox/ChartRangeRow"]
 toggle_mode = true
+theme_type_variation = &"TabButton"
 button_group = SubResource("ButtonGroup_chart_range")
-theme_override_font_sizes/font_size = 11
 text = "15"
 
 [node name="RangeAllButton" type="Button" parent="MarketPanel/Background/VBox/ChartRangeRow"]
 toggle_mode = true
+theme_type_variation = &"TabButton"
 button_group = SubResource("ButtonGroup_chart_range")
-theme_override_font_sizes/font_size = 11
 text = "Wszystkie"
 
-[node name="ChartArea" type="Control" parent="MarketPanel/Background/VBox"]
-custom_minimum_size = Vector2(400, 72)
-script = ExtResource("16")
+[node name="ChartInset" type="PanelContainer" parent="MarketPanel/Background/VBox"]
+theme_type_variation = &"Inset"
+
+[node name="ChartArea" type="Control" parent="MarketPanel/Background/VBox/ChartInset"]
+custom_minimum_size = Vector2(400, 150)
+script = ExtResource("12")
 
 [node name="QtyRow" type="HBoxContainer" parent="MarketPanel/Background/VBox"]
 
 [node name="QtyTitleLabel" type="Label" parent="MarketPanel/Background/VBox/QtyRow"]
-theme_override_colors/font_color = Color(1, 0.839216, 0.360784, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 10
+size_flags_horizontal = 3
+theme_type_variation = &"Caption"
 text = "ILOŚĆ"
 
-[node name="QtySpacer" type="Control" parent="MarketPanel/Background/VBox/QtyRow"]
-size_flags_horizontal = 3
-
 [node name="QtyValueLabel" type="Label" parent="MarketPanel/Background/VBox/QtyRow"]
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 15
+theme_type_variation = &"Value"
 text = "1 szt."
 
 [node name="QtySlider" type="HSlider" parent="MarketPanel/Background/VBox"]
-custom_minimum_size = Vector2(0, 18)
-theme_override_styles/slider = SubResource("StyleBoxFlat_harvest_track")
-theme_override_styles/grabber_area = SubResource("StyleBoxFlat_transparent")
-theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_transparent")
+custom_minimum_size = Vector2(0, 24)
 min_value = 1.0
 max_value = 10.0
 step = 1.0
 value = 1.0
 
 [node name="BuyRow" type="PanelContainer" parent="MarketPanel/Background/VBox"]
-theme_override_styles/panel = SubResource("StyleBoxFlat_chip_bg")
+theme_type_variation = &"Inset"
 
 [node name="BuyRowHBox" type="HBoxContainer" parent="MarketPanel/Background/VBox/BuyRow"]
 theme_override_constants/separation = 8
 
 [node name="BuyLabel" type="Label" parent="MarketPanel/Background/VBox/BuyRow/BuyRowHBox"]
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 13
+size_flags_horizontal = 3
+theme_type_variation = &"SubHeading"
 text = "Kupno"
 
-[node name="BuySpacer" type="Control" parent="MarketPanel/Background/VBox/BuyRow/BuyRowHBox"]
-size_flags_horizontal = 3
+[node name="BuyMoneyIcon" type="TextureRect" parent="MarketPanel/Background/VBox/BuyRow/BuyRowHBox"]
+custom_minimum_size = Vector2(28, 28)
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("25")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="BuyTotalLabel" type="Label" parent="MarketPanel/Background/VBox/BuyRow/BuyRowHBox"]
-theme_override_colors/font_color = Color(0.878431, 0.313725, 0.227451, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 16
+custom_minimum_size = Vector2(74, 0)
+theme_type_variation = &"Value"
+theme_override_font_sizes/font_size = 20
 text = "0.00"
 
 [node name="BuyButton" type="Button" parent="MarketPanel/Background/VBox/BuyRow/BuyRowHBox"]
-theme_override_styles/normal = SubResource("StyleBoxFlat_red_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_red_hover")
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_font_sizes/font_size = 12
+custom_minimum_size = Vector2(120, 0)
+theme_type_variation = &"RedButton"
 text = "Kup"
 
 [node name="SellRow" type="PanelContainer" parent="MarketPanel/Background/VBox"]
-theme_override_styles/panel = SubResource("StyleBoxFlat_chip_bg")
+theme_type_variation = &"Inset"
 
 [node name="SellRowHBox" type="HBoxContainer" parent="MarketPanel/Background/VBox/SellRow"]
 theme_override_constants/separation = 8
 
 [node name="SellLabel" type="Label" parent="MarketPanel/Background/VBox/SellRow/SellRowHBox"]
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 13
+size_flags_horizontal = 3
+theme_type_variation = &"SubHeading"
 text = "Sprzedaż"
 
-[node name="SellSpacer" type="Control" parent="MarketPanel/Background/VBox/SellRow/SellRowHBox"]
-size_flags_horizontal = 3
+[node name="SellMoneyIcon" type="TextureRect" parent="MarketPanel/Background/VBox/SellRow/SellRowHBox"]
+custom_minimum_size = Vector2(28, 28)
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("25")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="SellTotalLabel" type="Label" parent="MarketPanel/Background/VBox/SellRow/SellRowHBox"]
-theme_override_colors/font_color = Color(0.486275, 0.72549, 0.247059, 1)
-theme_override_fonts/font = SubResource("FontVariation_nunito_800")
-theme_override_font_sizes/font_size = 16
+custom_minimum_size = Vector2(74, 0)
+theme_type_variation = &"Value"
+theme_override_font_sizes/font_size = 20
 text = "0.00"
 
 [node name="SellButton" type="Button" parent="MarketPanel/Background/VBox/SellRow/SellRowHBox"]
-theme_override_styles/normal = SubResource("StyleBoxFlat_green_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_green_hover")
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_font_sizes/font_size = 12
+custom_minimum_size = Vector2(120, 0)
+theme_type_variation = &"GreenButton"
 text = "Sprzedaj"
-
-[node name="CloseButton" type="Button" parent="MarketPanel"]
-offset_left = 768.0
-offset_top = 98.0
-custom_minimum_size = Vector2(22, 22)
-tooltip_text = "Zamknij panel Rynku"
-theme_override_styles/normal = SubResource("StyleBoxFlat_cancel_circle")
-theme_override_styles/hover = SubResource("StyleBoxFlat_cancel_circle_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_cancel_circle_hover")
-theme_override_colors/font_color = Color(1, 0.952941, 0.866667, 1)
-theme_override_font_sizes/font_size = 10
-text = "✕"
 
 [node name="SkillTreePanel" type="CanvasLayer" parent="."]
 layer = 100
 script = ExtResource("6")
 
-[node name="InputBlocker" type="Control" parent="SkillTreePanel"]
+[node name="InputBlocker" type="ColorRect" parent="SkillTreePanel"]
 anchor_right = 1.0
 anchor_bottom = 1.0
+color = Color(0.05, 0.03, 0.01, 0.6)
 
 [node name="Panel" type="PanelContainer" parent="SkillTreePanel"]
 theme = ExtResource("7")
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 40.0
-offset_top = 40.0
+offset_top = 32.0
 offset_right = -40.0
-offset_bottom = -40.0
+offset_bottom = -32.0
+theme_type_variation = &"DarkPanel"
 
 [node name="VBox" type="VBoxContainer" parent="SkillTreePanel/Panel"]
+theme_override_constants/separation = 4
+
+[node name="HeaderRow" type="HBoxContainer" parent="SkillTreePanel/Panel/VBox"]
 theme_override_constants/separation = 10
 
-[node name="TitleLabel" type="Label" parent="SkillTreePanel/Panel/VBox"]
-theme_override_font_sizes/font_size = 20
-text = "Drzewko Umiejętności"
+[node name="HeadIcon" type="TextureRect" parent="SkillTreePanel/Panel/VBox/HeaderRow"]
+custom_minimum_size = Vector2(34, 34)
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("28")
+expand_mode = 1
+stretch_mode = 5
+modulate = Color(1, 0.839216, 0.360784, 1)
+
+[node name="TitleLabel" type="Label" parent="SkillTreePanel/Panel/VBox/HeaderRow"]
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
+text = "Drzewko umiejętności"
+
+[node name="CloseButton" type="Button" parent="SkillTreePanel/Panel/VBox/HeaderRow"]
+custom_minimum_size = Vector2(44, 46)
+tooltip_text = "Zamknij"
+theme_type_variation = &"RoundRed"
+icon = ExtResource("34")
+icon_alignment = 1
 
 [node name="GraphArea" type="Control" parent="SkillTreePanel/Panel/VBox"]
-custom_minimum_size = Vector2(1100, 600)
 size_flags_vertical = 3
 clip_contents = true
 
@@ -1296,24 +1085,24 @@ script = ExtResource("8")
 mouse_filter = 2
 
 [node name="SkillPopup" type="PanelContainer" parent="SkillTreePanel/Panel/VBox/GraphArea/GraphContent"]
-theme = ExtResource("7")
 visible = false
-custom_minimum_size = Vector2(260, 0)
+theme_type_variation = &"PaperPanel"
 
 [node name="VBox" type="VBoxContainer" parent="SkillTreePanel/Panel/VBox/GraphArea/GraphContent/SkillPopup"]
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
 [node name="PopupNameLabel" type="Label" parent="SkillTreePanel/Panel/VBox/GraphArea/GraphContent/SkillPopup/VBox"]
-theme_override_font_sizes/font_size = 16
-text = "Nazwa skilla"
+theme_type_variation = &"PaperHeading"
+text = "Nazwa"
 
 [node name="PopupInfoLabel" type="Label" parent="SkillTreePanel/Panel/VBox/GraphArea/GraphContent/SkillPopup/VBox"]
-custom_minimum_size = Vector2(236, 0)
+custom_minimum_size = Vector2(270, 0)
+theme_type_variation = &"PaperText"
 autowrap_mode = 2
 text = "Opis"
 
-[node name="PopupUnlockButton" type="Button" parent="SkillTreePanel/Panel/VBox/GraphArea/GraphContent/SkillPopup/VBox"]
-text = "Odblokuj"
+[node name="PopupCost" type="HBoxContainer" parent="SkillTreePanel/Panel/VBox/GraphArea/GraphContent/SkillPopup/VBox"]
 
-[node name="CloseButton" type="Button" parent="SkillTreePanel/Panel/VBox"]
-text = "Zamknij"
+[node name="PopupUnlockButton" type="Button" parent="SkillTreePanel/Panel/VBox/GraphArea/GraphContent/SkillPopup/VBox"]
+theme_type_variation = &"GreenButton"
+text = "Odblokuj"

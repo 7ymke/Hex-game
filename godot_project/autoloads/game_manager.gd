@@ -53,6 +53,8 @@ func annex_hex(hex_id: String, player_id: int, require_adjacency: bool = true) -
 		return {"success": false, "reason": "hex_not_found"}
 	if hex.owner_id != -1:
 		return {"success": false, "reason": "already_owned"}
+	if not hex.is_passable():
+		return {"success": false, "reason": "impassable"}
 	if require_adjacency and not has_adjacent_owned_hex(hex_id, player_id):
 		return {"success": false, "reason": "not_adjacent"}
 

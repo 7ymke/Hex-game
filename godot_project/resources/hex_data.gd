@@ -67,6 +67,17 @@ const RESOURCE_DISPLAY_NAMES = {
 }
 
 
+const TERRAIN_DISPLAY_NAMES = {
+	TerrainType.UNKNOWN: "nieznany",
+	TerrainType.AGRICULTURAL: "pola uprawne",
+	TerrainType.FOREST: "las",
+	TerrainType.MOUNTAIN: "góry",
+	TerrainType.PROTECTED_AREA: "obszar chroniony",
+	TerrainType.CITY: "miasto",
+	TerrainType.WATER: "jezioro",
+}
+
+
 ## Formatuje słownik kosztów (ResourceType(int) -> ilość(float), ten sam
 ## kształt co Building.required_resources i SkillData.required_resources) do
 ## czytelnego tekstu UI, np. "Drewno: 10, Węgiel: 5" - współdzielone przez
@@ -100,7 +111,12 @@ const MOVEMENT_COST = {
 
 @export var terrain_type: TerrainType = TerrainType.UNKNOWN
 @export var resource_type: ResourceType = ResourceType.NONE
-@export var label_raw: String = ""  # oryginalny opis z KML, do ręcznego dopracowania treści
+@export var label_raw: String = ""  # nazwa pola/obiektu (tools/generate_map.py)
+
+## Rodzaj obiektu stojącego na tym polu ("park_peak", "power_coal",
+## "castle"...) albo "" - decyduje wyłącznie o wyglądzie kafelka, patrz
+## HexMapView._tile_name()/_building_tile_name().
+@export var kind: String = ""
 
 ## Poziom zasobu (%) - używany głównie dla lasów (sekcja 6.1 GDD).
 ## Dla pozostałych zasobów strategicznych na razie bez znaczenia (stały dochód, sekcja 6).
@@ -162,7 +178,7 @@ func is_passable() -> bool:
 	return get_movement_cost() > 0
 
 
-## Tworzy HexData z jednego wpisu wczytanego z map_data.json (patrz tools/convert_kml_to_json.py)
+## Tworzy HexData z jednego wpisu wczytanego z map_data.json (patrz tools/generate_map.py)
 static func from_dict(d: Dictionary) -> HexData:
 	var hex = HexData.new()
 	hex.hex_id = d.get("id", "")
@@ -174,4 +190,5 @@ static func from_dict(d: Dictionary) -> HexData:
 	hex.resource_type = RESOURCE_FROM_STRING.get(d.get("resource", "none"), ResourceType.NONE)
 	hex.resource_level = d.get("resource_level", 100.0)
 	hex.label_raw = d.get("label_raw", "")
+	hex.kind = d.get("kind", "")
 	return hex

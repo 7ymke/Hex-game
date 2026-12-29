@@ -5,8 +5,8 @@ extends Control
 ## Otwierany z scenes/main_menu.gd ("Wczytaj grę") - "Wstecz" wraca tam bez
 ## wczytywania niczego.
 ##
-## Każdy wiersz to zwykły Button (ten sam wzorzec co miasta na
-## scenes/start_screen.gd, tam checkboxy) - kliknięcie od razu wczytuje TĘ
+## Każdy wiersz to zwykły Button (jak karty miast na
+## scenes/start_screen.gd) - kliknięcie od razu wczytuje TĘ
 ## rozgrywkę i przechodzi do scenes/main.tscn, analogicznie do "Rozpocznij
 ## grę" tam. Wybór trafia do SaveManager.pending_load_data, bo zwykłe węzły
 ## sceny nie przeżywają change_scene_to_file().
@@ -26,15 +26,50 @@ func _populate_list() -> void:
 	hint_label.visible = saves.is_empty()
 
 	for save in saves:
-		var button = Button.new()
-		button.text = _format_save_label(save)
-		button.pressed.connect(_on_save_pressed.bind(save["id"]))
-		save_list.add_child(button)
+		save_list.add_child(_build_save_row(save))
 
 
-func _format_save_label(save: Dictionary) -> String:
-	var players_text = ", ".join(save["player_names"]) if not save["player_names"].is_empty() else "?"
-	return "%s  —  Runda %d  —  %s" % [save["saved_at_display"], save["round_number"], players_text]
+## Wiersz zapisu: data, runda i pionki miast, które w nim grają. Zapis sprzed
+## zmiany mapy zostaje na liście (i na dysku), ale jest zablokowany - jego
+## pola mają inne położenie niż na obecnej planszy.
+func _build_save_row(save: Dictionary) -> Button:
+	var button = Button.new()
+	button.custom_minimum_size = Vector2(0, 78)
+	button.pressed.connect(_on_save_pressed.bind(save["id"]))
+	button.disabled = not save["compatible"]
+
+	var box = HBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 4)
+	button.add_child(box)
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 20
+	box.offset_right = -20
+	box.offset_bottom = -5
+
+	var texts = VBoxContainer.new()
+	texts.alignment = BoxContainer.ALIGNMENT_CENTER
+	texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texts.add_theme_constant_override("separation", -2)
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(texts)
+	var title = Label.new()
+	title.text = "Runda %d" % save["round_number"]
+	title.theme_type_variation = &"SubHeading"
+	texts.add_child(title)
+	var subtitle = Label.new()
+	subtitle.text = save["saved_at_display"]
+	if not save["compatible"]:
+		subtitle.text += "  -  zapis ze starej mapy, nie da się go wczytać"
+	subtitle.theme_type_variation = &"Small"
+	texts.add_child(subtitle)
+
+	for setup in PlayerSetup.LIST:
+		if save["player_names"].has(setup["name"]):
+			box.add_child(GameIcons.rect(GameIcons.PAWN, 40, setup["color"].lightened(0.12)))
+	if button.disabled:
+		box.modulate.a = 0.6
+	return button
 
 
 func _on_save_pressed(save_id: String) -> void:

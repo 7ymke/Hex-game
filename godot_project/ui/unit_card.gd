@@ -3,22 +3,14 @@ extends Control
 ## Floating tan/parchment "Karta ludzika" (Unit Card) - shows the selected
 ## unit's route/MP/annexation controls, floating over the map.
 ##
-## Root is a plain Control, NOT a PanelContainer - a Container forces ALL
-## of its direct children to fill the exact same content rect (that's how
-## a single-child PanelContainer normally works), which would fight the
-## close button's fixed position in the card's absolute top-right corner
-## (UI_Gry_Makieta_11.html: `.cancel-x { position: absolute; top: 8px;
-## right: 8px }`, relative to the whole card, not the header). A plain
-## Control lets `background` (the actual PanelContainer, full-rect) and
-## `close_button` (free-positioned via its own anchors) coexist as
-## independent siblings.
+## Root is a plain Control with a full-rect `background` panel - the card
+## moves (dragging) and resizes to its content as one piece.
 ##
 ## This script only owns what's specific to being a FLOATING, DRAGGABLE
 ## card: positioning at a fixed bottom-left default spot and resetting
 ## there every time the card goes from hidden to shown again (a fresh unit
 ## selection - see `show_for_new_selection()`), dragging the whole card by
-## its header, and generating the small gold hex icons used by the
-## annexation links. Which labels/buttons show what text, and when, is
+## its header, and the MP pips. Which labels/buttons show what text, and when, is
 ## still entirely decided by game_map_controller.gd
 ## (`_refresh_route_panel()`) - this script never reads game state.
 ##
@@ -38,18 +30,15 @@ extends Control
 signal closed
 
 const MARGIN = 14.0
-const CARD_WIDTH = 254.0
-const LINK_ICON_SIZE = Vector2i(9, 8)
-const PIP_SIZE = Vector2(16, 14)
+const TOGGLE_ICON_SIZE = Vector2i(20, 18)
+const PIP_SIZE = Vector2(24, 21)
 
 @onready var background: PanelContainer = $Background
-@onready var close_button: Button = $CloseButton
+@onready var close_button: Button = $Background/VBox/Head/CloseButton
 @onready var _head: Control = $Background/VBox/Head
 @onready var pips_row: HBoxContainer = $Background/VBox/PipsRow
-@onready var annex_button: Button = $Background/VBox/Links/AnnexButton
-@onready var takeover_button: Button = $Background/VBox/Links/TakeoverButton
+@onready var pawn_icon: TextureRect = $Background/VBox/Head/PawnIcon
 @onready var auto_annex_toggle: Button = $Background/VBox/Links/AutoAnnexToggle
-@onready var cancel_route_link: Button = $Background/VBox/Links/CancelRouteLink
 
 var _dragging = false
 var _drag_offset = Vector2.ZERO
@@ -58,17 +47,27 @@ var _shown_before = false
 
 func _ready() -> void:
 	visible = false
-	custom_minimum_size = Vector2(CARD_WIDTH, 0)
 	_head.gui_input.connect(_on_head_gui_input)
 	close_button.pressed.connect(func(): closed.emit())
+	background.minimum_size_changed.connect(_fit_to_content)
 
-	var icon_on = HexShape.make_texture(LINK_ICON_SIZE, Palette.GOLD)
-	var icon_off = HexShape.make_texture(LINK_ICON_SIZE, Color(Palette.TAN_INK.r, Palette.TAN_INK.g, Palette.TAN_INK.b, 0.3))
-	annex_button.icon = icon_on
-	takeover_button.icon = icon_on
-	cancel_route_link.icon = icon_on
+	var icon_on = HexShape.make_texture(TOGGLE_ICON_SIZE, Palette.GOLD, Palette.BORDER, 2.0)
+	var icon_off = HexShape.make_texture(TOGGLE_ICON_SIZE, Color(1.0, 0.95, 0.85), Palette.WOOD_PANEL, 2.0)
 	auto_annex_toggle.icon = icon_off
 	auto_annex_toggle.toggled.connect(func(pressed): auto_annex_toggle.icon = icon_on if pressed else icon_off)
+
+
+func set_pawn_color(color: Color) -> void:
+	pawn_icon.modulate = color.lightened(0.12)
+
+
+## Keeps the card exactly as tall as its current content (buttons come and
+## go with the route state). The bottom edge stays put, since the card
+## normally sits at the bottom of the screen.
+func _fit_to_content() -> void:
+	var content_size = background.get_combined_minimum_size()
+	position.y += size.y - content_size.y
+	size = content_size
 
 
 ## Rebuilds the MP pips row (one hex per point of `max_points`, the first
@@ -78,14 +77,15 @@ func _ready() -> void:
 ## 4.3) - the pips are the only MP indicator.
 func set_pips(current: int, max_points: int) -> void:
 	for child in pips_row.get_children():
+		pips_row.remove_child(child)
 		child.queue_free()
 	for i in range(max_points):
 		var pip = HexShape.new()
 		pip.custom_minimum_size = PIP_SIZE
 		var on = i < current
 		pip.fill_color = Palette.GOLD if on else Color(Palette.TAN_INK.r, Palette.TAN_INK.g, Palette.TAN_INK.b, 0.18)
-		pip.border_color = Palette.BORDER if on else Color(0, 0, 0, 0)
-		pip.border_width = 1.5 if on else 0.0
+		pip.border_color = Palette.BORDER if on else Color(Palette.TAN_INK, 0.35)
+		pip.border_width = 2.0 if on else 1.2
 		pips_row.add_child(pip)
 
 
@@ -95,8 +95,9 @@ func set_pips(current: int, max_points: int) -> void:
 func show_for_new_selection() -> void:
 	if not _shown_before:
 		_reset_position()
+		visible = true
+		PanelMotion.pop_in(self)
 	_shown_before = true
-	visible = true
 
 
 func hide_card() -> void:
@@ -105,11 +106,8 @@ func hide_card() -> void:
 
 
 func _reset_position() -> void:
-	var content_size = background.get_combined_minimum_size()
-	content_size.x = maxf(content_size.x, CARD_WIDTH)
-	size = content_size
-	var viewport_size = get_viewport_rect().size
-	position = Vector2(MARGIN, viewport_size.y - content_size.y - MARGIN)
+	size = background.get_combined_minimum_size()
+	position = Vector2(MARGIN, get_viewport_rect().size.y - size.y - MARGIN)
 
 
 func _on_head_gui_input(event: InputEvent) -> void:

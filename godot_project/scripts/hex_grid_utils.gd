@@ -8,7 +8,7 @@ extends RefCounted
 ## Uwaga: pola HexData.axial_q / HexData.axial_r nazywają się "axial" ze
 ## względów historycznych (Faza 0), ale w praktyce są to współrzędne OFFSET
 ## (kolumna, wiersz) wzięte wprost z identyfikatora heksa (litera=kolumna,
-## numer=wiersz) - patrz tools/convert_kml_to_json.py. Wszystkie funkcje
+## numer=wiersz) - patrz tools/generate_map.py. Wszystkie funkcje
 ## poniżej traktują je jako (col, row) i konwertują na axial wewnętrznie
 ## tam, gdzie potrzebna jest matematyka heksagonalna (odległości, piksele).
 ##
@@ -33,7 +33,8 @@ const SQRT3 = 1.7320508075688772
 ##
 ## GEO_SCALE_X / GEO_SCALE_Y to wynik dopasowania metodą najmniejszych
 ## kwadratów (regresja liniowa bez wyrazu wolnego, na wszystkich 496 heksach
-## `data/map_data.json`) pozycji siatki (axial_to_pixel przy size=1) do
+## pierwszej wersji `data/map_data.json`; obecna mapa jest generowana już w tych
+## proporcjach) pozycji siatki (axial_to_pixel przy size=1) do
 ## rzeczywistych współrzędnych (lon*cos(52°), -lat). Dopasowanie wyszło
 ## praktycznie czystym skalowaniem osi (człony ścinające pomijalnie małe -
 ## średni błąd dopasowania to ~0,9% przekątnej mapy), więc wystarczy prosta

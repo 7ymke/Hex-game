@@ -68,6 +68,7 @@ const VISION_RADIUS = GameBalance.VISION_RADIUS
 ## be manually removed here to play with a smaller roster.
 const PLAYER_SETUP = PlayerSetup.LIST
 
+@onready var camera: Camera2D = $Camera2D
 @onready var hex_map_view: HexMapView = $HexMapView
 @onready var ambient_weather_view: AmbientWeatherView = $AmbientWeatherLayer/AmbientWeatherView
 @onready var notifications_panel: NotificationsPanel = $NotificationsPanel
@@ -82,9 +83,12 @@ const PLAYER_SETUP = PlayerSetup.LIST
 ## chip's "RUNDA" caption is static text now (no duplicate round number
 ## next to the badge - restyle spec 4.1), so it needs no @onready var.
 @onready var info_label: Label = $UI/Root/InfoBar/InfoLabel
+@onready var season_icon: TextureRect = $UI/Root/TopBar/HBox/RoundChip/RoundTexts/SeasonRow/SeasonIcon
+@onready var season_label: Label = $UI/Root/TopBar/HBox/RoundChip/RoundTexts/SeasonRow/SeasonLabel
+@onready var round_badge: Control = $UI/Root/TopBar/HBox/RoundChip/HexNumBadge
 @onready var round_hex_label: Label = $UI/Root/TopBar/HBox/RoundChip/HexNumBadge/RoundNumberLabel
-@onready var money_value_label: Label = $UI/Root/TopBar/HBox/MoneyChip/MoneyChipBg/MoneyChipBox/MoneyValueLabel
-@onready var prestige_value_label: Label = $UI/Root/TopBar/HBox/PrestigeChip/PrestigeChipBg/PrestigeChipBox/PrestigeValueLabel
+@onready var money_value_label: Label = $UI/Root/TopBar/HBox/MoneyChip/MoneyChipBox/MoneyValueLabel
+@onready var prestige_value_label: Label = $UI/Root/TopBar/HBox/PrestigeChip/PrestigeChipBox/PrestigeValueLabel
 
 ## One value label per resource type, in the same left-to-right order as
 ## the mockup. Nickel/Ropa aren't in the mockup at all (rare, late-game
@@ -93,13 +97,13 @@ const PLAYER_SETUP = PlayerSetup.LIST
 ## brakujące zasoby") rather than only once the player has some - a full,
 ## always-visible 7-resource bar reads at a glance, instead of resources
 ## quietly appearing/disappearing as stock crosses zero.
-@onready var resource_wood_value: Label = $UI/Root/TopBar/HBox/ResourcesRow/ResourceWood/ResourceWoodBox/ResourceWoodValue
-@onready var resource_food_value: Label = $UI/Root/TopBar/HBox/ResourcesRow/ResourceFood/ResourceFoodBox/ResourceFoodValue
-@onready var resource_copper_value: Label = $UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper/ResourceCopperBox/ResourceCopperValue
-@onready var resource_coal_value: Label = $UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal/ResourceCoalBox/ResourceCoalValue
-@onready var resource_gas_value: Label = $UI/Root/TopBar/HBox/ResourcesRow/ResourceGas/ResourceGasBox/ResourceGasValue
-@onready var resource_nickel_value: Label = $UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel/ResourceNickelBox/ResourceNickelValue
-@onready var resource_oil_value: Label = $UI/Root/TopBar/HBox/ResourcesRow/ResourceOil/ResourceOilBox/ResourceOilValue
+@onready var resource_wood_value: Label = $UI/Root/TopBar/HBox/ResourcesRow/ResourceWood/ResourceWoodBox/Texts/Numbers/ResourceWoodValue
+@onready var resource_food_value: Label = $UI/Root/TopBar/HBox/ResourcesRow/ResourceFood/ResourceFoodBox/Texts/Numbers/ResourceFoodValue
+@onready var resource_copper_value: Label = $UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper/ResourceCopperBox/Texts/Numbers/ResourceCopperValue
+@onready var resource_coal_value: Label = $UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal/ResourceCoalBox/Texts/Numbers/ResourceCoalValue
+@onready var resource_gas_value: Label = $UI/Root/TopBar/HBox/ResourcesRow/ResourceGas/ResourceGasBox/Texts/Numbers/ResourceGasValue
+@onready var resource_nickel_value: Label = $UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel/ResourceNickelBox/Texts/Numbers/ResourceNickelValue
+@onready var resource_oil_value: Label = $UI/Root/TopBar/HBox/ResourcesRow/ResourceOil/ResourceOilBox/Texts/Numbers/ResourceOilValue
 
 ## The small green "+X" per-round production indicator next to each
 ## resource's value (restyle spec 4.1) - EXCEPT wood, which has none (the
@@ -110,12 +114,12 @@ const PLAYER_SETUP = PlayerSetup.LIST
 ## multiplier included), so the preview never drifts out of sync with what
 ## actually gets added at round end.
 @onready var resource_production_labels: Dictionary = {
-	HexData.ResourceType.FOOD: $UI/Root/TopBar/HBox/ResourcesRow/ResourceFood/ResourceFoodBox/ResourceFoodProd,
-	HexData.ResourceType.COPPER: $UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper/ResourceCopperBox/ResourceCopperProd,
-	HexData.ResourceType.COAL: $UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal/ResourceCoalBox/ResourceCoalProd,
-	HexData.ResourceType.GAS: $UI/Root/TopBar/HBox/ResourcesRow/ResourceGas/ResourceGasBox/ResourceGasProd,
-	HexData.ResourceType.NICKEL: $UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel/ResourceNickelBox/ResourceNickelProd,
-	HexData.ResourceType.OIL: $UI/Root/TopBar/HBox/ResourcesRow/ResourceOil/ResourceOilBox/ResourceOilProd,
+	HexData.ResourceType.FOOD: $UI/Root/TopBar/HBox/ResourcesRow/ResourceFood/ResourceFoodBox/Texts/Numbers/ResourceFoodProd,
+	HexData.ResourceType.COPPER: $UI/Root/TopBar/HBox/ResourcesRow/ResourceCopper/ResourceCopperBox/Texts/Numbers/ResourceCopperProd,
+	HexData.ResourceType.COAL: $UI/Root/TopBar/HBox/ResourcesRow/ResourceCoal/ResourceCoalBox/Texts/Numbers/ResourceCoalProd,
+	HexData.ResourceType.GAS: $UI/Root/TopBar/HBox/ResourcesRow/ResourceGas/ResourceGasBox/Texts/Numbers/ResourceGasProd,
+	HexData.ResourceType.NICKEL: $UI/Root/TopBar/HBox/ResourcesRow/ResourceNickel/ResourceNickelBox/Texts/Numbers/ResourceNickelProd,
+	HexData.ResourceType.OIL: $UI/Root/TopBar/HBox/ResourcesRow/ResourceOil/ResourceOilBox/Texts/Numbers/ResourceOilProd,
 }
 
 ## Clicking any resource pill opens its market page (autoloads/market_manager.gd,
@@ -137,29 +141,33 @@ const PLAYER_SETUP = PlayerSetup.LIST
 ## modal) is gone; `InfoIconButton` ("i") opens `notifications_panel`
 ## instead (currently the only source of notifications is
 ## RandomEventManager - see below).
-@onready var city_name_label: Label = $UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox/CityNameRow/CityNameLabel
-@onready var info_button: Button = $UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox/CityNameRow/InfoIconButton
-@onready var info_unread_badge: PanelContainer = $UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox/CityNameRow/InfoIconButton/UnreadBadge
-@onready var info_unread_badge_label: Label = $UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox/CityNameRow/InfoIconButton/UnreadBadge/UnreadBadgeLabel
-@onready var skill_tree_button: Button = $UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox/CityNameRow/SkillTreeButton
-@onready var diplomacy_button: Button = $UI/Root/Sidebar/SidebarVBox/CityBlockMargin/CityBlockVBox/CityNameRow/DiplomacyButton
-@onready var buildings_preview_list: VBoxContainer = $UI/Root/Sidebar/SidebarVBox/BuildingsBlockMargin/BuildingsBlockVBox/BuildingsScroll/BuildingList
-@onready var repair_button: Button = $UI/Root/Sidebar/SidebarVBox/ActionRowMargin/ActionRow/RepairButton
+@onready var city_name_label: Label = $UI/Root/Sidebar/Margin/SidebarVBox/CityNameRow/CityNameLabel
+@onready var city_pawn_icon: TextureRect = $UI/Root/Sidebar/Margin/SidebarVBox/CityNameRow/PawnIcon
+@onready var info_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/CityButtons/InfoIconButton
+@onready var info_unread_badge: PanelContainer = $UI/Root/Sidebar/Margin/SidebarVBox/CityButtons/InfoIconButton/UnreadBadge
+@onready var info_unread_badge_label: Label = $UI/Root/Sidebar/Margin/SidebarVBox/CityButtons/InfoIconButton/UnreadBadge/UnreadBadgeLabel
+@onready var skill_tree_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/CityButtons/SkillTreeButton
+@onready var diplomacy_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/CityButtons/DiplomacyButton
+@onready var buildings_preview_list: VBoxContainer = $UI/Root/Sidebar/Margin/SidebarVBox/BuildingsScroll/BuildingList
+@onready var repair_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/ActionRow/RepairButton
 ## Random event "Pożar lasu" - only the affected player can extinguish it,
 ## same convention as `repair_button` (always visible, disabled unless the
 ## selected hex actually qualifies - see `_refresh_action_panel()`).
-@onready var extinguish_fire_button: Button = $UI/Root/Sidebar/SidebarVBox/ActionRowMargin/ActionRow/ExtinguishFireButton
-@onready var harvest_slider: HSlider = $UI/Root/Sidebar/SidebarVBox/HarvestBlockMargin/HarvestBlockVBox/HarvestSlider
-@onready var harvest_value_label: Label = $UI/Root/Sidebar/SidebarVBox/HarvestBlockMargin/HarvestBlockVBox/HTitleRow/HarvestValueLabel
-@onready var harvest_button: Button = $UI/Root/Sidebar/SidebarVBox/HarvestBlockMargin/HarvestBlockVBox/HarvestButton
-@onready var player_selector: OptionButton = $UI/Root/Sidebar/SidebarVBox/SidebarBottom/SidebarBottomMargin/SidebarBottomHBox/PlayerSelector
-@onready var end_round_button: Button = $UI/Root/Sidebar/SidebarVBox/SidebarBottom/SidebarBottomMargin/SidebarBottomHBox/EndRoundButton
+@onready var extinguish_fire_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/ActionRow/ExtinguishFireButton
+@onready var harvest_block: Control = $UI/Root/Sidebar/Margin/SidebarVBox/HarvestBlock
+@onready var harvest_slider: HSlider = $UI/Root/Sidebar/Margin/SidebarVBox/HarvestBlock/HarvestVBox/HarvestSlider
+@onready var harvest_value_label: Label = $UI/Root/Sidebar/Margin/SidebarVBox/HarvestBlock/HarvestVBox/HTitleRow/HarvestValueLabel
+@onready var harvest_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/HarvestBlock/HarvestVBox/HarvestButton
+@onready var player_selector: OptionButton = $UI/Root/Sidebar/Margin/SidebarVBox/PlayerSelector
+@onready var end_round_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/EndRoundButton
 
 ## Floating hex-info panel (not in either mockup, which never depicts a
 ## hovered/selected-hex readout at all; added here so that information isn't
 ## lost from the pre-restyle UI, styled to match the tan/parchment language
 ## used elsewhere for floating cards).
-@onready var hex_info_label: Label = $UI/Root/HexInfoPanel/HexInfoLabel
+@onready var hex_info_panel: PanelContainer = $UI/Root/HexInfoPanel
+@onready var hex_title_label: Label = $UI/Root/HexInfoPanel/VBox/HexTitleLabel
+@onready var hex_info_label: Label = $UI/Root/HexInfoPanel/VBox/HexInfoLabel
 
 ## Unit Card (UI restyle - a floating, draggable tan card over the map -
 ## see ui/unit_card.gd). `unit_card` itself only owns positioning/dragging/
@@ -186,6 +194,8 @@ var players: Array[PlayerData] = []
 var player_units: Dictionary = {}  # player_id(int) -> Array[Unit]
 var active_player: PlayerData
 
+var _camera_placed = false
+
 var selected_unit: Unit = null
 var selected_hex_id: String = ""
 
@@ -208,8 +218,6 @@ var pathfinder = HexPathfinder.new()
 ## drives the gold highlight on its pill in the top bar, matching the
 ## makieta's `.resource.active` (`border-color: gold-bright`).
 var _active_market_resource: HexData.ResourceType = HexData.ResourceType.NONE
-var _resource_pill_normal_style: StyleBox
-var _resource_pill_active_style: StyleBoxFlat
 
 
 func _ready() -> void:
@@ -246,22 +254,6 @@ func _ready() -> void:
 	diplomacy_panel.pact_broken.connect(_on_pact_broken)
 	RandomEventManager.notification_added.connect(_update_info_badge)
 
-	# Active-pill highlight style is the pill's own StyleBoxFlat_pill_bg
-	# (all rows share the same one, cached here so it can be reapplied
-	# explicitly when a pill stops being active - remove_theme_stylebox_override()
-	# would fall through to the theme's generic, unstyled PanelContainer
-	# default instead, since the tscn-declared style IS itself just an
-	# override, not a separate baked-in default) with just the border
-	# swapped to gold-bright - a duplicate() rather than a new main.tscn
-	# sub-resource, since it's a pure derived variant of the existing style.
-	_resource_pill_normal_style = resource_rows[HexData.ResourceType.FOOD].get_theme_stylebox("panel")
-	_resource_pill_active_style = _resource_pill_normal_style.duplicate() as StyleBoxFlat
-	_resource_pill_active_style.border_color = Palette.GOLD_BRIGHT
-	_resource_pill_active_style.border_width_left = 2
-	_resource_pill_active_style.border_width_top = 2
-	_resource_pill_active_style.border_width_right = 2
-	_resource_pill_active_style.border_width_bottom = 2
-
 	for resource in resource_rows:
 		resource_rows[resource].gui_input.connect(_on_resource_row_gui_input.bind(resource))
 
@@ -291,24 +283,13 @@ func _ready() -> void:
 	_refresh_route_panel()
 	_refresh_buildings_preview()
 
-	# Every HSlider's grabber is a hex, matching the mockup - Godot's Slider
-	# theme only exposes the grabber as an ICON (Texture2D), not a StyleBox,
-	# so it can't be declared in ui_theme.tres/main.tscn directly; generated
-	# once here via HexShape's rasterizer instead (fill only, no border -
-	# the rasterizer doesn't support strokes, a deliberate simplification,
-	# see the README). The harvest slider's track no longer shows a
-	# safe/danger color split (restyle spec 4.2 - the player discovers the
-	# threshold by playing, not by reading the UI), so it's just a plain
-	# StyleBoxFlat background now, no separate overlay Control needed.
-	var harvest_grabber_icon = HexShape.make_texture(Vector2i(15, 13), Palette.TAN_2)
-	harvest_slider.add_theme_icon_override("grabber", harvest_grabber_icon)
-	harvest_slider.add_theme_icon_override("grabber_highlight", harvest_grabber_icon)
-	harvest_slider.add_theme_icon_override("grabber_disabled", harvest_grabber_icon)
-
-	var market_grabber_icon = HexShape.make_texture(Vector2i(17, 15), Palette.GOLD)
-	market_panel.qty_slider.add_theme_icon_override("grabber", market_grabber_icon)
-	market_panel.qty_slider.add_theme_icon_override("grabber_highlight", market_grabber_icon)
-	market_panel.qty_slider.add_theme_icon_override("grabber_disabled", market_grabber_icon)
+	# Every HSlider's grabber is a hex - Godot's Slider theme only exposes
+	# the grabber as an ICON (Texture2D), not a StyleBox, so it can't be
+	# declared in ui_theme.tres; generated once here via HexShape's rasterizer.
+	var grabber = HexShape.make_texture(Vector2i(26, 23), Palette.CREAM, Palette.BORDER, 2.5)
+	for slider: HSlider in [harvest_slider, market_panel.qty_slider]:
+		for icon_name in ["grabber", "grabber_highlight", "grabber_disabled"]:
+			slider.add_theme_icon_override(icon_name, grabber)
 
 
 ## Creates the players, their units, and annexes their starting hex. Only
@@ -496,7 +477,7 @@ func _resolve_start_hex(setup: Dictionary, player_name: String) -> String:
 func _populate_player_selector() -> void:
 	player_selector.clear()
 	for p in players:
-		player_selector.add_item("%s (%s)" % [p.player_name, p.starting_city], p.player_id)
+		player_selector.add_icon_item(GameIcons.pawn(p.color), "%s (%s)" % [p.player_name, p.starting_city], p.player_id)
 
 
 func _primary_unit_for(player_id: int) -> Unit:
@@ -571,6 +552,10 @@ func _on_player_turn_started(player_id: int) -> void:
 
 	var primary = _primary_unit_for(player_id)
 	_set_selected_hex(primary.current_hex_id if primary != null else "")
+	if primary != null:
+		# Pierwsze ustawienie widoku od razu, kolejne zmiany gracza płynnie.
+		camera.focus_on(primary.position, not _camera_placed)
+		_camera_placed = true
 
 	# Which player is "in control" is no longer a separate label (UI
 	# restyle) - the sidebar's city name IS that indicator, since every
@@ -1021,26 +1006,43 @@ func _on_hex_hovered(hex_id: String) -> void:
 		HexData.FogState.SEEN:
 			info_label.text = _describe_seen_hex(hex)
 		HexData.FogState.ANNEXED:
-			info_label.text = "%s: %s | teren: %s | budynek: %s | właściciel: %s" % [
-				hex_id, hex.label_raw, HexData.TerrainType.keys()[hex.terrain_type],
-				_describe_building(hex), _describe_owner(hex)
-			]
+			info_label.text = "%s  -  %s" % [_hex_title(hex), _describe_owner(hex)]
+
+
+
+## Short name of a hex: the city, the real place standing on it, or just
+## the kind of terrain, always with its ID ("Kopalnia miedzi Lubin (F17)").
+static func _hex_title(hex: HexData) -> String:
+	var title = hex.label_raw if hex.label_raw != "" else HexData.TERRAIN_DISPLAY_NAMES[hex.terrain_type].capitalize()
+	for setup in PlayerSetup.LIST:
+		if setup["start_hex"] == hex.hex_id:
+			title = setup["city"]
+	return "%s (%s)" % [title, hex.hex_id]
 
 
 ## Description of a hex visible at the SEEN fog level (terrain type visible,
 ## not resources/buildings/owner) - shared by the hover tooltip
 ## (`_on_hex_hovered`) and the floating hex-info panel (`_refresh_action_panel`),
-## so both always show exactly as much as the fog currently allows.
+## so both always show exactly as much as the fog currently allows. National
+## parks ARE the terrain, so their name is not a secret at this level.
+static func _seen_hex_title(hex: HexData) -> String:
+	if hex.is_protected() or hex.terrain_type == HexData.TerrainType.CITY:
+		return _hex_title(hex)
+	return "%s (%s)" % [HexData.TERRAIN_DISPLAY_NAMES[hex.terrain_type].capitalize(), hex.hex_id]
+
+
 static func _describe_seen_hex(hex: HexData) -> String:
-	return "%s: teren %s (koszt ruchu %d) - nieznane zasoby/budynki." % [
-		hex.hex_id, HexData.TerrainType.keys()[hex.terrain_type], hex.get_movement_cost()
-	]
+	var movement = "koszt ruchu: %d" % hex.get_movement_cost() if hex.is_passable() else "nie da się tu wejść"
+	return "%s  -  %s" % [_seen_hex_title(hex), movement]
 
 
 ## A hex's owner as text (ANNEXED hexes) - shared by the hover tooltip and
 ## the floating hex-info panel, which just arrange it differently in a sentence.
 static func _describe_owner(hex: HexData) -> String:
-	return "gracz %d" % hex.owner_id if hex.owner_id != -1 else "niczyj"
+	if hex.owner_id == -1:
+		return "niczyje"
+	var player = GameManager.get_player(hex.owner_id)
+	return "%s (%s)" % [player.player_name, player.starting_city] if player != null else "?"
 
 
 ## A hex's building as text (ANNEXED hexes) - like `_describe_owner`.
@@ -1049,7 +1051,7 @@ static func _describe_building(hex: HexData) -> String:
 		return "brak"
 	return "%s (%s)" % [
 		hex.building.building_name,
-		"USZKODZONY" if hex.building_damaged else "sprawny"
+		"uszkodzony" if hex.building_damaged else "działa"
 	]
 
 
@@ -1372,62 +1374,65 @@ func _on_building_unlock_pressed(building: Building) -> void:
 	_refresh_buildings_preview()
 
 
-## Two-line, narrow-sidebar-friendly layout per building: icon/name/prestige
-## on top, cost + an "Odblokuj" button (disabled if unaffordable, hidden
-## once unlocked) underneath - the button IS the purchase now, unlike the
-## old read-only preview that only linked to the separate modal.
+## One landmark in the sidebar: name + prestige on top, cost icons + buy
+## button underneath (the button IS the purchase). Costs the player can't
+## cover are red (GameIcons.cost_row()), a bought landmark turns green.
 func _build_building_preview_row(building: Building) -> Control:
 	var unlocked = active_player.unlocked_city_buildings.has(building.building_name)
 
+	var row = PanelContainer.new()
+	row.theme_type_variation = &"InsetDone" if unlocked else &"Inset"
+
 	var box = VBoxContainer.new()
-	box.add_theme_constant_override("separation", 2)
+	box.add_theme_constant_override("separation", 5)
+	row.add_child(box)
 
 	var top_row = HBoxContainer.new()
-	top_row.add_theme_constant_override("separation", 8)
+	top_row.add_theme_constant_override("separation", 5)
 	box.add_child(top_row)
-
-	var icon = HexShape.new()
-	icon.custom_minimum_size = Vector2(20, 18)
-	icon.fill_color = Palette.GOLD if unlocked else Color(Palette.GOLD.r, Palette.GOLD.g, Palette.GOLD.b, 0.22)
-	top_row.add_child(icon)
 
 	var name_label = Label.new()
 	name_label.text = building.building_name
-	name_label.add_theme_font_size_override("font_size", 12)
-	name_label.add_theme_color_override(
-		"font_color", Palette.CREAM if unlocked else Palette.CREAM_DIM
-	)
+	name_label.tooltip_text = building.building_name
+	name_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	name_label.add_theme_font_override("font", preload("res://theme/font_bold.tres"))
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_label.clip_text = true
 	top_row.add_child(name_label)
 
 	var prestige_label = Label.new()
 	prestige_label.text = "+%d" % building.prestige_value
-	prestige_label.add_theme_font_size_override("font_size", 11)
+	prestige_label.theme_type_variation = &"Value"
+	prestige_label.add_theme_font_size_override("font_size", 15)
 	prestige_label.add_theme_color_override("font_color", Palette.GOLD_BRIGHT)
 	top_row.add_child(prestige_label)
+	top_row.add_child(GameIcons.rect(GameIcons.PRESTIGE, 20))
+
+	if unlocked:
+		var done_row = HBoxContainer.new()
+		done_row.add_child(GameIcons.rect(GameIcons.CHECK, 16, Palette.GREEN))
+		var done_label = Label.new()
+		done_label.text = "Odblokowano"
+		done_label.theme_type_variation = &"Small"
+		done_row.add_child(done_label)
+		box.add_child(done_row)
+		return row
 
 	var bottom_row = HBoxContainer.new()
-	bottom_row.add_theme_constant_override("separation", 6)
 	box.add_child(bottom_row)
+	var cost_row = GameIcons.cost_row(building.required_resources, active_player, 14)
+	cost_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bottom_row.add_child(cost_row)
 
-	var cost_label = Label.new()
-	cost_label.text = "Odblokowano" if unlocked else HexData.format_resource_costs(building.required_resources)
-	cost_label.add_theme_font_size_override("font_size", 10)
-	cost_label.add_theme_color_override("font_color", Palette.CREAM_DIM)
-	cost_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	cost_label.clip_text = true
-	bottom_row.add_child(cost_label)
-
-	if not unlocked:
-		var buy_button = Button.new()
-		buy_button.text = "Odblokuj"
-		buy_button.add_theme_font_size_override("font_size", 10)
-		buy_button.disabled = not active_player.can_afford(building.required_resources)
-		buy_button.pressed.connect(_on_building_unlock_pressed.bind(building))
-		bottom_row.add_child(buy_button)
-
-	return box
+	var buy_button = Button.new()
+	buy_button.text = "Kup"
+	buy_button.theme_type_variation = &"GreenButton"
+	buy_button.add_theme_font_size_override("font_size", 14)
+	buy_button.disabled = not active_player.can_afford(building.required_resources)
+	buy_button.pressed.connect(_on_building_unlock_pressed.bind(building))
+	bottom_row.add_child(buy_button)
+	return row
 
 
 ## --- Market (new) ---
@@ -1467,9 +1472,7 @@ func _on_pact_broken() -> void:
 
 func _update_resource_pill_highlight() -> void:
 	for resource in resource_rows:
-		var row: PanelContainer = resource_rows[resource]
-		var target = _resource_pill_active_style if resource == _active_market_resource else _resource_pill_normal_style
-		row.add_theme_stylebox_override("panel", target)
+		resource_rows[resource].theme_type_variation = &"PillActive" if resource == _active_market_resource else &"Pill"
 
 
 ## --- Skill Tree (new, see the comment at the top of the file) ---
@@ -1550,6 +1553,29 @@ func _on_end_round_pressed() -> void:
 	TurnManager.end_round()  # does NOT change which player is in control
 
 
+func _show_hex_info(title: String, body: String) -> void:
+	hex_title_label.text = title
+	hex_info_label.text = body
+	# A PanelContainer grows with its content but never shrinks back by itself.
+	hex_info_panel.reset_size.call_deferred()
+
+
+## Full description of an ANNEXED hex - only the lines that say something
+## (no "building: none", resource level only for forests, which use it).
+static func _describe_annexed_hex(hex: HexData) -> String:
+	var lines: Array[String] = ["Teren: %s" % HexData.TERRAIN_DISPLAY_NAMES[hex.terrain_type]]
+	lines.append("Właściciel: %s" % _describe_owner(hex))
+	if hex.building != null:
+		lines.append("Budynek: %s" % _describe_building(hex))
+		if hex.building.produced_resource != HexData.ResourceType.NONE:
+			lines.append("Daje: %s" % HexData.RESOURCE_DISPLAY_NAMES[hex.building.produced_resource])
+	if hex.is_forest():
+		lines.append("Drzewostan: %.0f%%" % hex.resource_level)
+	if hex.is_on_fire:
+		lines.append("POŻAR! Ugaś go w pasku bocznym.")
+	return "\n".join(lines)
+
+
 ## Updates the action panel based on the currently SELECTED hex (not
 ## necessarily the one a unit is standing on - see `selected_hex_id`). The
 ## descriptive text is gated by fog of war (the same 3 levels as
@@ -1561,36 +1587,30 @@ func _on_end_round_pressed() -> void:
 func _refresh_action_panel() -> void:
 	var hex = MapData.get_hex(selected_hex_id)
 	if hex == null:
-		hex_info_label.text = "Zaznacz pole (kliknij na mapie)."
+		_show_hex_info("Wybierz pole", "Kliknij dowolne pole na mapie.")
 		repair_button.disabled = true
-		extinguish_fire_button.disabled = true
-		harvest_slider.visible = false
-		harvest_value_label.visible = false
-		harvest_button.visible = false
+		extinguish_fire_button.visible = false
+		harvest_block.visible = false
 		return
 
 	var fog = hex.get_fog_state(active_player.player_id)
 	match fog:
 		HexData.FogState.UNEXPLORED:
-			hex_info_label.text = "%s: nieodkryte pole." % hex.hex_id
+			_show_hex_info("Nieodkryte pole (%s)" % hex.hex_id, "Wyślij tu ludzika, żeby rozwiać mgłę.")
 		HexData.FogState.SEEN:
-			hex_info_label.text = _describe_seen_hex(hex)
+			_show_hex_info(_seen_hex_title(hex), "%s\nZaanektuj, żeby poznać zasoby i budynki." % (
+				"Koszt ruchu: %d" % hex.get_movement_cost() if hex.is_passable() else "Nie da się tu wejść."
+			))
 		HexData.FogState.ANNEXED:
-			hex_info_label.text = "%s | %s\nteren: %s | właściciel: %s\nbudynek: %s\npoziom zasobu: %.0f%%%s" % [
-				hex.hex_id, hex.label_raw, HexData.TerrainType.keys()[hex.terrain_type],
-				_describe_owner(hex), _describe_building(hex), hex.resource_level,
-				"\n🔥 POŻAR!" if hex.is_on_fire else ""
-			]
+			_show_hex_info(_hex_title(hex), _describe_annexed_hex(hex))
 
 	var is_owned_by_me = hex.owner_id == active_player.player_id
 
 	repair_button.disabled = not (is_owned_by_me and hex.building != null and hex.building_damaged)
-	extinguish_fire_button.disabled = not (is_owned_by_me and hex.is_on_fire)
+	extinguish_fire_button.visible = is_owned_by_me and hex.is_on_fire
 
 	var is_forest = hex.is_forest()
-	harvest_slider.visible = is_forest
-	harvest_value_label.visible = is_forest
-	harvest_button.visible = is_forest
+	harvest_block.visible = is_forest and is_owned_by_me
 	harvest_button.disabled = not is_owned_by_me
 
 
@@ -1613,6 +1633,7 @@ func _refresh_route_panel() -> void:
 		return
 
 	unit_card.show_for_new_selection()
+	unit_card.set_pawn_color(active_player.color)
 	_update_mp_label()  # keeps the MP text/pips in sync with `selected_unit` on every selection change, not just when MP itself changes
 
 	var hex = MapData.get_hex(selected_hex_id)
@@ -1785,11 +1806,16 @@ func _update_mp_label() -> void:
 func _update_stats_labels() -> void:
 	var season_name = GameBalance.SEASON_DISPLAY_NAMES[TurnManager.get_current_season()]
 	round_hex_label.text = str(TurnManager.round_number)
-	round_hex_label.tooltip_text = "Runda %d - %s" % [TurnManager.round_number, season_name]
+	round_badge.tooltip_text = "Runda %d - %s (żywność x%.1f)" % [
+		TurnManager.round_number, season_name, GameBalance.SEASON_FOOD_MULTIPLIER[TurnManager.get_current_season()]
+	]
+	season_label.text = season_name
+	season_icon.texture = GameIcons.SEASONS[TurnManager.get_current_season()]
 	money_value_label.text = "%.0f" % active_player.money
 	prestige_value_label.text = str(active_player.prestige)
 
 	city_name_label.text = active_player.starting_city
+	city_pawn_icon.modulate = active_player.color.lightened(0.12)
 
 	resource_wood_value.text = "%.0f" % active_player.get_resource_amount(HexData.ResourceType.WOOD)
 	resource_food_value.text = "%.0f" % active_player.get_resource_amount(HexData.ResourceType.FOOD)
@@ -1823,5 +1849,14 @@ func _estimate_resource_production(player: PlayerData, resource: HexData.Resourc
 		var amount = hex.building.produced_amount_per_turn
 		if hex.is_agricultural():
 			amount *= GameBalance.SEASON_FOOD_MULTIPLIER[season]
-		total += amount
+			if RandomEventManager.is_pest_plague_active(player.player_id):
+				amount = 0.0
+			elif RandomEventManager.is_record_harvest_active(player.player_id):
+				amount *= GameBalance.RECORD_HARVEST_MULTIPLIER
+		elif (
+			RandomEventManager.MINING_RESOURCE_TYPES.has(resource)
+			and RandomEventManager.is_mining_disabled(player.player_id)
+		):
+			amount = 0.0
+		total += amount * (1.0 + player.industrial_income_bonus / 100.0)
 	return total

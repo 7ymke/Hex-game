@@ -22,7 +22,7 @@ extends Node
 ## save_game() czyta je wprost z MapData.hexes, GameManager.players,
 ## get_tree().get_nodes_in_group("units") i TurnManager.
 ##
-## WSZYSTKIE ~496 heksów są zapisywane bezwarunkowo (nie tylko odkryte/
+## WSZYSTKIE heksy są zapisywane bezwarunkowo (nie tylko odkryte/
 ## zaanektowane) - inaczej pamięć mgły wojny (HexData.fog_state, niepusta też
 ## dla heksów tylko WIDZIANYCH, nie zaanektowanych) ginęłaby bezpowrotnie przy
 ## wczytaniu.
@@ -39,7 +39,9 @@ extends Node
 ## game_map_controller.gd.
 
 const SAVES_DIR = "user://saves"
-const SAVE_VERSION = 1
+## Wersja 2: nowa mapa (tools/generate_map.py) - identyfikatory pól z wersji 1
+## wskazują inne miejsca, więc stare zapisy są na liście, ale zablokowane.
+const SAVE_VERSION = 2
 
 ## Id AKTUALNIE granej rozgrywki - ustawiane na dwa sposoby:
 ## - Nowa gra: `game_map_controller._setup_players()` woła `new_save_id()`
@@ -109,6 +111,7 @@ func list_saves() -> Array[Dictionary]:
 			"saved_at_display": meta.get("saved_at_display", "?"),
 			"round_number": int(meta.get("round_number", 1)),
 			"player_names": player_names,
+			"compatible": int(parsed.get("version", 1)) == SAVE_VERSION,
 		})
 
 	result.sort_custom(func(a, b): return a["saved_at_unix"] > b["saved_at_unix"])

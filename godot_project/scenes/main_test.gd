@@ -26,9 +26,9 @@ func _ready() -> void:
 	player.starting_city = "Wrocław"
 	GameManager.register_player(player)
 
-	# Annex Wrocław's base hex (H18 per the KML convention)
+	# Annex Wrocław's base hex (scripts/player_setup.gd)
 	if MapData.get_hex("H18") != null:
-		var result = GameManager.annex_hex("H18", 1)
+		var result = GameManager.annex_hex("H18", 1, false)
 		print("Annexing H18 (Wrocław): ", result)
 	else:
 		print("WARNING: hex H18 not found - check the map data.")
@@ -42,7 +42,7 @@ func _ready() -> void:
 			break
 
 	if forest_hex_id != "":
-		GameManager.annex_hex(forest_hex_id, 1)
+		GameManager.annex_hex(forest_hex_id, 1, false)
 		var hex_before: HexData = MapData.get_hex(forest_hex_id)
 		hex_before.resource_level = 100.0  # deterministic starting point for this test
 
@@ -106,8 +106,8 @@ func _test_phase_6_to_9(player: PlayerData) -> void:
 	player2.starting_city = "Szczecin"
 	GameManager.register_player(player2)
 
-	if MapData.get_hex("A7") != null:
-		print("Annexing A7 (Szczecin) for player 2: ", GameManager.annex_hex("A7", 2))
+	if MapData.get_hex("B7") != null:
+		print("Annexing B7 (Szczecin) for player 2: ", GameManager.annex_hex("B7", 2, false))
 
 	TurnManager.setup_player_order([1, 2])
 	print(
@@ -173,28 +173,33 @@ func _test_phase_6_to_9(player: PlayerData) -> void:
 	# --- Phase 7 (updated): annexing a protected area NO LONGER incurs a
 	# prestige penalty - the penalty only appears when a building is built/
 	# repaired on such terrain (repair_building). ---
-	if MapData.get_hex("A8") != null:
+	var protected_id = ""
+	for hex: HexData in MapData.hexes.values():
+		if hex.is_protected() and hex.owner_id == -1:
+			protected_id = hex.hex_id
+			break
+	if protected_id != "":
 		var prestige_before_annex = player2.prestige
-		var protected_annex_result = GameManager.annex_hex("A8", 2)
-		print("Annexing A8 (Dolna Odra Landscape Park, a protected area) - NO penalty: ", protected_annex_result)
+		var protected_annex_result = GameManager.annex_hex(protected_id, 2, false)
+		print("Annexing %s (a protected area) - NO penalty: " % protected_id, protected_annex_result)
 		print(
 			"Player 2 prestige before/after annexation: %d -> %d (expected NO change)"
 			% [prestige_before_annex, player2.prestige]
 		)
 
-		# The current KML excerpt has no building on protected terrain - we
+		# The current map has no building on protected terrain - we
 		# simulate one here manually to test the "building on protected
 		# terrain incurs a prestige penalty" rule on its own.
 		var synthetic_building = Building.new()
 		synthetic_building.building_name = "Test infrastructure (simulated)"
 		synthetic_building.required_resources = {}
-		var protected_hex: HexData = MapData.get_hex("A8")
+		var protected_hex: HexData = MapData.get_hex(protected_id)
 		protected_hex.building = synthetic_building
 		protected_hex.building_damaged = true
 
 		var prestige_before_repair = player2.prestige
-		var repair_result = GameManager.repair_building("A8", 2)
-		print("Repairing/building on protected area A8: ", repair_result)
+		var repair_result = GameManager.repair_building(protected_id, 2)
+		print("Repairing/building on protected area: ", repair_result)
 		print(
 			"Player 2 prestige before/after repair: %d -> %d (expected a penalty)"
 			% [prestige_before_repair, player2.prestige]

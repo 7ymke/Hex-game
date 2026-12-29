@@ -12,36 +12,73 @@ extends Control
 ## Poprzedzony ekranem głównym (scenes/main_menu.gd - "Nowa gra/Wczytaj grę/
 ## Zakończ grę") - "Wstecz" wraca tam bez wybierania żadnych miast.
 
-@onready var city_list: VBoxContainer = $CenterContainer/Panel/VBox/CityList
-@onready var start_button: Button = $CenterContainer/Panel/VBox/StartButton
-@onready var hint_label: Label = $CenterContainer/Panel/VBox/HintLabel
-@onready var back_button: Button = $CenterContainer/Panel/VBox/BackButton
+const CARD_SIZE = Vector2(300, 224)
 
-var checkboxes: Dictionary = {}  # player_id(int) -> CheckBox
+@onready var city_grid: GridContainer = $CenterContainer/Panel/VBox/CityGrid
+@onready var start_button: Button = $CenterContainer/Panel/VBox/Buttons/StartButton
+@onready var hint_label: Label = $CenterContainer/Panel/VBox/HintLabel
+@onready var back_button: Button = $CenterContainer/Panel/VBox/Buttons/BackButton
+
+var city_cards: Dictionary = {}  # player_id(int) -> Button (toggle)
 
 
 func _ready() -> void:
-	# Heksagonalne ikony zamiast domyślnego kwadratowego checkboksa silnika
-	# (ten sam rasteryzator co ikony uchwytów suwaków w game_map_controller.gd
-	# - HexShape.make_texture()) - drobny, ale spójny z motywem "wszystko
-	# jest heksagonem" szczegół, zamiast jedynego miejsca w grze, które wciąż
-	# pokazywało domyślny wygląd Godota.
-	var checked_icon = HexShape.make_texture(Vector2i(16, 14), Palette.GOLD_BRIGHT)
-	var unchecked_icon = HexShape.make_texture(Vector2i(16, 14), Color(Palette.WOOD_MID.r, Palette.WOOD_MID.g, Palette.WOOD_MID.b, 0.35))
-
 	for setup in PlayerSetup.LIST:
-		var checkbox = CheckBox.new()
-		checkbox.text = "%s (%s)" % [setup["name"], setup["city"]]
-		checkbox.button_pressed = true
-		checkbox.toggled.connect(_on_city_toggled)
-		checkbox.add_theme_icon_override("checked", checked_icon)
-		checkbox.add_theme_icon_override("unchecked", unchecked_icon)
-		city_list.add_child(checkbox)
-		checkboxes[setup["id"]] = checkbox
+		var card = _build_city_card(setup)
+		city_grid.add_child(card)
+		city_cards[setup["id"]] = card
 
 	start_button.pressed.connect(_on_start_pressed)
 	back_button.pressed.connect(_on_back_pressed)
 	_update_start_button_state()
+
+
+## Karta miasta: ten sam wyrenderowany kafelek, który gracz zobaczy na mapie,
+## pionek w jego kolorze i nazwa. Złota = gra, przygaszona = nie gra.
+func _build_city_card(setup: Dictionary) -> Button:
+	var card = Button.new()
+	card.toggle_mode = true
+	card.button_pressed = true
+	card.custom_minimum_size = CARD_SIZE
+	card.theme_type_variation = &"CardButton"
+
+	var art = TextureRect.new()
+	var atlas = AtlasTexture.new()
+	atlas.atlas = HexMapView.TILES_TEXTURE
+	# Bez pustego marginesu nad wieżami - komórka atlasu ma zapas na góry.
+	atlas.region = TileAtlas.region("city_%s_summer" % HexMapView.CITY_TILE[setup["city"]]).grow_side(SIDE_TOP, -56)
+	art.texture = atlas
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.position = Vector2(20, 2)
+	art.size = Vector2(CARD_SIZE.x - 40, 168)
+	card.add_child(art)
+
+	var caption = HBoxContainer.new()
+	caption.alignment = BoxContainer.ALIGNMENT_CENTER
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.add_theme_constant_override("separation", 8)
+	caption.position = Vector2(0, 164)
+	caption.size = Vector2(CARD_SIZE.x, 44)
+	caption.add_child(GameIcons.rect(GameIcons.PAWN, 42, setup["color"].lightened(0.12)))
+	var name_label = Label.new()
+	name_label.text = setup["city"]
+	name_label.theme_type_variation = &"Heading"
+	caption.add_child(name_label)
+	card.add_child(caption)
+
+	var refresh = func(pressed: bool):
+		var fade = Color.WHITE if pressed else Color(0.62, 0.58, 0.55, 0.9)
+		art.modulate = fade
+		caption.modulate = fade
+		name_label.add_theme_color_override("font_color", Palette.TAN_INK if pressed else Palette.CREAM)
+		name_label.add_theme_color_override("font_shadow_color", Color.TRANSPARENT if pressed else Palette.BORDER)
+	refresh.call(true)
+	card.toggled.connect(refresh)
+	card.toggled.connect(_on_city_toggled)
+	return card
 
 
 func _on_city_toggled(_pressed: bool) -> void:
@@ -50,8 +87,8 @@ func _on_city_toggled(_pressed: bool) -> void:
 
 func _selected_ids() -> Array[int]:
 	var ids: Array[int] = []
-	for player_id in checkboxes:
-		if checkboxes[player_id].button_pressed:
+	for player_id in city_cards:
+		if city_cards[player_id].button_pressed:
 			ids.append(player_id)
 	return ids
 
@@ -63,7 +100,7 @@ func _update_start_button_state() -> void:
 	start_button.disabled = count < 2
 	hint_label.text = (
 		"Wybierz co najmniej 2 miasta." if count < 2
-		else "Wybrano miast: %d" % count
+		else "Wybrane miasta: %d" % count
 	)
 
 

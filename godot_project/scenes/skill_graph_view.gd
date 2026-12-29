@@ -1,6 +1,6 @@
 class_name SkillGraphView
 extends Control
-## Rysuje POŁĄCZENIA drzewka umiejętności (węzeł centralny "START" i linie do
+## Rysuje POŁĄCZENIA drzewka umiejętności (węzeł centralny z pionkiem gracza i linie do
 ## kart) i obsługuje nawigację myszką po grafie - przeciąganie prawym
 ## przyciskiem (pan) i scroll (zoom), DOKŁADNIE jak kamera mapy
 ## (camera_controller.gd). W przeciwieństwie do kamery mapy (która łapie
@@ -18,11 +18,10 @@ extends Control
 ## `draw_set_transform` z tymi samymi wartościami) i karty (prawdziwe węzły
 ## Control) zawsze się dzięki temu zgadzają.
 
-const HUB_RADIUS = 26.0
-const HUB_COLOR = Color(0.3, 0.5, 0.85, 0.95)
-const HUB_OUTLINE_COLOR = Color(0.85, 0.9, 1.0, 0.9)
-const LINE_COLOR = Color(0.45, 0.6, 0.85, 0.6)
-const LINE_WIDTH = 3.0
+const HUB_SIZE = Vector2(150, 132)
+const HUB_ICON_SIZE = 84.0
+const LINE_COLOR = Color(0.55, 0.40, 0.26)
+const LINE_WIDTH = 7.0
 
 const ZOOM_STEP = 0.1
 const MIN_ZOOM = 0.5
@@ -33,6 +32,10 @@ const MAX_ZOOM = 2.0
 ## po rozmieszczeniu kart, zaraz przed queue_redraw().
 var node_centers: Array[Vector2] = []
 var hub_center: Vector2 = Vector2.ZERO
+## Czy węzeł o tym samym indeksie co w `node_centers` jest odblokowany -
+## jego połączenie świeci wtedy na złoto.
+var node_unlocked: Array[bool] = []
+var hub_color: Color = Color.WHITE
 
 ## Kontener na karty, którym ten skrypt steruje (position = pan, scale =
 ## zoom) - przypisywany przez SkillTreePanel zaraz po utworzeniu węzłów.
@@ -43,19 +46,30 @@ var _drag_start_mouse = Vector2.ZERO
 var _drag_start_content_pos = Vector2.ZERO
 
 
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
 func _draw() -> void:
 	if content_node != null:
 		draw_set_transform(content_node.position, 0.0, content_node.scale)
 
-	for p in node_centers:
-		draw_line(hub_center, p, LINE_COLOR, LINE_WIDTH)
+	for i in range(node_centers.size()):
+		draw_line(hub_center, node_centers[i], Palette.BORDER, LINE_WIDTH + 5.0, true)
+		draw_line(hub_center, node_centers[i], Palette.GOLD if node_unlocked[i] else LINE_COLOR, LINE_WIDTH, true)
 
-	draw_circle(hub_center, HUB_RADIUS, HUB_COLOR)
-	draw_arc(hub_center, HUB_RADIUS, 0.0, TAU, 32, HUB_OUTLINE_COLOR, 2.5)
-	draw_string(
-		ThemeDB.fallback_font, hub_center + Vector2(-20, 5), "START",
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color.WHITE
-	)
+	_draw_hub_hex(1.0, Palette.BORDER)
+	_draw_hub_hex(0.93, Palette.GOLD)
+	_draw_hub_hex(0.82, Palette.TAN_2)
+	var icon_size = Vector2.ONE * HUB_ICON_SIZE
+	draw_texture_rect(GameIcons.PAWN, Rect2(hub_center - icon_size / 2.0, icon_size), false, hub_color.lightened(0.12))
+
+
+func _draw_hub_hex(factor: float, color: Color) -> void:
+	var points = PackedVector2Array()
+	for p in HexShape.hex_points(HUB_SIZE * factor):
+		points.append(p + hub_center - HUB_SIZE * factor / 2.0)
+	HexShape.draw_smooth(self, points, color)
 
 
 ## Resetuje pan/zoom do stanu początkowego - wołane przez SkillTreePanel przy

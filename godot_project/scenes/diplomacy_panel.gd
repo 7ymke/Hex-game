@@ -17,9 +17,7 @@ extends CanvasLayer
 ##   `DiplomacyManager.break_pact()`, nie tutaj - patrz `pact_broken` niżej).
 ##
 ## Ten sam wzorzec co NotificationsPanel/SkillTreePanel/MarketPanel:
-## samodzielny CanvasLayer parentowany wprost pod korzeniem sceny, z osobnym
-## `Background` (PanelContainer) i `CloseButton` jako niezależnym
-## rodzeństwem.
+## samodzielny CanvasLayer pod korzeniem sceny, z wyśrodkowanym `Background`.
 
 signal closed
 
@@ -32,7 +30,7 @@ signal closed
 signal pact_broken
 
 @onready var background: PanelContainer = $Background
-@onready var close_button: Button = $CloseButton
+@onready var close_button: Button = $Background/VBox/HeaderRow/CloseButton
 @onready var player_list: VBoxContainer = $Background/VBox/ScrollContainer/PlayerList
 
 var _viewing_player_id: int = -1
@@ -46,6 +44,7 @@ func _ready() -> void:
 func open_for_player(player_id: int) -> void:
 	_viewing_player_id = player_id
 	visible = true
+	PanelMotion.pop_in(background)
 	_refresh()
 
 
@@ -75,45 +74,57 @@ func _refresh() -> void:
 
 
 func _build_row(other: PlayerData) -> Control:
-	var row = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	var row = PanelContainer.new()
+	row.theme_type_variation = &"Inset"
+	var box = HBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	row.add_child(box)
+	box.add_child(GameIcons.rect(GameIcons.PAWN, 40, other.color.lightened(0.12)))
 
-	var info_label = Label.new()
-	info_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info_label.autowrap_mode = TextServer.AUTOWRAP_WORD
-	row.add_child(info_label)
+	var texts = VBoxContainer.new()
+	texts.add_theme_constant_override("separation", -2)
+	texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_child(texts)
+	var name_label = Label.new()
+	name_label.text = "%s (%s)" % [other.starting_city, other.player_name]
+	name_label.theme_type_variation = &"SubHeading"
+	texts.add_child(name_label)
+	var status_label = Label.new()
+	status_label.theme_type_variation = &"Small"
+	texts.add_child(status_label)
 
 	var relationship = DiplomacyManager.get_relationship(_viewing_player_id, other.player_id)
 	match relationship["state"]:
 		"active":
-			info_label.text = "%s (%s) - pakt do rundy %d." % [
-				other.player_name, other.starting_city, relationship["expires_round"],
-			]
-			row.add_child(_make_button(
-				"Zerwij pakt", _on_break_pressed.bind(other.player_id),
+			row.theme_type_variation = &"InsetDone"
+			status_label.text = "Pakt obowiązuje do rundy %d" % relationship["expires_round"]
+			box.add_child(_make_button(
+				"Zerwij pakt", &"RedButton", _on_break_pressed.bind(other.player_id),
 				"Zerwanie przed czasem: -%d prestiżu." % GameBalance.NON_AGGRESSION_PACT_BREAK_PENALTY
 			))
 		"sent":
-			info_label.text = "%s (%s) - wysłano prośbę, czeka na odpowiedź." % [other.player_name, other.starting_city]
-			row.add_child(_make_button("Anuluj prośbę", _on_cancel_pressed.bind(other.player_id)))
+			status_label.text = "Prośba wysłana, czeka na odpowiedź"
+			box.add_child(_make_button("Anuluj prośbę", &"Button", _on_cancel_pressed.bind(other.player_id)))
 		"received":
-			info_label.text = "%s (%s) proponuje Ci pakt o nieagresji." % [other.player_name, other.starting_city]
-			row.add_child(_make_button("Akceptuj", _on_accept_pressed.bind(other.player_id)))
-			row.add_child(_make_button("Odrzuć", _on_cancel_pressed.bind(other.player_id)))
+			status_label.text = "Proponuje Ci pakt o nieagresji"
+			box.add_child(_make_button("Akceptuj", &"GreenButton", _on_accept_pressed.bind(other.player_id)))
+			box.add_child(_make_button("Odrzuć", &"RedButton", _on_cancel_pressed.bind(other.player_id)))
 		_:
-			info_label.text = "%s (%s) - brak paktu." % [other.player_name, other.starting_city]
-			row.add_child(_make_button(
-				"Zaproponuj pakt", _on_propose_pressed.bind(other.player_id),
+			status_label.text = "Brak paktu"
+			box.add_child(_make_button(
+				"Zaproponuj pakt", &"Button", _on_propose_pressed.bind(other.player_id),
 				"Trwa %d rund od akceptacji, bez kosztu wysłania." % GameBalance.NON_AGGRESSION_PACT_DURATION_ROUNDS
 			))
 
 	return row
 
 
-func _make_button(text: String, callback: Callable, tooltip: String = "") -> Button:
+func _make_button(text: String, variation: StringName, callback: Callable, tooltip: String = "") -> Button:
 	var button = Button.new()
 	button.text = text
+	button.theme_type_variation = variation
 	button.tooltip_text = tooltip
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.pressed.connect(callback)
 	return button
 

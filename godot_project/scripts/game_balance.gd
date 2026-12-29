@@ -21,11 +21,11 @@ const VISION_RADIUS = 2
 
 ## Unit selection (clicking your own unit) -----------------------------------
 ## How much bigger (scale multiplier) a selected unit is drawn.
-const UNIT_SELECTED_SCALE = 1.3
+const UNIT_SELECTED_SCALE = 1.15
 ## Color of the highlight ring around a selected unit.
 const UNIT_SELECTED_HIGHLIGHT_COLOR = Color(1.0, 0.95, 0.3, 1.0)
 ## Thickness of the highlight ring (px).
-const UNIT_SELECTED_HIGHLIGHT_WIDTH = 4.0
+const UNIT_SELECTED_HIGHLIGHT_WIDTH = 3.0
 
 ## Diameter (px) a unit's optional sprite image (`Unit.sprite_texture`) is
 ## scaled to, regardless of the original file's dimensions.

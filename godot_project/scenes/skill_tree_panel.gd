@@ -2,9 +2,8 @@ class_name SkillTreePanel
 extends CanvasLayer
 ## Drzewko umiejętności - osobny ekran UI, WSPÓLNY dla wszystkich graczy/miast
 ## (w przeciwieństwie do Karty Miasta). Zaprojektowany jako radialny graf:
-## centralny węzeł "START" i węzły umiejętności (na razie kropki -
-## scenes/skill_node_dot.gd, łatwe do podmiany na obrazki w przyszłości)
-## rozstawione promieniście wokół niego, połączone liniami
+## centralny węzeł z pionkiem gracza i heksagonalne węzły umiejętności
+## (scenes/skill_node_dot.gd) rozstawione na elipsie wokół niego, połączone liniami
 ## (skill_graph_view.gd) - wygląda jak drzewko/graf, mimo że logicznie
 ## skille są na razie płaskie (bez prerequisitów/zależności między sobą -
 ## patrz scripts/skill_tree_data.gd; dodanie prawdziwych zależności w
@@ -18,8 +17,7 @@ extends CanvasLayer
 ##
 ## Szczegóły (nazwa, opis, koszt, przycisk odblokowania) pokazują się w
 ## JEDNYM współdzielonym "okienku" (`skill_popup`, pozycjonowanym obok
-## aktualnego węzła), nie w samych węzłach - stąd węzły mogą być tak małe
-## jak kropki. `skill_popup` żyje w `graph_content` (tak jak same węzły), NIE
+## aktualnego węzła), nie w samych węzłach - węzły pokazują tylko ikonę i nazwę. `skill_popup` żyje w `graph_content` (tak jak same węzły), NIE
 ## bezpośrednio w `graph_area` - dzięki temu dziedziczy pan/zoom całego grafu
 ## dokładnie tak samo jak węzeł, którego dotyczy: jego pozycja i skala
 ## WZGLĘDEM drzewka nigdy się nie zmieniają przy przesuwaniu/zoomowaniu
@@ -46,29 +44,31 @@ extends CanvasLayer
 signal closed
 signal skill_unlocked(skill: SkillData)
 
-const DOT_SIZE = Vector2(44, 44)
-## Promień rozstawienia węzłów - część bezpiecznej przestrzeni, jaka zostaje
-## po odjęciu połowy rozmiaru węzła z każdej strony (żeby węzły nie
-## wystawały poza `graph_area` i się nie nakładały) - patrz wyliczenie w
-## _refresh().
-const RADIUS_SAFETY_MARGIN = 0.85
+const DOT_SIZE = SkillNodeDot.NODE_SIZE
+## Odstęp środków węzłów od krawędzi `graph_area` - tyle, żeby zmieścił się
+## węzeł z podpisem pod spodem.
+const EDGE_MARGIN = Vector2(130, 92)
+## Powyżej tej półosi poziomej drzewko już się nie rozciąga (szerokie ekrany).
+const MAX_RADIUS_X = 560.0
 ## Przesunięcie okienka względem środka węzła, którego dotyczy - lekko
 ## zachodzi na węzeł (nie zostawia "martwej strefy" między nimi), żeby
 ## przejście myszką z węzła na okienko nie traciło hovera.
-const POPUP_OFFSET = Vector2(18, -12)
+const POPUP_OFFSET = Vector2(46, -30)
 ## Ile sekund (nie klatek!) czeka `_schedule_hide_check()`, zanim faktycznie
 ## schowa okienko pokazane tylko z hovera - patrz komentarz przy tej funkcji.
 const HOVER_HIDE_DELAY_SEC = 0.35
 
-@onready var title_label: Label = $Panel/VBox/TitleLabel
+@onready var panel: PanelContainer = $Panel
+@onready var title_label: Label = $Panel/VBox/HeaderRow/TitleLabel
 @onready var graph_area: Control = $Panel/VBox/GraphArea
 @onready var graph_view: SkillGraphView = $Panel/VBox/GraphArea/SkillGraphView
 @onready var graph_content: Control = $Panel/VBox/GraphArea/GraphContent
 @onready var skill_popup: PanelContainer = $Panel/VBox/GraphArea/GraphContent/SkillPopup
 @onready var popup_name_label: Label = $Panel/VBox/GraphArea/GraphContent/SkillPopup/VBox/PopupNameLabel
 @onready var popup_info_label: Label = $Panel/VBox/GraphArea/GraphContent/SkillPopup/VBox/PopupInfoLabel
+@onready var popup_cost: HBoxContainer = $Panel/VBox/GraphArea/GraphContent/SkillPopup/VBox/PopupCost
 @onready var popup_unlock_button: Button = $Panel/VBox/GraphArea/GraphContent/SkillPopup/VBox/PopupUnlockButton
-@onready var close_button: Button = $Panel/VBox/CloseButton
+@onready var close_button: Button = $Panel/VBox/HeaderRow/CloseButton
 
 var _current_player: PlayerData
 var _dots: Dictionary = {}  # skill_id(String) -> SkillNodeDot
@@ -87,6 +87,7 @@ func _ready() -> void:
 	skill_popup.mouse_entered.connect(_on_popup_mouse_entered)
 	skill_popup.mouse_exited.connect(_on_popup_mouse_exited)
 	popup_unlock_button.pressed.connect(_on_popup_unlock_pressed)
+	graph_area.resized.connect(func(): if visible: _refresh())
 
 
 func open_for_player(player: PlayerData) -> void:
@@ -98,6 +99,9 @@ func open_for_player(player: PlayerData) -> void:
 	skill_popup.visible = false
 	visible = true
 	graph_view.reset_view()
+	PanelMotion.pop_in(panel)
+	# Rozmiar `graph_area` jest znany dopiero po ułożeniu kontenerów.
+	await get_tree().process_frame
 	_refresh()
 
 
@@ -121,18 +125,16 @@ func _refresh() -> void:
 		graph_view.queue_redraw()
 		return
 
-	title_label.text = "Drzewko Umiejętności: %s" % _current_player.player_name
+	title_label.text = "Drzewko umiejętności: %s" % _current_player.starting_city
 
 	var skills = SkillTreeData.get_skills()
-	var area_size: Vector2 = graph_area.custom_minimum_size
-	var center = area_size / 2.0
-	# Promień, przy którym węzeł o rozmiarze DOT_SIZE wyśrodkowany na okręgu
-	# wciąż w całości mieści się w `graph_area` (z zapasem RADIUS_SAFETY_MARGIN,
-	# żeby sąsiednie węzły się nie stykały).
-	var radius = minf(area_size.x - DOT_SIZE.x, area_size.y - DOT_SIZE.y) / 2.0 * RADIUS_SAFETY_MARGIN
+	var center = graph_area.size / 2.0
+	var radius = center - EDGE_MARGIN
+	radius.x = minf(radius.x, MAX_RADIUS_X)
 	var count = skills.size()
 
 	var centers: Array[Vector2] = []
+	var unlocked_flags: Array[bool] = []
 	for i in range(count):
 		var angle = TAU * i / count - PI / 2.0
 		var dot_center = center + Vector2(cos(angle), sin(angle)) * radius
@@ -142,6 +144,7 @@ func _refresh() -> void:
 		dot.position = dot_center - DOT_SIZE / 2.0
 		graph_content.add_child(dot)
 		_dots[skills[i].skill_id] = dot
+		unlocked_flags.append(dot.unlocked)
 
 	# `skill_popup` musi zawsze być rysowane NAD kropkami - nowe kropki
 	# dodane pętlą wyżej trafiają na koniec listy dzieci `graph_content`
@@ -151,6 +154,8 @@ func _refresh() -> void:
 
 	graph_view.hub_center = center
 	graph_view.node_centers = centers
+	graph_view.node_unlocked = unlocked_flags
+	graph_view.hub_color = _current_player.color
 	graph_view.queue_redraw()
 
 	# Jeśli okienko było otwarte (przypięte albo najechane) przed odświeżeniem
@@ -238,7 +243,11 @@ func _show_popup_for(skill: SkillData) -> void:
 
 	_shown_skill = skill
 	popup_name_label.text = skill.skill_name
-	popup_info_label.text = "%s\nKoszt: %s" % [skill.description, HexData.format_resource_costs(skill.required_resources)]
+	popup_info_label.text = skill.description
+	for child in popup_cost.get_children():
+		popup_cost.remove_child(child)
+		child.queue_free()
+	popup_cost.add_child(GameIcons.cost_row(skill.required_resources, _current_player, 17, Palette.TAN_INK))
 
 	var unlocked = _current_player.unlocked_skills.has(skill.skill_id)
 	if unlocked:
@@ -248,8 +257,9 @@ func _show_popup_for(skill: SkillData) -> void:
 		popup_unlock_button.text = "Odblokuj"
 		popup_unlock_button.disabled = not _current_player.can_afford(skill.required_resources)
 
-	_position_popup_near(dot)
 	skill_popup.visible = true
+	skill_popup.reset_size()
+	_position_popup_near(dot)
 
 
 func _hide_popup() -> void:
@@ -271,7 +281,14 @@ func _hide_popup() -> void:
 ## global/local - w przeciwieństwie do poprzedniej wersji tej metody.
 func _position_popup_near(dot: SkillNodeDot) -> void:
 	var dot_center_local = dot.position + DOT_SIZE / 2.0
-	skill_popup.position = dot_center_local + POPUP_OFFSET
+	var popup_size = skill_popup.get_combined_minimum_size()
+	var target = dot_center_local + POPUP_OFFSET
+	# Węzły po prawej stronie otwierają okienko w lewo, żeby nie wychodziło
+	# poza obszar drzewka.
+	if target.x + popup_size.x > graph_area.size.x:
+		target.x = dot_center_local.x - POPUP_OFFSET.x - popup_size.x
+	target.y = clampf(target.y, 0.0, maxf(0.0, graph_area.size.y - popup_size.y))
+	skill_popup.position = target
 
 
 func _on_popup_unlock_pressed() -> void:

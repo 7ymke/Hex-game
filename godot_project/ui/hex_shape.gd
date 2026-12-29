@@ -43,11 +43,20 @@ const DEFAULT_ARC_SEGMENTS = 6
 
 func _draw() -> void:
 	var points = hex_points(size)
-	draw_colored_polygon(points, fill_color)
+	draw_smooth(self, points, fill_color)
 	if border_width > 0.0 and border_color.a > 0.0:
 		var closed = points.duplicate()
 		closed.append(points[0])
 		draw_polyline(closed, border_color, border_width, true)
+
+
+## A filled polygon with smooth edges: the Compatibility renderer has no 2D
+## MSAA, so an anti-aliased outline in the same color hides the jaggies.
+static func draw_smooth(canvas: CanvasItem, points: PackedVector2Array, color: Color) -> void:
+	canvas.draw_colored_polygon(points, color)
+	var closed = points.duplicate()
+	closed.append(points[0])
+	canvas.draw_polyline(closed, color, 1.5, true)
 
 
 ## The corners of a regular, rounded-corner flat-top hex inscribed in a
@@ -102,15 +111,36 @@ static func _quad_bezier(p0: Vector2, p1: Vector2, p2: Vector2, t: float) -> Vec
 ## rule, correct for any simple (non-self-intersecting) polygon, convex or
 ## not, so the same routine works unchanged for the rounded shape's
 ## many-segment outline.
-static func make_texture(box_size: Vector2i, fill: Color) -> ImageTexture:
+##
+## With `border_width` > 0 the hex gets an outline: a full-size border hex
+## is filled first, then a smaller one on top.
+static func make_texture(
+	box_size: Vector2i, fill: Color, border: Color = Color(0, 0, 0, 0), border_width: float = 0.0
+) -> ImageTexture:
 	var w = maxi(1, box_size.x)
 	var h = maxi(1, box_size.y)
-	var points = hex_points(Vector2(w, h))
+	# Rasterized 4x larger and scaled down - smooth edges without any
+	# anti-aliasing logic in the fill itself.
+	var big = Vector2(w, h) * 4.0
+	var image = Image.create(w * 4, h * 4, false, Image.FORMAT_RGBA8)
+	image.fill(Color(border, 0.0) if border_width > 0.0 else Color(fill, 0.0))
 
-	var image = Image.create(w, h, false, Image.FORMAT_RGBA8)
-	image.fill(Color(0, 0, 0, 0))
+	if border_width > 0.0:
+		_fill_polygon(image, hex_points(big), border)
+		var inset = Vector2.ONE * border_width * 4.0
+		var inner = PackedVector2Array()
+		for p in hex_points(big - inset * 2.0):
+			inner.append(p + inset)
+		_fill_polygon(image, inner, fill)
+	else:
+		_fill_polygon(image, hex_points(big), fill)
 
-	for y in range(h):
+	image.resize(w, h, Image.INTERPOLATE_LANCZOS)
+	return ImageTexture.create_from_image(image)
+
+
+static func _fill_polygon(image: Image, points: PackedVector2Array, fill: Color) -> void:
+	for y in range(image.get_height()):
 		var sample_y = y + 0.5
 		var crossings: Array[float] = []
 		for i in range(points.size()):
@@ -118,20 +148,12 @@ static func make_texture(box_size: Vector2i, fill: Color) -> ImageTexture:
 			var p2: Vector2 = points[(i + 1) % points.size()]
 			if p1.y == p2.y:
 				continue
-			var y_min = minf(p1.y, p2.y)
-			var y_max = maxf(p1.y, p2.y)
-			if sample_y < y_min or sample_y >= y_max:
+			if sample_y < minf(p1.y, p2.y) or sample_y >= maxf(p1.y, p2.y):
 				continue
-			var t = (sample_y - p1.y) / (p2.y - p1.y)
-			crossings.append(p1.x + t * (p2.x - p1.x))
+			crossings.append(p1.x + (sample_y - p1.y) / (p2.y - p1.y) * (p2.x - p1.x))
 		crossings.sort()
 
-		var i = 0
-		while i + 1 < crossings.size():
+		for i in range(0, crossings.size() - 1, 2):
 			var x_start = maxi(0, int(round(crossings[i])))
-			var x_end = mini(w, int(round(crossings[i + 1])))
-			for x in range(x_start, x_end):
-				image.set_pixel(x, y, fill)
-			i += 2
-
-	return ImageTexture.create_from_image(image)
+			var x_end = mini(image.get_width(), int(round(crossings[i + 1])))
+			image.fill_rect(Rect2i(x_start, y, x_end - x_start, 1), fill)

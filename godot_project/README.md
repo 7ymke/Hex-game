@@ -6,9 +6,11 @@ polu, pełna struktura tur wielu graczy, prestiż jako centralna waluta, Karta
 Miasta, przejęcie terytorium PvP) **plus dalsze funkcje ponad plan**: ekran
 główny (Nowa gra/Wczytaj grę/Zakończ grę) z pełnym systemem zapisu/wczytania
 gry (autosave po każdej rundzie), ekran wyboru miast, trasa wielorundowa z
-podglądem/potwierdzeniem, Drzewko Umiejętności (6 upgrade'ów, w tym
+podglądem/potwierdzeniem, Drzewko Umiejętności (9 upgrade'ów, w tym
 "Infrastruktura drogowa"), Pakt o nieagresji (dyplomacja), sezonowa szata
-mapy + ambientowa pogoda, i UI skalujące się z oknem.
+mapy + ambientowa pogoda, UI skalujące się z oknem, i
+**pełna oprawa graficzna**: wyrenderowane kafelki 3D w czterech porach roku,
+prawdziwa mapa Polski z obiektami, chmury jako mgła wojny.
 Gra jest w pełni grywalna w trybie jednoosobowym-na-jednym-ekranie
 (**hotseat**, do 6 graczy — pełna skala multiplayer z sekcji 7 GDD) —
 dokładnie to, co plan implementacji zakłada jako cel Faz 0-9, zanim dojdzie
@@ -20,7 +22,7 @@ terytorium...) mieszkają w jednym pliku: `scripts/game_balance.gd`.
 
 UI skaluje się z oknem (`project.godot` -> `[display]`: `window/stretch/mode
 = "canvas_items"`, `window/stretch/aspect = "expand"`, bazowa rozdzielczość
-1280×800) - zmiana rozmiaru okna skaluje całą scenę (mapę i UI) proporcjonalnie
+1600×900) - zmiana rozmiaru okna skaluje całą scenę (mapę i UI) proporcjonalnie
 zamiast przycinać ją czarnymi pasami albo zostawiać UI w stałym rozmiarze
 pikselowym w rogu ekranu.
 
@@ -41,25 +43,24 @@ sypać błędami parsera. Trzymaj się tej konwencji w nowym kodzie.
    każda rozgrywka ma WŁASNY plik (`user://saves/<id>.json`), więc kilka
    różnych gier można trzymać naraz i wczytać dowolną z listy; nie ma
    osobnego przycisku "Zapisz" w rozgrywce.
-4. **Ekran wyboru miast** (po "Nowa gra"): checkbox per miasto (wszystkie 6
-   z sekcji 7 GDD: Wrocław `H18`, Szczecin `A7`, Warszawa `R12`, Kraków
-   `O22`, Gdańsk `L3`, Poznań `G12`, lista współdzielona ze scenę grywalną w
-   `scripts/player_setup.gd` -> `PlayerSetup.LIST`), domyślnie wszystkie
-   zaznaczone. Odznacz, których miast NIE chcesz w rozgrywce (min. 2 wymagane
-   - przycisk "Rozpocznij grę" jest zablokowany przy mniejszej liczbie), potem
-   kliknij **Rozpocznij grę** — wybór trafia do autoloadu `GameSetup`
-   (`selected_player_ids`), który `game_map_controller._setup_players()`
-   odczytuje przy starcie `scenes/main.tscn` ("Wstecz" wraca do ekranu
-   głównego bez rozpoczynania gry). Uruchomienie `main.tscn` bezpośrednio
-   (np. F6 w edytorze, z pominięciem menu/ekranu startowego) nadal działa i
-   rejestruje wszystkich 6 graczy, tak jak dotąd.
+4. **Ekran wyboru miast** (po "Nowa gra"): karta per miasto (Wrocław `H18`,
+   Szczecin `B7`, Warszawa `R13`, Kraków `O22`, Gdańsk `L3`, Poznań `H12`,
+   lista w `scripts/player_setup.gd` -> `PlayerSetup.LIST`), domyślnie
+   wszystkie wybrane (złote). Kliknij kartę, żeby wyłączyć miasto (min. 2
+   wymagane), potem **Rozpocznij grę** — wybór trafia do autoloadu
+   `GameSetup` (`selected_player_ids`), który
+   `game_map_controller._setup_players()` odczytuje przy starcie
+   `scenes/main.tscn`. Uruchomienie `main.tscn` bezpośrednio (F6 w edytorze)
+   nadal działa i rejestruje wszystkich 6 graczy.
 5. Gra hotseat, każdy wybrany gracz w innym mieście startowym — widzi tylko
    odkryty przez siebie fragment mapy (osobna mgła wojny per gracz). Siatka
    jest **flat-top** (płaski bok na górze/dole heksa) i pokrywa całą Polskę
-   (496 heksów).
-6. **HUD** (lewy górny róg): kto jest kontrolowany, punkty ruchu, prestiż i
-   **wszystkie posiadane surowce** (gaz/miedź/węgiel/drewno/żywność/nikiel/
-   ropa naraz, nie tylko drewno jak wcześniej).
+   (483 heksy), a nieodkryte pola zasłaniają chmury.
+6. **HUD**: górny pasek - runda i pora roku, wszystkie surowce z przychodem na
+   rundę (klik = rynek), prestiż, pieniądze. Prawy pasek - miasto aktywnego
+   gracza, zabytki do kupienia, akcje na wybranym polu, zmiana gracza i
+   "Zakończ rundę". **Kamera**: rolka przybliża do kursora (w górę = bliżej),
+   przeciąganie prawym/środkowym przyciskiem albo WASD/strzałki przesuwa.
 7. **Sterowanie** (dotyczy aktualnie kontrolowanego gracza — patrz etykieta
    "Kontrolujesz" w lewym górnym rogu):
    - **Lewy klik na własnego ludzika** → zaznacza go: lekko się powiększa i
@@ -258,7 +259,7 @@ godot_project/
 │   ├── player_setup.gd          # PlayerSetup.LIST - lista miast/graczy,
 │   │                              # współdzielona przez start_screen.gd i
 │   │                              # game_map_controller.gd
-│   ├── skill_tree_data.gd       # SkillTreeData.get_skills() - 6 upgrade'ów
+│   ├── skill_tree_data.gd       # SkillTreeData.get_skills() - 9 upgrade'ów
 │   │                              # drzewka umiejętności
 │   ├── market_balance.gd        # MarketBalance - parametry symulacji cen
 │   │                              # rynku (P_eq/k/V_R per surowiec + globalne)
@@ -272,7 +273,7 @@ godot_project/
 │   │                              # zapisanych rozgrywek (SaveManager.list_saves())
 │   │                              # do wyboru, "Wstecz" wraca do main_menu.tscn
 │   ├── start_screen.tscn / start_screen.gd  # ekran wyboru miast - wybór, ile
-│   │                              # i które miasta grają (checkboxy, min. 2),
+│   │                              # i które miasta grają (karty, min. 2),
 │   │                              # "Wstecz" wraca do main_menu.tscn
 │   ├── main.tscn                # scena grywalna (Fazy 2-9) - kamera, mapa,
 │   │                              # ludzik (+ do 6 tworzonych w kodzie), UI,
@@ -281,11 +282,15 @@ godot_project/
 │   │                              # polu, wybór gracza, PvP, Karta Miasta,
 │   │                              # Drzewko Umiejętności, filtr GameSetup,
 │   │                              # _load_saved_game() (SaveManager)
-│   ├── hex_map_view.gd          # rysowanie siatki + mgła wojny + klikanie/hover
-│   │                              # + podświetlenie zaznaczonego pola + obwódka
-│   │                              # w kolorze drużyny-właściciela + podgląd/trasa
-│   │                              # + sezonowa szata mapy (_terrain_color())
-│   ├── camera_controller.gd     # pan (PPM) / zoom (scroll)
+│   ├── hex_map_view.gd          # mapa: plansza, kafelki z atlasu wg terenu/
+│   │                              # obiektu/pory roku, rzeki, granice państw
+│   │                              # graczy, klikanie/hover
+│   ├── hex_map_overlay.gd       # HexMapOverlay: to, co się rusza albo leży NA
+│   │                              # kafelkach - zaznaczenie, trasa, ogień,
+│   │                              # nazwy, znaczniki surowca/naprawy
+│   ├── fog_of_war_view.gd       # FogOfWarView: chmury nad nieodkrytym (maska
+│   │                              # + ui/fog_of_war.gdshader)
+│   ├── camera_controller.gd     # zoom do kursora (rolka), pan (PPM/WASD)
 │   ├── unit.gd                   # wizualny pionek gracza: płynny ruch (Tween),
 │   │                              # własne MP, zaznaczenie (skala + podświetlenie),
 │   │                              # zatwierdzona trasa wielorundowa (queued_route)
@@ -301,8 +306,8 @@ godot_project/
 │   │                              # jedno współdzielone okienko szczegółów
 │   ├── skill_graph_view.gd       # rysuje węzeł centralny + linie do węzłów
 │   │                              # (Drzewko Umiejętności) + pan/zoom myszką
-│   ├── skill_node_dot.gd         # pojedynczy węzeł drzewka - kropka (na razie),
-│   │                              # gotowa pod podmianę na obrazek (sprite_texture)
+│   ├── skill_node_dot.gd         # pojedynczy węzeł drzewka - heks z ikoną i
+│   │                              # nazwą, kolor wg stanu
 │   ├── market_panel.gd           # UI strony rynku jednego surowca - wykres,
 │   │                              # kupno/sprzedaż (patrz "Rynek surowców" wyżej)
 │   ├── diplomacy_panel.gd        # UI Paktu o nieagresji - lista pozostałych
@@ -323,26 +328,48 @@ godot_project/
 │   │                             # karta ludzika nad mapą
 │   ├── price_chart_view.gd      # class_name PriceChartView - ręcznie rysowany
 │   │                             # wykres liniowy ceny (Rynek surowców)
+│   ├── game_icons.gd            # class_name GameIcons - wszystkie ikony +
+│   │                             # rząd kosztów "ikona + liczba"
+│   ├── panel_motion.gd          # wspólna animacja otwierania okien
+│   ├── menu_background.gd       # tło ekranów przed grą
+│   ├── tile_atlas.gd            # GENEROWANY przez tools/art/pack.py
+│   ├── *.gdshader               # mgła wojny, cienie chmur
 │   └── ambient_weather_view.gd  # class_name AmbientWeatherView - ręcznie
-│                                 # rysowane cząsteczki (śnieg/żar) - patrz
-│                                 # "Decyzje projektowe"
-├── assets/fonts/                # Nunito (zmienny font) + licencja OFL -
-│                                 # jedyna rodzina czcionek używana w UI
-├── data/map_data.json         # wygenerowane przez tools/convert_kml_to_json.py
+│                                 # rysowane cząsteczki (śnieg/żar/liście)
+├── assets/
+│   ├── map/                     # atlas kafelków + plansza (renderowane)
+│   ├── icons/                   # ikony surowców/pionka (render), icons/ui/ -
+│   │                             # Tabler Icons (MIT, licencja obok)
+│   ├── ui/                      # tekstury drewna/pergaminu/przycisków
+│   ├── menu/title.webp          # diorama z ekranu głównego
+│   └── fonts/                   # Nunito (tekst) i Paytone One (nagłówki), OFL
+├── data/map_data.json         # wygenerowane przez tools/generate_map.py
+├── tools/
+│   ├── generate_map.py          # mapa z prawdziwej geografii (lista obiektów!)
+│   ├── convert_kml_to_json.py   # dawny konwerter KML - już nieużywany
+│   └── art/                     # generator całej grafiki (Blender/Python)
 └── icon.svg
 ```
 
-Skrypt konwertujący (`tools/convert_kml_to_json.py`) jest **poza** folderem
-`godot_project/`, bo to jednorazowe narzędzie deweloperskie, nie część gry —
-użyj go ponownie, gdy dodasz kolejne fragmenty KML dla reszty Polski:
+Mapę i grafikę można odtworzyć albo zmienić skryptami z `tools/` (gra ich nie
+używa - to narzędzia deweloperskie):
 
 ```
-python3 convert_kml_to_json.py nowa_mapa.kml godot_project/data/map_data.json
+npm pack world-atlas@2            # countries-10m.json (Natural Earth)
+pip install numpy scipy pillow bpy
+python tools/generate_map.py countries-10m.json .      # data/map_data.json
+python tools/art/make_backdrop.py countries-10m.json czcionka.ttf .
+python tools/art/render_tiles.py kafelki/ [regex]      # PNG kafelków
+python tools/art/render_props.py ikony/                # ikony, pionek
+python tools/art/pack.py kafelki/ ikony/ .             # atlas + ikony
+python tools/art/make_ui.py .                          # tekstury interfejsu
+python tools/art/render_menu.py tlo.png                # tło menu
 ```
 
 ### Budynki - "znajdź i napraw" (sekcja 2.3/3 GDD)
 
-Konwerter rozpoznaje w etykietach KML realne obiekty gospodarcze (gazoport,
+(Opis pochodzi z czasów konwertera KML; format pola `building` jest ten sam w
+obecnym `tools/generate_map.py`.) Konwerter rozpoznawał w etykietach KML realne obiekty gospodarcze (gazoport,
 huta, fabryka, zakłady, elektrownia, rafineria, kopalnia, stocznia, złoża...)
 i zapisuje je jako pole `"building"` przy każdym heksie w `map_data.json` -
 `{"name": "<etykieta z KML>", "produces_resource": "<zasób albo none>"}`.
@@ -671,7 +698,11 @@ Efekty dzielą się na dwie kategorie:
   `player_units: player_id -> Array[Unit]`, przygotowanej pod ten
   upgrade od samego początku (patrz komentarz na górze `game_map_controller.gd`).
 
-### Wygląd UI - restylizacja wg makiety (nowość)
+### Wygląd UI - restylizacja wg makiety
+
+> **Częściowo nieaktualne**: układ i paleta zostały, ale wygląd (tekstury,
+> ikony, czcionki, kafelki) opisuje nowszy wpis "Nowa oprawa graficzna" w
+> "Decyzjach projektowych".
 
 Cały ekran rozgrywki (`scenes/main.tscn`, węzeł `UI`) został przebudowany
 wg dostarczonej makiety `UI_Gry_Makieta_11.html` (drugie, **kompletne
@@ -843,7 +874,7 @@ w Google Earth. Dwa efekty złożone w jedną poprawkę:
 
 Współczynniki wyliczone jednorazowo metodą najmniejszych kwadratów
 (dopasowanie pozycji siatki do rzeczywistych `lat`/`lon` wszystkich 496
-heksów) — dopasowanie wyszło praktycznie czystym skalowaniem osi (bez
+heksów ówczesnej mapy) — dopasowanie wyszło praktycznie czystym skalowaniem osi (bez
 znaczącego ścinania/obrotu, średni błąd ~0,9% przekątnej mapy), więc
 wystarczyła prosta anizotropowa zmiana skali X/Y zamiast pełnej macierzy
 afinicznej. Transformacja jest stosowana identycznie do środków heksów
@@ -853,19 +884,63 @@ idealnie do siebie przylegają (żadnych szczelin/nakładania) - tylko
 w mapę) uwzględnia tę samą korektę, więc wykrywanie heksa pod kursorem
 pozostaje dokładne (zweryfikowane round-trip na wszystkich 496 heksach).
 
-## ✅ Mapa Polski jest już kompletna (496 heksów)
+## Mapa Polski (483 heksy, prawdziwa geografia)
 
-`data/map_data.json` to teraz pełna mapa całej Polski (poprzednio: wycinek
-63 heksów obejmujący tylko Pomorze Zachodnie + Dolny Śląsk). Wcześniejsza
-wersja KML miała trzy zduplikowane identyfikatory heksów (`D12`, `D13`,
-`D14`, każdy użyty dla dwóch różnych miejsc) i pomijała Placemark
-"Wałbrzych" (brak identyfikatora w nazwie) — **oba problemy są w tej wersji
-naprawione**: zero duplikatów ID w `map_data.json`, a Wałbrzych ma teraz
-własny heks (`E20`). Zawiera wszystkie 6 miast startowych z sekcji 7 GDD
-jako heksy typu `city`: Wrocław (`H18`), Szczecin (`A7`), Warszawa (`R12`),
-Kraków (`O22`), Gdańsk (`L3`), Poznań (`G12`).
+`data/map_data.json` powstaje w `tools/generate_map.py`: granice z Natural
+Earth, obiekty z listy `OBJECTS` (nazwa, współrzędne, rodzaj, surowiec).
+350 pól rolnych, 88 leśnych, 12 górskich, 24 chronione, 6 miast, 3 jeziora.
+Każdy obiekt - 6 miast, wszystkie 23 parki narodowe, 17 elektrowni, kopalnie,
+huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
+średnio 10 km od prawdziwego miejsca, najdalej 20 km (heks ma ok. 28 km).
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
+
+- **Nowa mapa z prawdziwej geografii + chmury jako mgła wojny** (na życzenie:
+  "możesz też zrobić własną od nowa mapę w takim samym typie pliku co już mamy
+  w grze. Postaraj się aby każda ważny obiekt który jest w polsce typu: park
+  narodowy, elektrownia, (6 miast którymi się gra) miał swoje (dokładnie jedno
+  na obiekt) pole najbliżej miesca gdzie rzeczywiście się znajduje. Możesz
+  dodać chmurki jako mechanika fog of war", potem ze zrzutem z Civilization V:
+  "Zrób aby mniej wiecej tak wyglądało fog of war (nie modele 3D tylko taki
+  efekt)").
+  - **Format pliku bez zmian**, jedno nowe opcjonalne pole `kind` (rodzaj
+    obiektu → wygląd kafelka). Obiekty rozdziela między pola algorytm
+    węgierski: najmniejsza łączna odległość przy zasadzie "jedno pole - jeden
+    obiekt", więc zatłoczony Śląsk rozsuwa się sprawiedliwie.
+  - **Pola miast się przesunęły** (Szczecin `B7`, Warszawa `R13`, Poznań
+    `H12`), a identyfikatory pól wskazują inne miejsca niż dawniej. Dlatego
+    `SaveManager.SAVE_VERSION = 2`: starsze zapisy zostają na liście i na
+    dysku, ale są zablokowane z wyjaśnieniem, zamiast wczytać się bez sensu.
+  - **Chmury** (`fog_of_war_view.gd` + `ui/fog_of_war.gdshader`): maska
+    odkrytych pól jako mała tekstura z miękkimi plamami, na niej płynący szum.
+    Odkrycie pola płynnie rozwiewa mgłę; zmiana gracza przełącza ją od razu.
+    Zasady (zasięg wzroku, trzy poziomy wiedzy) się nie zmieniły, a pod
+    chmurami kafelek w ogóle nie jest rysowany - nie da się podejrzeć.
+  - Trzy pola to jeziora: nieprzejezdne, więc też nie do zaanektowania
+    (`GameManager.annex_hex()` zwraca `impassable`).
+
+- **Nowa oprawa graficzna całej gry** (na życzenie: "Can you make the graphics
+  much better and make the style much better. Just improve everything use
+  anthing you want").
+  - **Styl: gra planszowa.** Drewno, pergamin, pionki-meeple i kafelki jak
+    makiety. Kafelki to modele 3D zbudowane kodem w Blenderze i wyrenderowane
+    do atlasu, w czterech porach roku; każde z 6 miast ma własną budowlę, a
+    elektrownie, kopalnie, porty, parki i zabytki własne modele.
+  - **Kamera renderu pod kątem 52,5°**, bo sin(52,5°) = `GEO_SCALE_Y /
+    GEO_SCALE_X`: regularny heks 3D pokrywa się wtedy z heksem siatki i nie
+    trzeba było ruszać matematyki pól ani klikania.
+  - **Interfejs**: cały wygląd w `theme/ui_theme.tres` jako warianty
+    (`GreenButton`, `PaperPanel`, `Pill`...), sceny tylko podają
+    `theme_type_variation`. Ikony zamiast kropek i emoji (czcionka gry nie ma
+    emoji - pokazywały się puste kwadraty; `notifications_panel.gd` zamienia
+    znacznik wydarzenia na ikonę). Koszty jako "ikona + liczba", na czerwono
+    to, czego brakuje. Opisy pól po polsku.
+  - **Poprawione przy okazji**: prognoza "+X" w górnym pasku pomijała bonus
+    "Rozwoju gospodarczego" i wydarzenia (plaga, rekordowe żniwa, strajk) -
+    teraz liczy to samo co `TurnManager`; blok wycinki pokazuje się tylko na
+    własnym lesie; rolka myszy w górę przybliża (było odwrotnie).
+  - **Pogoda**: gęstszy śnieg w trzech planach, migoczący żar, a jesienią
+    spadające liście.
 
 - **3 poprawki błędów: znikające cząsteczki pogody, pakt o nieagresji jako
   prośba/akceptacja, licznik prestiżu** (na życzenie: "Particles nie znikają
@@ -2410,29 +2485,6 @@ Kraków (`O22`), Gdańsk (`L3`), Poznań (`G12`).
 
 ## Uproszczenia i rzeczy do zweryfikowania dalej
 
-- **Restylizacja UI (patrz "Wygląd UI - restylizacja wg makiety" wyżej) nie
-  była nigdy wizualnie zweryfikowana w edytorze Godota** - to środowisko
-  deweloperskie nie ma dostępu do uruchomionego edytora/live-podglądu,
-  więc cała weryfikacja poszła przez statyczną analizę plików `.gd`/`.tscn`
-  (spójność ścieżek węzłów, deklaracji `ext_resource`/`sub_resource`,
-  składni GDScript) - **prosimy o otwarcie projektu w edytorze i rzut oka
-  na faktyczny wygląd** przed uznaniem tego zadania za w pełni skończone.
-  Najbardziej prawdopodobne drobne niedociągnięcia (nie logika/działanie,
-  tylko piksele): dokładne odstępy/marginesy (przepisane "na oko" z
-  wartości `rem` z CSS, nie 1:1 przeliczone), wysokość Karty ludzika
-  (liczona dynamicznie z `get_combined_minimum_size()`, ale nigdy nie
-  zobaczona na żywo), oraz czy 7 kropek surowców w pasku górnym (gdy
-  gracz ma już Nikiel/Uran) faktycznie mieści się w dostępnej szerokości.
-- **Kształt siatki jest skorygowany proporcjonalnie, ale wciąż nie
-  geograficznie dokładny.** Sąsiedztwo/pathfinding nadal opiera się
-  WYŁĄCZNIE na literze/numerze z ID heksa (regularna siatka heksagonalna) -
-  rzeczywiste `lat`/`lon` służą tylko do jednorazowego wyliczenia globalnej
-  korekty proporcji X/Y (patrz "efekt zakrzywienia" wyżej), nie do
-  pozycjonowania POSZCZEGÓLNYCH heksów. Mapa w grze ma więc już prawidłowe
-  OGÓLNE proporcje (szerokość/wysokość), ale nie odwzorowuje dokładnego,
-  nieregularnego kształtu granic Polski (wybrzeża, gór itd.) - to nadal
-  regularne pole heksów, tylko poprawnie rozciągnięte. Świadomy kompromis,
-  żeby nie psuć kafelkowania siatki (potrzebnego do sąsiedztwa/ruchu).
 - **Koszt naprawy budynków na mapie = 0** (`required_resources` puste w
   `Building` tworzonym automatycznie przez `map_data.gd` z pola "building" w
   JSON). To celowe uproszczenie, dopóki nie ustalimy kosztów naprawy per typ
@@ -2446,7 +2498,7 @@ Kraków (`O22`), Gdańsk (`L3`), Poznań (`G12`).
   - GDD (sekcja 6/11) nie rozstrzygnął, czy/jak surowce mają być przetwarzane
   w budynkach przemysłowych na "zaawansowane produkty"; zgadywanie konkretnego
   surowca z samej nazwy (np. "elektrownia" -> węgiel? gaz? atom?) byłoby
-  zgadywaniem, nie danymi z KML.
+  zgadywaniem, nie danymi z mapy.
 - **Koszt ścieżki w `HexPathfinder` przez `AStar2D.weight_scale`** to
   przybliżenie (Godot liczy koszt krawędzi na podstawie dystansu i
   weight_scale OBU połączonych punktów, nie tylko punktu docelowego). Od
@@ -2459,13 +2511,12 @@ Kraków (`O22`), Gdańsk (`L3`), Poznań (`G12`).
   ewentualnie na to, którą z kilku równie tanich terenowo tras wybierze
   pathfinder przy remisie. Kosmetyczna nieścisłość, ale warto o niej
   pamiętać, testując/wizualizując w edytorze.
-- Klasyfikacja terenu/zasobu w konwerterze KML→JSON działa na słowach
-  kluczowych — dla nietypowych etykiet (fabryki, atrakcje UNESCO) może
-  wymagać ręcznej korekty w JSON albo rozbudowy listy słów kluczowych.
-- Siatka obejmuje już całą Polskę (496 heksów, wszystkie 6 miast startowych)
-  i hotseat gra już na pełnych 6 graczach — multiplayer SIECIOWY (Faza 10)
-  czeka teraz tylko na warstwę sieciową (ENet), nie na dane mapy ani na
-  logikę wielu graczy, która już istnieje i działa lokalnie.
+- **Współrzędne obiektów w `tools/generate_map.py` nie były sprawdzone w
+  internetowym źródle** (Wikipedia/Wikidata były niedostępne podczas pracy) -
+  pochodzą z wiedzy ogólnej, z dokładnością wystarczającą dla heksa ~28 km.
+- **Rzeki na mapie są tylko ozdobą** - nie wpływają na ruch.
+- Hotseat gra na pełnych 6 graczach — multiplayer SIECIOWY (Faza 10) czeka
+  tylko na warstwę sieciową (ENet).
 - **Ludzik przeciwnika widoczny tylko na odkrytym polu** (update - wcześniej
   widoczny zawsze, niezależnie od mgły). `game_map_controller._update_unit_visibility()`
   ustawia `Node2D.visible` każdego CUDZEGO ludzika wg fog_state aktywnego
