@@ -10,10 +10,9 @@ extends Node2D
 ## cities as real "city"-type hexes: Wrocław (H18), Szczecin (A7), Warszawa
 ## (R12), Kraków (O22), Gdańsk (L3), Poznań (G12) - PLAYER_SETUP below (an
 ## alias for scripts/player_setup.gd -> PlayerSetup.LIST, shared with the
-## start screen) describes them. `_setup_players()` only registers the ones
-## chosen on the start screen (scenes/start_screen.gd,
-## GameSetup.selected_player_ids) - an empty list (e.g. when running
-## main.tscn directly, skipping the start screen) means "all of them".
+## start screen) describes them. `_setup_players()` always registers all of
+## them; the ones no person picked on the start screen
+## (GameSetup.computer_player_ids) are played by scenes/computer_player.gd.
 ## Adding another player in the future (e.g. after extending the map with a
 ## new city) is just a new entry in PlayerSetup.LIST + buildings in
 ## city_buildings_data.gd - the rest (movement, fog, turns, PvP) is already
@@ -75,6 +74,7 @@ const PLAYER_SETUP = PlayerSetup.LIST
 @onready var skill_tree_panel: SkillTreePanel = $SkillTreePanel
 @onready var market_panel: MarketPanel = $MarketPanel
 @onready var diplomacy_panel: DiplomacyPanel = $DiplomacyPanel
+@onready var settings_panel: SettingsPanel = $SettingsPanel
 
 ## UI restyle (UI_Gry_Makieta_11.html, "wood/BTD6" visual language) - top
 ## bar: round badge, resource pills, prestige/money chips. No movement
@@ -89,6 +89,7 @@ const PLAYER_SETUP = PlayerSetup.LIST
 @onready var round_hex_label: Label = $UI/Root/TopBar/HBox/RoundChip/HexNumBadge/RoundNumberLabel
 @onready var money_value_label: Label = $UI/Root/TopBar/HBox/MoneyChip/MoneyChipBox/MoneyValueLabel
 @onready var prestige_value_label: Label = $UI/Root/TopBar/HBox/PrestigeChip/PrestigeChipBox/PrestigeValueLabel
+@onready var prestige_income_label: Label = $UI/Root/TopBar/HBox/PrestigeChip/PrestigeChipBox/PrestigeProd
 
 ## One value label per resource type, in the same left-to-right order as
 ## the mockup. Nickel/Ropa aren't in the mockup at all (rare, late-game
@@ -148,6 +149,7 @@ const PLAYER_SETUP = PlayerSetup.LIST
 @onready var info_unread_badge_label: Label = $UI/Root/Sidebar/Margin/SidebarVBox/CityButtons/InfoIconButton/UnreadBadge/UnreadBadgeLabel
 @onready var skill_tree_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/CityButtons/SkillTreeButton
 @onready var diplomacy_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/CityButtons/DiplomacyButton
+@onready var settings_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/CityButtons/SettingsButton
 @onready var buildings_preview_list: VBoxContainer = $UI/Root/Sidebar/Margin/SidebarVBox/BuildingsScroll/BuildingList
 @onready var repair_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/ActionRow/RepairButton
 ## Random event "Pożar lasu" - only the affected player can extinguish it,
@@ -214,6 +216,13 @@ var preview_target_hex_id: String = ""
 
 var pathfinder = HexPathfinder.new()
 
+## Samouczek (scenes/tutorial.gd), dopóki trwa.
+var tutorial: Tutorial = null
+
+## Trwa rozliczanie rundy (ruchy komputerów) - drugi klik "Zakończ rundę" w
+## tym czasie jest pomijany.
+var _round_in_progress = false
+
 ## Which resource's market page is currently open, if any (NONE = closed) -
 ## drives the gold highlight on its pill in the top bar, matching the
 ## makieta's `.resource.active` (`border-color: gold-bright`).
@@ -224,7 +233,7 @@ func _ready() -> void:
 	ambient_weather_view.map_view = hex_map_view
 
 	# SaveManager.pending_load_data (ustawione przez scenes/main_menu.gd przed
-	# zmianą sceny, analogicznie do GameSetup.selected_player_ids) - puste,
+	# zmianą sceny, analogicznie do GameSetup.computer_player_ids) - puste,
 	# jeśli gracz wybrał "Nowa gra" (albo main.tscn uruchomiono wprost, z
 	# pominięciem menu). Odczytane i od razu wyczyszczone, żeby ponowne
 	# wejście do tej sceny (bez przejścia przez menu) nie wczytało tego
@@ -248,6 +257,8 @@ func _ready() -> void:
 	info_button.pressed.connect(_on_info_button_pressed)
 	skill_tree_button.pressed.connect(_on_skill_tree_pressed)
 	diplomacy_button.pressed.connect(_on_diplomacy_button_pressed)
+	settings_button.pressed.connect(settings_panel.open)
+	settings_panel.tutorial_requested.connect(_start_tutorial)
 	player_selector.item_selected.connect(_on_player_selected)
 	end_round_button.pressed.connect(_on_end_round_pressed)
 	skill_tree_panel.skill_unlocked.connect(_on_skill_unlocked)
@@ -271,7 +282,9 @@ func _ready() -> void:
 
 	var player_ids: Array[int] = []
 	for p in players:
-		player_ids.append(p.player_id)
+		# Komputer nigdy nie jest AKTYWNYM graczem - gra w _play_computer_turns().
+		if not p.is_computer:
+			player_ids.append(p.player_id)
 	TurnManager.setup_player_order(player_ids)
 
 	# Wczytana gra: setup_player_order() powyżej zawsze aktywuje
@@ -293,12 +306,26 @@ func _ready() -> void:
 		for icon_name in ["grabber", "grabber_highlight", "grabber_disabled"]:
 			slider.add_theme_icon_override(icon_name, grabber)
 
+	AudioManager.set_wind(true)
+	if save_data.is_empty() and not UserSettings.read(Tutorial.SEEN_KEY, false):
+		_start_tutorial()
 
-## Creates the players, their units, and annexes their starting hex. Only
-## includes the cities chosen on the start screen
-## (GameSetup.selected_player_ids, set by scenes/start_screen.gd) - an empty
-## list (e.g. when running main.tscn directly, skipping the start screen)
-## means "all of them", as before.
+
+func _exit_tree() -> void:
+	AudioManager.set_wind(false)
+
+
+func _start_tutorial() -> void:
+	if tutorial != null and is_instance_valid(tutorial):
+		tutorial.queue_free()
+	_set_selected_unit(null)
+	tutorial = Tutorial.new(self)
+	add_child(tutorial)
+
+
+## Creates the players, their units, and annexes their starting hex. Every
+## city takes part; GameSetup.computer_player_ids (set by
+## scenes/start_screen.gd) says which ones the computer plays.
 func _setup_players() -> void:
 	# Nowa rozgrywka dostaje własne, osobne id zapisu (SaveManager) - dzięki
 	# temu kolejne autosave'y (_on_round_ended()) trafiają do WŁASNEGO pliku
@@ -309,16 +336,13 @@ func _setup_players() -> void:
 
 	var existing_unit: Unit = $Unit
 	var existing_unit_used = false
-	var allowed_ids: Array = GameSetup.selected_player_ids
 
 	for i in range(PLAYER_SETUP.size()):
 		var setup: Dictionary = PLAYER_SETUP[i]
-		if not allowed_ids.is_empty() and not allowed_ids.has(setup["id"]):
-			continue
-
 		var player = PlayerData.new()
 		player.player_id = setup["id"]
-		player.player_name = setup["name"]
+		player.is_computer = GameSetup.computer_player_ids.has(setup["id"])
+		player.player_name = PlayerSetup.display_name(setup, player.is_computer)
 		player.starting_city = setup["city"]
 		player.color = setup["color"]
 		GameManager.register_player(player)
@@ -375,7 +399,8 @@ func _load_saved_game(data: Dictionary) -> void:
 
 		var player = PlayerData.new()
 		player.player_id = player_id
-		player.player_name = setup["name"]
+		player.is_computer = saved_player.get("is_computer", false)
+		player.player_name = PlayerSetup.display_name(setup, player.is_computer)
 		player.starting_city = setup["city"]
 		player.color = setup["color"]
 		player.prestige = int(saved_player.get("prestige", 100))
@@ -479,7 +504,10 @@ func _resolve_start_hex(setup: Dictionary, player_name: String) -> String:
 func _populate_player_selector() -> void:
 	player_selector.clear()
 	for p in players:
+		if p.is_computer:
+			continue
 		player_selector.add_icon_item(GameIcons.pawn(p.color), "%s (%s)" % [p.player_name, p.starting_city], p.player_id)
+	player_selector.visible = player_selector.item_count > 1  # samemu przeciwko komputerom nie ma się na kogo przełączać
 
 
 func _primary_unit_for(player_id: int) -> Unit:
@@ -497,7 +525,7 @@ func _find_own_unit_at(hex_id: String) -> Unit:
 ## Hexes currently occupied by OTHER players' units - GDD section 3,
 ## "defensive function": as long as they stand there, no one can pass
 ## through or land on that hex.
-func _blocked_hexes_for(player_id: int) -> Array[String]:
+func blocked_hexes_for(player_id: int) -> Array[String]:
 	var blocked: Array[String] = []
 	for pid in player_units:
 		if pid == player_id:
@@ -509,7 +537,7 @@ func _blocked_hexes_for(player_id: int) -> Array[String]:
 
 ## The unit (of any player) currently standing exactly on `hex_id`, if any.
 ## Used to enforce the "defensive function" (GDD section 3) during territory
-## takeover - distinct from `_blocked_hexes_for`, which deliberately skips a
+## takeover - distinct from `blocked_hexes_for`, which deliberately skips a
 ## player's OWN units (since they don't block the player themselves).
 func _unit_at(hex_id: String) -> Unit:
 	for pid in player_units:
@@ -622,7 +650,7 @@ func _on_hex_clicked(hex_id: String) -> void:
 
 
 ## Computes a route from `from_hex_id` to `target_hex_id`, taking `blocked`
-## into account (hexes occupied by enemy units - see `_blocked_hexes_for`).
+## into account (hexes occupied by enemy units - see `blocked_hexes_for`).
 ## If `target_hex_id` itself is blocked (an enemy unit is standing exactly
 ## on the destination), instead of returning "no route" it looks for the
 ## NEAREST reachable neighbor of the destination - this lets the player
@@ -665,7 +693,7 @@ func _preview_route_to(unit: Unit, target_hex_id: String) -> void:
 	if target_hex_id == unit.current_hex_id:
 		return
 
-	var blocked = _blocked_hexes_for(unit.player_id)
+	var blocked = blocked_hexes_for(unit.player_id)
 	var path = _find_path_toward(unit.current_hex_id, target_hex_id, blocked)
 	if path.size() < 2:
 		info_label.text = "Brak dostępnej trasy do %s." % target_hex_id
@@ -745,7 +773,7 @@ func _on_unit_card_closed() -> void:
 ## continuing actual routes (`queued_route` non-empty), this also calls
 ## `_advance_queued_route()` for a unit with NO active route, if it happens
 ## to be standing on a hex waiting for auto-annexation
-## (`_current_hex_needs_auto_annex()`) - see the comment on
+## (`needs_auto_annex()`) - see the comment on
 ## `_advance_queued_route()` for why this is a separate condition,
 ## independent of `queued_route`/`route_destination` (e.g. a unit stuck for
 ## lack of MP exactly ON its route destination, with no further steps left
@@ -755,7 +783,7 @@ func _continue_all_queued_routes() -> void:
 		for u in player_units[pid]:
 			if u.route_destination != "":
 				_recompute_route(u)
-			if not u.queued_route.is_empty() or _current_hex_needs_auto_annex(u):
+			if not u.queued_route.is_empty() or needs_auto_annex(u):
 				await _advance_queued_route(u)
 
 
@@ -778,12 +806,12 @@ func _recompute_route(unit: Unit) -> void:
 		# `route_destination` stays set, so `_continue_all_queued_routes()`
 		# keeps calling `_advance_queued_route()` every round until there's
 		# enough MP to annex (see there).
-		if not _current_hex_needs_auto_annex(unit):
+		if not needs_auto_annex(unit):
 			unit.route_destination = ""
 			unit.queued_route = []
 		return
 
-	var blocked = _blocked_hexes_for(unit.player_id)
+	var blocked = blocked_hexes_for(unit.player_id)
 	var path = _find_path_toward(unit.current_hex_id, unit.route_destination, blocked)
 	if path.size() < 2:
 		unit.queued_route = []
@@ -816,7 +844,7 @@ func _recompute_route(unit: Unit) -> void:
 ##
 ## The same logic also handles a unit with NO movement left to do
 ## (`queued_route` empty) - in that case the function ONLY tries to annex
-## the current hex (see `_current_hex_needs_auto_annex`/
+## the current hex (see `needs_auto_annex`/
 ## `_continue_all_queued_routes`, which still call it in that situation) -
 ## this covers both a hex that is the true route destination (arrived, but
 ## ran out of MP to annex it last round), and a unit with no active route at
@@ -825,18 +853,18 @@ func _recompute_route(unit: Unit) -> void:
 func _advance_queued_route(unit: Unit) -> void:
 	if unit.is_moving:
 		return
-	if unit.queued_route.is_empty() and not _current_hex_needs_auto_annex(unit):
+	if unit.queued_route.is_empty() and not needs_auto_annex(unit):
 		return
 
 	unit.is_moving = true
 	while true:
-		if _current_hex_needs_auto_annex(unit):
-			var annex_cost_here = _effective_annex_cost_for(unit.player_id)
+		if needs_auto_annex(unit):
+			var annex_cost_here = annex_cost_for(unit.player_id)
 			if unit.movement_points_current < annex_cost_here:
-				info_label.text = (
+				_tell(unit.player_id, (
 					"Brak punktów ruchu na aneksację %s (potrzeba %d MP) - spróbuje ponownie w kolejnej rundzie."
 					% [unit.current_hex_id, annex_cost_here]
-				)
+				))
 				break
 			_auto_annex_hex(unit, unit.current_hex_id)
 			_update_mp_label()
@@ -857,22 +885,26 @@ func _advance_queued_route(unit: Unit) -> void:
 		var next_hex = MapData.get_hex(next_hex_id)
 
 		if next_hex == null or not next_hex.is_passable():
-			info_label.text = "Trasa przerwana: pole %s jest niedostępne dla ruchu." % next_hex_id
+			_tell(unit.player_id, "Trasa przerwana: pole %s jest niedostępne dla ruchu." % next_hex_id)
 			unit.queued_route = []
 			break
 
 		var blocker = _unit_at(next_hex_id)
 		if blocker != null and blocker.player_id != unit.player_id:
-			info_label.text = "Trasa wstrzymana: pole %s jest bronione przez ludzika innego gracza." % next_hex_id
+			_tell(unit.player_id, "Trasa wstrzymana: pole %s jest bronione przez ludzika innego gracza." % next_hex_id)
 			break  # queued_route stays - will try again next round
 
-		var move_cost = _effective_movement_cost_for(next_hex, unit.player_id)
+		var move_cost = movement_cost_for(next_hex, unit.player_id)
 		if unit.movement_points_current < move_cost:
-			info_label.text = "Brak punktów ruchu - trasa będzie kontynuowana w kolejnej rundzie."
+			_tell(unit.player_id, "Brak punktów ruchu - trasa będzie kontynuowana w kolejnej rundzie.")
 			break
 
 		unit.spend_movement_points(move_cost)
 
+		var seen = unit.visible or not _is_hidden_from_viewer(next_hex)
+		unit.move_speed_px_per_sec = _move_speed_for(unit.player_id, seen)
+		if seen:
+			AudioManager.play("step")
 		await unit.animate_to_hex(next_hex_id)
 		unit.queued_route.remove_at(0)
 		_reveal_around(next_hex_id, unit.player_id)
@@ -880,7 +912,7 @@ func _advance_queued_route(unit: Unit) -> void:
 		_update_mp_label()
 		_refresh_map_view()
 		# The next loop iteration will immediately check
-		# `_current_hex_needs_auto_annex()` for the hex the unit just
+		# `needs_auto_annex()` for the hex the unit just
 		# entered - if there's enough MP, it annexes it in THIS SAME round,
 		# before trying to move on (see the function comment).
 
@@ -889,19 +921,19 @@ func _advance_queued_route(unit: Unit) -> void:
 		_set_selected_hex(unit.current_hex_id)
 	if unit.route_destination != "" and unit.queued_route.is_empty():
 		if unit.current_hex_id == unit.route_destination:
-			if not _current_hex_needs_auto_annex(unit):
+			if not needs_auto_annex(unit):
 				unit.route_destination = ""
-				info_label.text = "Ludzik dotarł do celu trasy (%s)." % unit.current_hex_id
+				_tell(unit.player_id, "Ludzik dotarł do celu trasy (%s)." % unit.current_hex_id)
 			# Otherwise it arrived but is still waiting on MP to annex this
 			# hex - `route_destination` stays set, `info_label` already has
 			# the right message set above in the loop ("Brak punktów ruchu
 			# na aneksację...").
-		elif not _current_hex_needs_auto_annex(unit):
-			info_label.text = (
+		elif not needs_auto_annex(unit):
+			_tell(unit.player_id, (
 				"Ludzik dotarł najbliżej jak się dało (%s) - czeka, aż pole %s stanie się osiągalne."
 				% [unit.current_hex_id, unit.route_destination]
-			)
-			# Otherwise (`_current_hex_needs_auto_annex` == true) the unit
+			))
+			# Otherwise (`needs_auto_annex` == true) the unit
 			# stopped here NOT because the destination is occupied, but
 			# because it ran out of MP to annex THIS hex - `info_label`
 			# already has the right message set above in the loop ("Brak
@@ -910,6 +942,25 @@ func _advance_queued_route(unit: Unit) -> void:
 	_refresh_action_panel()
 	_refresh_route_panel()
 	_refresh_map_view()
+
+
+## Shows a message about `player_id`'s unit - except for computer players,
+## whose moves are not the viewer's business.
+func _tell(player_id: int, text: String) -> void:
+	if not GameManager.get_player(player_id).is_computer:
+		info_label.text = text
+
+
+## Computer pawns hurry along, and those nobody can see just appear at the
+## next hex (speed 0 = teleport, see Unit.animate_to_hex()).
+func _move_speed_for(player_id: int, seen: bool) -> float:
+	if not GameManager.get_player(player_id).is_computer:
+		return GameBalance.UNIT_MOVE_SPEED_PX_PER_SEC
+	return GameBalance.UNIT_MOVE_SPEED_PX_PER_SEC * GameBalance.COMPUTER_UNIT_SPEED_MULTIPLIER if seen else 0.0
+
+
+func _is_hidden_from_viewer(hex: HexData) -> bool:
+	return hex.get_fog_state(active_player.player_id) == HexData.FogState.UNEXPLORED
 
 
 ## Reveals fog within the vision radius (GDD section 2.2) - a BFS over
@@ -1087,9 +1138,10 @@ func _on_annex_pressed() -> void:
 		info_label.text = "Musisz stać ludzikiem na polu %s, żeby je zaanektować." % hex_id
 		return
 
-	var annex_cost = _effective_annex_cost_for(active_player.player_id)
+	var annex_cost = annex_cost_for(active_player.player_id)
 	if not unit.spend_movement_points(annex_cost):
 		info_label.text = "Brak punktów ruchu na aneksację (koszt: %d)." % annex_cost
+		AudioManager.play("error")
 		_refresh_unit_action_ui()
 		return
 
@@ -1097,6 +1149,8 @@ func _on_annex_pressed() -> void:
 	if result["success"]:
 		_reveal_around(hex_id, active_player.player_id)  # SEEN -> ANNEXED + reveals the building
 		info_label.text = "Zaanektowano %s (koszt: %d MP)." % [hex_id, annex_cost]
+		AudioManager.play("annex")
+		_update_stats_labels()
 		_refresh_map_view()
 	else:
 		unit.refund_movement_points(annex_cost)
@@ -1105,6 +1159,7 @@ func _on_annex_pressed() -> void:
 			"already_owned": "pole ma już właściciela.",
 		}.get(result["reason"], result["reason"])
 		info_label.text = "Nie udało się zaanektować %s (%s)." % [hex_id, reason_text]
+		AudioManager.play("error")
 
 	_refresh_unit_action_ui()
 
@@ -1113,7 +1168,7 @@ func _on_annex_pressed() -> void:
 ## "Anektuj napotkane pola" (annex hexes along the way) shortcut on the
 ## Unit Card (Unit.auto_annex), called from
 ## _advance_queued_route() (see there - ALWAYS preceded by a check of
-## `_current_hex_needs_auto_annex()` + sufficient MP, so
+## `needs_auto_annex()` + sufficient MP, so
 ## `spend_movement_points()` here in practice never fails for lack of MP;
 ## it stays as a safeguard). The same payment mechanism as manual annexation
 ## (_on_annex_pressed), but without touching the UI/selected_hex_id - it can
@@ -1121,14 +1176,17 @@ func _on_annex_pressed() -> void:
 ## a round is resolved (_continue_all_queued_routes), not just the currently
 ## selected one.
 func _auto_annex_hex(unit: Unit, hex_id: String) -> void:
-	var annex_cost = _effective_annex_cost_for(unit.player_id)
+	var annex_cost = annex_cost_for(unit.player_id)
 	if not unit.spend_movement_points(annex_cost):
 		return
 
 	var result = GameManager.annex_hex(hex_id, unit.player_id)
 	if result["success"]:
 		_reveal_around(hex_id, unit.player_id)
-		info_label.text = "Automatycznie zaanektowano %s." % hex_id
+		_tell(unit.player_id, "Automatycznie zaanektowano %s." % hex_id)
+		if not _is_hidden_from_viewer(MapData.get_hex(hex_id)):
+			AudioManager.play("annex")
+		_update_stats_labels()
 	else:
 		unit.refund_movement_points(annex_cost)
 
@@ -1143,7 +1201,7 @@ func _auto_annex_hex(unit: Unit, hex_id: String) -> void:
 ## declare the route finished too early, and not to confuse the "waiting on
 ## MP to annex" state with "waiting because the enemy occupies the
 ## destination").
-func _current_hex_needs_auto_annex(unit: Unit) -> bool:
+func needs_auto_annex(unit: Unit) -> bool:
 	if not unit.auto_annex:
 		return false
 	var hex = MapData.get_hex(unit.current_hex_id)
@@ -1178,7 +1236,7 @@ func _can_annex_selected_hex() -> bool:
 ## player (not just `active_player`), because automatic annexation
 ## (`_auto_annex_hex`) can happen for any player during route continuation
 ## after a round is resolved, not only the one currently in control.
-func _effective_annex_cost_for(player_id: int) -> int:
+func annex_cost_for(player_id: int) -> int:
 	var player = GameManager.get_player(player_id)
 	var reduction = player.annex_cost_reduction if player != null else 0
 	return maxi(1, GameBalance.ANNEX_MP_COST - reduction)
@@ -1195,7 +1253,7 @@ func _effective_annex_cost_for(player_id: int) -> int:
 ## pathfinder itself (scripts/hex_pathfinder.gd) keeps using the base cost,
 ## since a single city hex per player never changes which route is
 ## cheapest/shortest, only how much it costs to walk through it.
-func _effective_movement_cost_for(hex: HexData, player_id: int) -> int:
+func movement_cost_for(hex: HexData, player_id: int) -> int:
 	var player = GameManager.get_player(player_id)
 	if player != null and player.road_infrastructure and hex.terrain_type == HexData.TerrainType.CITY:
 		return 0
@@ -1208,7 +1266,7 @@ func _effective_movement_cost_for(hex: HexData, player_id: int) -> int:
 ## ludzika" panel (`route_takeover_button`), appearing where "Zaanektuj"
 ## normally does, but only for hexes owned by another player. Since two
 ## different players can never stand on the same hex at the same time
-## (`_blocked_hexes_for` blocks movement symmetrically both ways), merely
+## (`blocked_hexes_for` blocks movement symmetrically both ways), merely
 ## standing on an enemy hex already PROVES that the unit defending it isn't
 ## currently patrolling it - a separate "defensive function" check (GDD
 ## section 3) is no longer needed, it has effectively moved into the
@@ -1226,15 +1284,9 @@ func _on_takeover_pressed() -> void:
 		info_label.text = "Musisz stać ludzikiem na polu %s, żeby przejąć je siłą." % hex_id
 		return
 
-	var cost = _effective_annex_cost_for(active_player.player_id)
-	if not unit.spend_movement_points(cost):
-		info_label.text = "Brak punktów ruchu na przejęcie terenu (koszt: %d)." % cost
-		_refresh_unit_action_ui()
-		return
-
-	var result = GameManager.attempt_takeover(hex_id, active_player.player_id)
+	var cost = annex_cost_for(active_player.player_id)
+	var result = take_over(hex_id, active_player.player_id, unit)
 	if result["success"]:
-		_reveal_around(hex_id, active_player.player_id)
 		info_label.text = "Przejęto %s (koszt: %d MP, -%d prestiżu)." % [
 			hex_id, cost, result["cost"]
 		]
@@ -1247,16 +1299,44 @@ func _on_takeover_pressed() -> void:
 		)
 		_update_stats_labels()
 	else:
-		unit.refund_movement_points(cost)
 		var reason_text = {
+			"no_movement_points": "brak punktów ruchu, koszt: %d" % cost,
 			"no_owner": "pole nie ma właściciela - użyj Aneksacji.",
 			"already_owner": "to już twoje pole.",
 			"capital_protected": "stolica miasta jest chroniona przed przejęciem.",
 			"pact_active": "obowiązuje pakt o nieagresji z tym graczem.",
 		}.get(result["reason"], result["reason"])
 		info_label.text = "Nie udało się przejąć %s (%s)." % [hex_id, reason_text]
+		AudioManager.play("error")
 
 	_refresh_unit_action_ui()
+
+
+## The takeover attempt itself, shared by people and computers: pays the
+## movement points (given back when the rules forbid the attempt), and lets
+## the owner know what happened.
+func take_over(hex_id: String, attacker_id: int, unit: Unit) -> Dictionary:
+	var cost = annex_cost_for(attacker_id)
+	if not unit.spend_movement_points(cost):
+		return {"success": false, "reason": "no_movement_points"}
+
+	var hex = MapData.get_hex(hex_id)
+	var owner_id = hex.owner_id
+	var result = GameManager.attempt_takeover(hex_id, attacker_id)
+	if not result["success"] and result["reason"] != "insufficient_prestige":
+		unit.refund_movement_points(cost)
+		return result
+
+	if result["success"]:
+		_reveal_around(hex_id, attacker_id)
+	if not _is_hidden_from_viewer(hex):
+		AudioManager.play("takeover")
+	RandomEventManager.log_notification("⚔️ %s %s: %s." % [
+		GameManager.get_player(attacker_id).player_name,
+		"przejmuje Twoje pole" if result["success"] else "bez skutku próbuje przejąć Twoje pole",
+		_hex_title(hex),
+	], owner_id)
+	return result
 
 
 ## Whether the selected hex can be taken over by force by the unit currently
@@ -1273,6 +1353,7 @@ func _on_repair_pressed() -> void:
 	var hex_id = selected_hex_id
 	var result = GameManager.repair_building(hex_id, active_player.player_id)
 	if result["success"]:
+		AudioManager.play("repair")
 		info_label.text = "Naprawiono budynek na %s. Zacznie generować zasoby od kolejnej rundy." % hex_id
 		if result.get("prestige_penalty", 0) > 0:
 			info_label.text += " Strefa chroniona: kara prestiżowa -%d." % result["prestige_penalty"]
@@ -1294,6 +1375,7 @@ func _on_harvest_pressed() -> void:
 	var percent = harvest_slider.value
 	var result = GameManager.harvest_forest(hex_id, active_player.player_id, percent)
 	if result["success"]:
+		AudioManager.play("harvest")
 		var msg = "Wydobyto %.1f drewna z %s." % [result["wood_gained"], hex_id]
 		if result["prestige_penalty"] > 0:
 			msg += " Kara prestiżowa: -%d (poziom zasobu spadł poniżej progu %.0f%%)." % [
@@ -1315,6 +1397,7 @@ func _on_extinguish_fire_pressed() -> void:
 	var hex_id = selected_hex_id
 	var result = RandomEventManager.extinguish_fire(hex_id, active_player.player_id)
 	if result["success"]:
+		AudioManager.play("extinguish")
 		info_label.text = (
 			"Pożar na %s ugaszony!" % hex_id if result["extinguished"]
 			else "Próba ugaszenia pożaru na %s nie powiodła się. Spróbuj ponownie." % hex_id
@@ -1355,6 +1438,7 @@ func _update_info_badge() -> void:
 func _maybe_popup_notifications() -> void:
 	_update_info_badge()
 	if RandomEventManager.get_unread_count_for_player(active_player.player_id) > 0:
+		AudioManager.play("notify")
 		_on_info_button_pressed()
 
 
@@ -1372,6 +1456,7 @@ func _refresh_buildings_preview() -> void:
 func _on_building_unlock_pressed(building: Building) -> void:
 	var result = GameManager.unlock_city_building(active_player.player_id, building)
 	if result["success"]:
+		AudioManager.play("unlock")
 		_update_stats_labels()
 	_refresh_buildings_preview()
 
@@ -1462,6 +1547,7 @@ func _on_market_closed() -> void:
 ## elsewhere in the UI (top bar), so they need to catch up immediately,
 ## not just the next time something else happens to refresh them.
 func _on_market_traded() -> void:
+	AudioManager.play("coins")
 	_update_stats_labels()
 
 
@@ -1493,21 +1579,26 @@ func _on_diplomacy_button_pressed() -> void:
 ## here we only handle the two effects that need access to scene nodes,
 ## which GameManager deliberately doesn't know about.
 func _on_skill_unlocked(skill: SkillData) -> void:
+	AudioManager.play("unlock")
+	apply_skill_to_units(active_player, skill)
+	_update_mp_label()
+	_update_stats_labels()
+
+
+func apply_skill_to_units(player: PlayerData, skill: SkillData) -> void:
 	match skill.effect_type:
 		SkillData.EffectType.EXTRA_UNIT:
-			_recruit_extra_unit(active_player)
+			_recruit_extra_unit(player)
 		SkillData.EffectType.MOVEMENT_POINTS_BONUS:
 			# The bonus for FUTURE units is already on PlayerData
 			# (player.movement_points_bonus) - here we retroactively bump up
 			# the ones that ALREADY EXIST, so the effect is felt immediately.
 			var bonus = int(skill.effect_amount)
-			for u in player_units.get(active_player.player_id, []):
+			for u in player_units.get(player.player_id, []):
 				u.movement_points_max += bonus
 				u.movement_points_current += bonus
-			_update_mp_label()
 		_:
 			pass  # VISION_RADIUS_BONUS / FOREST_THRESHOLD_BONUS / ANNEX_COST_REDUCTION - nothing more to do here
-	_update_stats_labels()
 
 
 ## The "extra_unit" skill - recruits another Unit in the player's starting
@@ -1534,7 +1625,7 @@ func _recruit_extra_unit(player: PlayerData) -> void:
 
 	_reveal_around(spawn_hex_id, player.player_id)
 	_refresh_map_view()
-	info_label.text = "Zrekrutowano drugiego ludzika w %s." % player.starting_city
+	_tell(player.player_id, "Zrekrutowano drugiego ludzika w %s." % player.starting_city)
 
 
 func _find_player_setup(player_id: int) -> Dictionary:
@@ -1551,8 +1642,42 @@ func _on_player_selected(index: int) -> void:
 	TurnManager.switch_to_player(player_id)
 
 
+## First every computer player makes its moves, then the round is resolved
+## for everybody at once.
 func _on_end_round_pressed() -> void:
+	if _round_in_progress:
+		return
+	_round_in_progress = true
+	end_round_button.disabled = true
+	player_selector.disabled = true
+	await _play_computer_turns()
+	AudioManager.play("round_end")
 	TurnManager.end_round()  # does NOT change which player is in control
+	end_round_button.disabled = false
+	player_selector.disabled = false
+	_round_in_progress = false
+
+
+func _play_computer_turns() -> void:
+	for player in players:
+		if not player.is_computer:
+			continue
+		info_label.text = "Gra %s (%s)..." % [player.player_name, player.starting_city]
+		await get_tree().process_frame
+		var computer = ComputerPlayer.new(self, player)  # zmienna trzyma obiekt przy życiu na czas await
+		await computer.take_turn()
+	_refresh_map_view()
+
+
+## Lets a computer player's unit walk `route` right away, as far as its
+## movement points allow. Nothing stays queued for later: every computer turn
+## is planned from scratch.
+func move_unit(unit: Unit, route: Array[String], destination: String) -> void:
+	unit.queued_route = route
+	unit.route_destination = destination
+	await _advance_queued_route(unit)
+	unit.queued_route = []
+	unit.route_destination = ""
 
 
 func _show_hex_info(title: String, body: String) -> void:
@@ -1573,6 +1698,11 @@ static func _describe_annexed_hex(hex: HexData) -> String:
 			lines.append("Daje: %s" % HexData.RESOURCE_DISPLAY_NAMES[hex.building.produced_resource])
 	if hex.is_forest():
 		lines.append("Drzewostan: %.0f%%" % hex.resource_level)
+	if hex.bonus != HexData.Bonus.NONE:
+		var bonus_line = "Bonus: %s" % hex.describe_bonus()
+		if hex.get_active_bonus() == HexData.Bonus.NONE:
+			bonus_line += " (po naprawie)"
+		lines.append(bonus_line)
 	if hex.is_on_fire:
 		lines.append("POŻAR! Ugaś go w pasku bocznym.")
 	return "\n".join(lines)
@@ -1600,9 +1730,11 @@ func _refresh_action_panel() -> void:
 		HexData.FogState.UNEXPLORED:
 			_show_hex_info("Nieodkryte pole (%s)" % hex.hex_id, "Wyślij tu ludzika, żeby rozwiać mgłę.")
 		HexData.FogState.SEEN:
-			_show_hex_info(_seen_hex_title(hex), "%s\nZaanektuj, żeby poznać zasoby i budynki." % (
-				"Koszt ruchu: %d" % hex.get_movement_cost() if hex.is_passable() else "Nie da się tu wejść."
-			))
+			var seen_text = "Koszt ruchu: %d" % hex.get_movement_cost() if hex.is_passable() else "Nie da się tu wejść."
+			# Park narodowy widać z daleka, więc wiadomo też, co daje.
+			if hex.bonus == HexData.Bonus.PARK:
+				seen_text += "\nBonus: %s" % hex.describe_bonus()
+			_show_hex_info(_seen_hex_title(hex), seen_text + "\nZaanektuj, żeby poznać zasoby i budynki.")
 		HexData.FogState.ANNEXED:
 			_show_hex_info(_hex_title(hex), _describe_annexed_hex(hex))
 
@@ -1653,8 +1785,10 @@ func _refresh_route_panel() -> void:
 	# the tooltip deliberately doesn't give an exact number.
 	route_takeover_button.tooltip_text = (
 		"Koszt: %d MP oraz nieznana liczba prestiżu (zależy od siły przeciwnika)."
-		% _effective_annex_cost_for(active_player.player_id)
+		% annex_cost_for(active_player.player_id)
 	)
+	if is_enemy_owned and GameManager.is_castle_protected(hex):
+		route_takeover_button.tooltip_text += "\nTego pola broni zamek - przejęcie jest trudniejsze i droższe."
 
 	auto_annex_toggle.button_pressed = selected_unit.auto_annex
 
@@ -1710,7 +1844,7 @@ func _refresh_route_panel() -> void:
 			)
 		unit_card_confirm_button.visible = false
 		cancel_route_link.visible = true
-	elif _current_hex_needs_auto_annex(selected_unit):
+	elif needs_auto_annex(selected_unit):
 		# No active route (e.g. after Cancel), but still waiting on MP to
 		# automatically annex the hex it's currently standing on - see
 		# _continue_all_queued_routes(), which will try to finish this every
@@ -1745,12 +1879,12 @@ func _route_cost(path: Array[String], unit: Unit) -> int:
 ## enough as a route preview.
 func _remaining_route_cost(remaining: Array[String], unit: Unit) -> int:
 	var total = 0
-	var annex_cost = _effective_annex_cost_for(unit.player_id)
+	var annex_cost = annex_cost_for(unit.player_id)
 	for hex_id in remaining:
 		var hex = MapData.get_hex(hex_id)
 		if hex == null:
 			continue
-		total += _effective_movement_cost_for(hex, unit.player_id)
+		total += movement_cost_for(hex, unit.player_id)
 		if unit.auto_annex and hex.owner_id == -1:
 			total += annex_cost
 	return total
@@ -1815,6 +1949,9 @@ func _update_stats_labels() -> void:
 	season_icon.texture = GameIcons.SEASONS[TurnManager.get_current_season()]
 	money_value_label.text = "%.0f" % active_player.money
 	prestige_value_label.text = str(active_player.prestige)
+	var prestige_income = GameManager.get_prestige_income(active_player.player_id)
+	prestige_income_label.text = "+%d" % prestige_income
+	prestige_income_label.visible = prestige_income > 0
 
 	city_name_label.text = active_player.starting_city
 	city_pawn_icon.modulate = active_player.color.lightened(0.12)

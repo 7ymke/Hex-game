@@ -14,7 +14,8 @@
     "name": "Gazoport w Świnoujściu",
     "produces_resource": "gas"
    },
-   "kind": "gas"
+   "kind": "gas",
+   "bonus": "port"
   },
   {
    "id": "A6",
@@ -74,7 +75,8 @@
    "resource_level": 100.0,
    "label_raw": "Woliński Park Narodowy",
    "building": null,
-   "kind": "park_dunes"
+   "kind": "park_dunes",
+   "bonus": "park"
   },
   {
    "id": "B6",
@@ -158,7 +160,8 @@
    "resource_level": 100.0,
    "label_raw": "Park Narodowy Ujście Warty",
    "building": null,
-   "kind": "park_wetland"
+   "kind": "park_wetland",
+   "bonus": "park"
   },
   {
    "id": "B12",
@@ -198,7 +201,8 @@
    "resource_level": 100.0,
    "label_raw": "Park Mużakowski (UNESCO)",
    "building": null,
-   "kind": "castle"
+   "kind": "castle",
+   "bonus": "park"
   },
   {
    "id": "C4",
@@ -621,7 +625,8 @@
    "resource_level": 100.0,
    "label_raw": "Karkonoski Park Narodowy",
    "building": null,
-   "kind": "park_peak"
+   "kind": "park_peak",
+   "bonus": "park"
   },
   {
    "id": "E4",
@@ -694,7 +699,8 @@
    "resource_level": 100.0,
    "label_raw": "Drawieński Park Narodowy",
    "building": null,
-   "kind": "park_forest"
+   "kind": "park_forest",
+   "bonus": "park"
   },
   {
    "id": "E9",
@@ -1100,7 +1106,8 @@
    "resource_level": 100.0,
    "label_raw": "Park Narodowy Gór Stołowych",
    "building": null,
-   "kind": "park_rocks"
+   "kind": "park_rocks",
+   "bonus": "park"
   },
   {
    "id": "G2",
@@ -1257,7 +1264,8 @@
    "resource_level": 100.0,
    "label_raw": "Wielkopolski Park Narodowy",
    "building": null,
-   "kind": "park_lake"
+   "kind": "park_lake",
+   "bonus": "park"
   },
   {
    "id": "G13",
@@ -1358,7 +1366,8 @@
    "resource_level": 100.0,
    "label_raw": "Kościół Pokoju w Świdnicy (UNESCO)",
    "building": null,
-   "kind": "church"
+   "kind": "church",
+   "bonus": "heritage"
   },
   {
    "id": "G20",
@@ -1684,7 +1693,8 @@
    "resource_level": 100.0,
    "label_raw": "Słowiński Park Narodowy",
    "building": null,
-   "kind": "park_dunes"
+   "kind": "park_dunes",
+   "bonus": "park"
   },
   {
    "id": "I2",
@@ -1743,7 +1753,8 @@
    "resource_level": 100.0,
    "label_raw": "Park Narodowy Bory Tucholskie",
    "building": null,
-   "kind": "park_lake"
+   "kind": "park_lake",
+   "bonus": "park"
   },
   {
    "id": "I6",
@@ -1831,7 +1842,8 @@
    "resource_level": 100.0,
    "label_raw": "Katedra w Gnieźnie",
    "building": null,
-   "kind": "church"
+   "kind": "church",
+   "bonus": "heritage"
   },
   {
    "id": "I12",
@@ -2613,7 +2625,8 @@
     "name": "Port i stocznia Gdynia",
     "produces_resource": "none"
    },
-   "kind": "port"
+   "kind": "port",
+   "bonus": "port"
   },
   {
    "id": "L3",
@@ -2714,7 +2727,8 @@
    "resource_level": 100.0,
    "label_raw": "Stare Miasto w Toruniu (UNESCO)",
    "building": null,
-   "kind": "town"
+   "kind": "town",
+   "bonus": "heritage"
   },
   {
    "id": "L10",
@@ -2948,7 +2962,8 @@
    "resource_level": 100.0,
    "label_raw": "Zamek w Malborku (UNESCO)",
    "building": null,
-   "kind": "castle"
+   "kind": "castle",
+   "bonus": "castle"
   },
   {
    "id": "M5",
@@ -3173,7 +3188,8 @@
    "resource_level": 100.0,
    "label_raw": "Jasna Góra (Częstochowa)",
    "building": null,
-   "kind": "church"
+   "kind": "church",
+   "bonus": "heritage"
   },
   {
    "id": "M20",
@@ -3186,7 +3202,8 @@
    "resource_level": 100.0,
    "label_raw": "Kopalnia srebra Tarnowskie Góry (UNESCO)",
    "building": null,
-   "kind": "mine_heritage"
+   "kind": "mine_heritage",
+   "bonus": "heritage"
   },
   {
    "id": "M21",
@@ -3564,7 +3581,8 @@
    "resource_level": 100.0,
    "label_raw": "Babiogórski Park Narodowy",
    "building": null,
-   "kind": "park_peak"
+   "kind": "park_peak",
+   "bonus": "park"
   },
   {
    "id": "O3",
@@ -3845,7 +3863,8 @@
    "resource_level": 100.0,
    "label_raw": "Ojcowski Park Narodowy",
    "building": null,
-   "kind": "park_rocks"
+   "kind": "park_rocks",
+   "bonus": "park"
   },
   {
    "id": "O22",
@@ -3871,7 +3890,8 @@
    "resource_level": 100.0,
    "label_raw": "Kalwaria Zebrzydowska (UNESCO)",
    "building": null,
-   "kind": "church"
+   "kind": "church",
+   "bonus": "heritage"
   },
   {
    "id": "O24",
@@ -3911,7 +3931,8 @@
    "resource_level": 100.0,
    "label_raw": "Tatrzański Park Narodowy",
    "building": null,
-   "kind": "park_peak"
+   "kind": "park_peak",
+   "bonus": "park"
   },
   {
    "id": "P3",
@@ -3981,7 +4002,8 @@
    "resource_level": 100.0,
    "label_raw": "Pola Grunwaldu",
    "building": null,
-   "kind": "monument"
+   "kind": "monument",
+   "bonus": "heritage"
   },
   {
    "id": "P8",
@@ -4238,7 +4260,8 @@
    "resource_level": 100.0,
    "label_raw": "Gorczański Park Narodowy",
    "building": null,
-   "kind": "park_hills"
+   "kind": "park_hills",
+   "bonus": "park"
   },
   {
    "id": "P26",
@@ -4392,7 +4415,8 @@
    "resource_level": 100.0,
    "label_raw": "Kampinoski Park Narodowy",
    "building": null,
-   "kind": "park_forest"
+   "kind": "park_forest",
+   "bonus": "park"
   },
   {
    "id": "Q13",
@@ -4567,7 +4591,8 @@
    "resource_level": 100.0,
    "label_raw": "Pieniński Park Narodowy",
    "building": null,
-   "kind": "park_rocks"
+   "kind": "park_rocks",
+   "bonus": "park"
   },
   {
    "id": "R3",
@@ -4809,7 +4834,8 @@
    "resource_level": 100.0,
    "label_raw": "Świętokrzyski Park Narodowy",
    "building": null,
-   "kind": "park_hills"
+   "kind": "park_hills",
+   "bonus": "park"
   },
   {
    "id": "R20",
@@ -5221,7 +5247,8 @@
    "resource_level": 100.0,
    "label_raw": "Magurski Park Narodowy",
    "building": null,
-   "kind": "park_hills"
+   "kind": "park_hills",
+   "bonus": "park"
   },
   {
    "id": "T4",
@@ -5929,7 +5956,8 @@
    "resource_level": 100.0,
    "label_raw": "Biebrzański Park Narodowy",
    "building": null,
-   "kind": "park_wetland"
+   "kind": "park_wetland",
+   "bonus": "park"
   },
   {
    "id": "V8",
@@ -6074,7 +6102,8 @@
    "resource_level": 100.0,
    "label_raw": "Zamek w Lublinie",
    "building": null,
-   "kind": "castle"
+   "kind": "castle",
+   "bonus": "castle"
   },
   {
    "id": "V18",
@@ -6214,7 +6243,8 @@
    "resource_level": 100.0,
    "label_raw": "Bieszczadzki Park Narodowy",
    "building": null,
-   "kind": "park_hills"
+   "kind": "park_hills",
+   "bonus": "park"
   },
   {
    "id": "W3",
@@ -6242,7 +6272,8 @@
    "resource_level": 100.0,
    "label_raw": "Wigierski Park Narodowy",
    "building": null,
-   "kind": "park_lake"
+   "kind": "park_lake",
+   "bonus": "park"
   },
   {
    "id": "W5",
@@ -6312,7 +6343,8 @@
    "resource_level": 100.0,
    "label_raw": "Narwiański Park Narodowy",
    "building": null,
-   "kind": "park_wetland"
+   "kind": "park_wetland",
+   "bonus": "park"
   },
   {
    "id": "W10",
@@ -6476,7 +6508,8 @@
    "resource_level": 100.0,
    "label_raw": "Roztoczański Park Narodowy",
    "building": null,
-   "kind": "park_forest"
+   "kind": "park_forest",
+   "bonus": "park"
   },
   {
    "id": "W21",
@@ -6679,7 +6712,8 @@
    "resource_level": 100.0,
    "label_raw": "Poleski Park Narodowy",
    "building": null,
-   "kind": "park_wetland"
+   "kind": "park_wetland",
+   "bonus": "park"
   },
   {
    "id": "X17",
@@ -6734,7 +6768,8 @@
    "resource_level": 100.0,
    "label_raw": "Stare Miasto w Zamościu (UNESCO)",
    "building": null,
-   "kind": "town"
+   "kind": "town",
+   "bonus": "heritage"
   },
   {
    "id": "X21",
@@ -6819,7 +6854,8 @@
    "resource_level": 100.0,
    "label_raw": "Białowieski Park Narodowy",
    "building": null,
-   "kind": "park_bison"
+   "kind": "park_bison",
+   "bonus": "park"
   },
   {
    "id": "Y17",

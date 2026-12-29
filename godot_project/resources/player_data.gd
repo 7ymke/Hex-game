@@ -8,6 +8,10 @@ extends Resource
 @export var player_name: String = ""
 @export var starting_city: String = ""
 
+## Gra komputer (scenes/computer_player.gd) - taki gracz nie ma własnego
+## widoku, więc nie pojawia się w wyborze aktywnego gracza.
+@export var is_computer: bool = false
+
 @export var prestige: int = 100
 
 ## Market currency (autoloads/market_manager.gd) - separate from prestige on

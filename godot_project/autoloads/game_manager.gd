@@ -197,12 +197,13 @@ func attempt_takeover(hex_id: String, attacker_id: int) -> Dictionary:
 	if attacker == null or defender == null:
 		return {"success": false, "reason": "invalid_players"}
 
-	if attacker.prestige <= defender.prestige:
-		var penalty = maxi(1, roundi((defender.prestige - attacker.prestige) * GameBalance.FAILED_TAKEOVER_PENALTY_RATIO))
+	var defense = get_takeover_defense(hex)
+	if attacker.prestige <= defense:
+		var penalty = maxi(1, roundi((defense - attacker.prestige) * GameBalance.FAILED_TAKEOVER_PENALTY_RATIO))
 		change_prestige(attacker_id, -penalty)
 		return {"success": false, "reason": "insufficient_prestige", "attacker_penalty": penalty}
 
-	var cost = roundi(defender.prestige * GameBalance.TAKEOVER_COST_RATIO)
+	var cost = roundi(defense * GameBalance.TAKEOVER_COST_RATIO)
 	if defender.fortifications:
 		cost = roundi(cost * GameBalance.FORTIFICATIONS_TAKEOVER_COST_MULTIPLIER)
 	change_prestige(attacker_id, -cost)
@@ -211,6 +212,50 @@ func attempt_takeover(hex_id: String, attacker_id: int) -> Dictionary:
 	hex.owner_id = attacker_id
 
 	return {"success": true, "cost": cost, "previous_owner": previous_owner}
+
+
+## How strongly `hex` is defended against a takeover: the owner's prestige,
+## multiplied when the hex is a castle or borders one held by the same owner
+## (HexData.Bonus.CASTLE).
+func get_takeover_defense(hex: HexData) -> int:
+	var defender = get_player(hex.owner_id)
+	if defender == null:
+		return 0
+	return roundi(defender.prestige * GameBalance.CASTLE_DEFENSE_MULTIPLIER) if is_castle_protected(hex) else defender.prestige
+
+
+func is_castle_protected(hex: HexData) -> bool:
+	if hex.owner_id == -1:
+		return false
+	if hex.get_active_bonus() == HexData.Bonus.CASTLE:
+		return true
+	for neighbor in MapData.get_neighbors(hex.hex_id):
+		if neighbor.owner_id == hex.owner_id and neighbor.get_active_bonus() == HexData.Bonus.CASTLE:
+			return true
+	return false
+
+
+## Prestige `player_id` gains every round from national parks and heritage
+## sites (HexData.Bonus) - applied by TurnManager.end_round(), and shown ahead
+## of time next to the prestige counter.
+func get_prestige_income(player_id: int) -> int:
+	var total = 0
+	for hex: HexData in MapData.hexes.values():
+		if hex.owner_id != player_id:
+			continue
+		match hex.get_active_bonus():
+			HexData.Bonus.PARK:
+				total += GameBalance.PARK_PRESTIGE_PER_ROUND
+			HexData.Bonus.HERITAGE:
+				total += GameBalance.HERITAGE_PRESTIGE_PER_ROUND
+	return total
+
+
+func has_port(player_id: int) -> bool:
+	for hex: HexData in MapData.hexes.values():
+		if hex.owner_id == player_id and hex.get_active_bonus() == HexData.Bonus.PORT:
+			return true
+	return false
 
 
 ## Unlocking a City Card landmark building - GDD section 7. Centralized here

@@ -71,6 +71,35 @@ const PROTECTED_AREA_BASE_PENALTY = 50
 ## building type is a topic for further balancing (GDD section 11).
 const BUILDING_RESOURCE_INCOME_PER_TURN = 10.0
 
+## Bonusy za obiekty na mapie (HexData.Bonus) ---------------------------------
+const PARK_PRESTIGE_PER_ROUND = 2
+const HERITAGE_PRESTIGE_PER_ROUND = 1
+## Zamek: przy próbie przejęcia zamku albo pola obok niego prestiż obrońcy
+## liczy się tyle razy mocniej (i w porównaniu, i w koszcie napastnika).
+const CASTLE_DEFENSE_MULTIPLIER = 1.5
+## Port: marża rynku spada do tej części, a limit handlu rośnie. Marża nie może
+## zniknąć całkiem - to ona chroni rynek przed kupowaniem i odsprzedawaniem w
+## kółko dla pewnego zysku.
+const PORT_SPREAD_MULTIPLIER = 0.25
+const PORT_TRADE_LIMIT_MULTIPLIER = 1.5
+
+## Gracze komputerowi (scenes/computer_player.gd) -----------------------------
+## Ile razy szybciej niż ludzki poruszają się widoczne pionki komputera.
+const COMPUTER_UNIT_SPEED_MULTIPLIER = 2.5
+## Komputer próbuje przejąć cudze pole dopiero od tej rundy, gdy ma tyle razy
+## więcej prestiżu niż obrona pola, i tylko z taką szansą na ruch.
+const COMPUTER_RAID_FIRST_ROUND = 8
+const COMPUTER_RAID_PRESTIGE_MARGIN = 1.3
+const COMPUTER_RAID_CHANCE = 0.3
+## Komputer odrzuca pakt tylko graczowi, nad którym ma aż taką przewagę
+## prestiżu - słabszy ma więc zwykle jak się zabezpieczyć.
+const COMPUTER_PACT_REFUSAL_MARGIN = 2.0
+## Co ile rund komputer kupuje jeden zabytek albo umiejętność. Główne pokrętło
+## trudności: przy 1 rozpędza się dużo szybciej niż człowiek uczący się gry.
+const COMPUTER_PURCHASE_INTERVAL = 2
+## Co ile rund komputer może zaproponować pakt silniejszemu sąsiadowi.
+const COMPUTER_PACT_PROPOSAL_INTERVAL = 6
+
 ## Seasons (new) ---------------------------------------------------------------
 ## A 4-season cycle computed directly from the round number
 ## (`TurnManager.get_current_season()`: round_number % 4) - no separate state

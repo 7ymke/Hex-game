@@ -10,8 +10,9 @@ podglądem/potwierdzeniem, Drzewko Umiejętności (9 upgrade'ów, w tym
 "Infrastruktura drogowa"), Pakt o nieagresji (dyplomacja), sezonowa szata
 mapy + ambientowa pogoda, UI skalujące się z oknem, i
 **pełna oprawa graficzna**: wyrenderowane kafelki 3D w czterech porach roku,
-prawdziwa mapa Polski z obiektami, chmury jako mgła wojny.
-Gra jest w pełni grywalna w trybie jednoosobowym-na-jednym-ekranie
+prawdziwa mapa Polski z obiektami, chmury jako mgła wojny; **gracze
+komputerowi**, bonusy za obiekty na mapie, dźwięki z muzyką i samouczek.
+Gra jest w pełni grywalna samemu przeciwko komputerom albo na jednym ekranie
 (**hotseat**, do 6 graczy — pełna skala multiplayer z sekcji 7 GDD) —
 dokładnie to, co plan implementacji zakłada jako cel Faz 0-9, zanim dojdzie
 warstwa sieciowa (Faza 10).
@@ -43,23 +44,25 @@ sypać błędami parsera. Trzymaj się tej konwencji w nowym kodzie.
    każda rozgrywka ma WŁASNY plik (`user://saves/<id>.json`), więc kilka
    różnych gier można trzymać naraz i wczytać dowolną z listy; nie ma
    osobnego przycisku "Zapisz" w rozgrywce.
-4. **Ekran wyboru miast** (po "Nowa gra"): karta per miasto (Wrocław `H18`,
+4. **Ekran "Kto gra?"** (po "Nowa gra"): karta per miasto (Wrocław `H18`,
    Szczecin `B7`, Warszawa `R13`, Kraków `O22`, Gdańsk `L3`, Poznań `H12`,
-   lista w `scripts/player_setup.gd` -> `PlayerSetup.LIST`), domyślnie
-   wszystkie wybrane (złote). Kliknij kartę, żeby wyłączyć miasto (min. 2
-   wymagane), potem **Rozpocznij grę** — wybór trafia do autoloadu
-   `GameSetup` (`selected_player_ids`), który
+   lista w `scripts/player_setup.gd` -> `PlayerSetup.LIST`). Złota karta =
+   człowiek, przygaszona = komputer, klik przełącza. W grze są zawsze
+   wszystkie miasta, a minimum to jeden człowiek (domyślnie Wrocław). Wybór
+   trafia do autoloadu `GameSetup` (`computer_player_ids`), który
    `game_map_controller._setup_players()` odczytuje przy starcie
    `scenes/main.tscn`. Uruchomienie `main.tscn` bezpośrednio (F6 w edytorze)
-   nadal działa i rejestruje wszystkich 6 graczy.
-5. Gra hotseat, każdy wybrany gracz w innym mieście startowym — widzi tylko
+   daje sześciu ludzi. W pierwszej rundzie prowadzi samouczek; można go
+   pominąć i wywołać ponownie z "Ustawień" (zębatka w grze).
+5. Każdy gracz zaczyna w innym mieście startowym — widzi tylko
    odkryty przez siebie fragment mapy (osobna mgła wojny per gracz). Siatka
    jest **flat-top** (płaski bok na górze/dole heksa) i pokrywa całą Polskę
    (483 heksy), a nieodkryte pola zasłaniają chmury.
 6. **HUD**: górny pasek - runda i pora roku, wszystkie surowce z przychodem na
    rundę (klik = rynek), prestiż, pieniądze. Prawy pasek - miasto aktywnego
-   gracza, zabytki do kupienia, akcje na wybranym polu, zmiana gracza i
-   "Zakończ rundę". **Kamera**: rolka przybliża do kursora (w górę = bliżej),
+   gracza, zabytki do kupienia, akcje na wybranym polu, zmiana gracza (gdy
+   gra więcej niż jeden człowiek), ustawienia dźwięku i "Zakończ rundę"
+   (najpierw ruszają się komputery, potem rozlicza się runda). **Kamera**: rolka przybliża do kursora (w górę = bliżej),
    przeciąganie prawym/środkowym przyciskiem albo WASD/strzałki przesuwa.
 7. **Sterowanie** (dotyczy aktualnie kontrolowanego gracza — patrz etykieta
    "Kontrolujesz" w lewym górnym rogu):
@@ -236,14 +239,15 @@ godot_project/
 │   │                          # (patrz "Rynek surowców" wyżej)
 │   ├── random_event_manager.gd  # losowe wydarzenia (patrz "Wydarzenia
 │   │                              # losowe" niżej)
-│   ├── game_setup.gd         # GameSetup: wybór miast z ekranu startowego,
+│   ├── game_setup.gd         # GameSetup: kto prowadzi które miasto,
 │   │                          # przekazany do game_map_controller.gd
 │   ├── save_manager.gd       # SaveManager: zapis/wczytanie gry - jeden plik
 │   │                          # PER ROZGRYWKA (user://saves/<id>.json),
 │   │                          # list_saves() do ekranu wczytywania - patrz
 │   │                          # "Decyzje projektowe"
-│   └── diplomacy_manager.gd  # DiplomacyManager: Pakt o nieagresji (patrz
-│                              # "Decyzje projektowe")
+│   ├── diplomacy_manager.gd  # DiplomacyManager: Pakt o nieagresji (patrz
+│   │                          # "Decyzje projektowe")
+│   └── audio_manager.gd      # AudioManager: efekty, wiatr, muzyka, głośność
 ├── resources/
 │   ├── hex_data.gd              # class_name HexData (Resource)
 │   ├── building.gd               # class_name Building (Resource)
@@ -259,6 +263,8 @@ godot_project/
 │   ├── player_setup.gd          # PlayerSetup.LIST - lista miast/graczy,
 │   │                              # współdzielona przez start_screen.gd i
 │   │                              # game_map_controller.gd
+│   ├── user_settings.gd         # UserSettings: user://settings.cfg (głośność,
+│   │                              # obejrzany samouczek) - osobno od zapisu gry
 │   ├── skill_tree_data.gd       # SkillTreeData.get_skills() - 9 upgrade'ów
 │   │                              # drzewka umiejętności
 │   ├── market_balance.gd        # MarketBalance - parametry symulacji cen
@@ -272,15 +278,18 @@ godot_project/
 │   ├── load_game_screen.tscn / load_game_screen.gd  # lista WSZYSTKICH
 │   │                              # zapisanych rozgrywek (SaveManager.list_saves())
 │   │                              # do wyboru, "Wstecz" wraca do main_menu.tscn
-│   ├── start_screen.tscn / start_screen.gd  # ekran wyboru miast - wybór, ile
-│   │                              # i które miasta grają (karty, min. 2),
+│   ├── start_screen.tscn / start_screen.gd  # ekran "Kto gra?" - które miasta
+│   │                              # prowadzą ludzie, a które komputer,
 │   │                              # "Wstecz" wraca do main_menu.tscn
+│   ├── settings_panel.tscn / settings_panel.gd  # okno "Ustawienia" (menu i gra)
+│   ├── computer_player.gd        # ComputerPlayer: cała tura gracza komputerowego
+│   ├── tutorial.gd               # Tutorial: dymki pierwszej rundy
 │   ├── main.tscn                # scena grywalna (Fazy 2-9) - kamera, mapa,
 │   │                              # ludzik (+ do 6 tworzonych w kodzie), UI,
 │   │                              # Karta Miasta, Drzewko Umiejętności
 │   ├── game_map_controller.gd   # orchestracja: ruch/trasy, mgła, akcje na
 │   │                              # polu, wybór gracza, PvP, Karta Miasta,
-│   │                              # Drzewko Umiejętności, filtr GameSetup,
+│   │                              # Drzewko Umiejętności, tury komputerów,
 │   │                              # _load_saved_game() (SaveManager)
 │   ├── hex_map_view.gd          # mapa: plansza, kafelki z atlasu wg terenu/
 │   │                              # obiektu/pory roku, rzeki, granice państw
@@ -337,6 +346,7 @@ godot_project/
 │   └── ambient_weather_view.gd  # class_name AmbientWeatherView - ręcznie
 │                                 # rysowane cząsteczki (śnieg/żar/liście)
 ├── assets/
+│   ├── audio/                   # efekty, wiatr i muzyka (syntezowane)
 │   ├── map/                     # atlas kafelków + plansza (renderowane)
 │   ├── icons/                   # ikony surowców (rysowane), pionek, icons/ui/ -
 │   │                             # Tabler Icons (MIT, licencja obok)
@@ -347,6 +357,7 @@ godot_project/
 ├── tools/
 │   ├── generate_map.py          # mapa z prawdziwej geografii (lista obiektów!)
 │   ├── convert_kml_to_json.py   # dawny konwerter KML - już nieużywany
+│   ├── audio/make_audio.py      # generator wszystkich dźwięków i muzyki
 │   └── art/                     # generator całej grafiki (Blender/Python)
 └── icon.svg
 ```
@@ -365,6 +376,7 @@ python tools/art/draw_icons.py .                       # ikony surowców (Chromi
 python tools/art/pack.py kafelki/ pionek/ .            # atlas + pionek
 python tools/art/make_ui.py .                          # tekstury interfejsu
 python tools/art/render_menu.py tlo.png                # tło menu
+python tools/audio/make_audio.py assets/audio          # dźwięki i muzyka (ffmpeg)
 ```
 
 ### Budynki - "znajdź i napraw" (sekcja 2.3/3 GDD)
@@ -896,13 +908,44 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
 
+- **Bonusy za obiekty, dźwięk, samouczek i gracze komputerowi** (na życzenie:
+  "Dodaj 7, 8, 9, 5" - numery z listy propozycji - oraz "Gracze komputerowi
+  grają miastami jeśli te nie zostaną wybrane oraz jeśli się je z selectuje
+  aby boty grały").
+  - **Bonusy** (`HexData.Bonus`, pole `bonus` w `map_data.json`, liczby w
+    `game_balance.gd`): park narodowy daje 2 prestiżu co rundę, zabytek
+    (kościół, stare miasto, pomnik, zabytkowa kopalnia) 1, port (Gdynia,
+    gazoport w Świnoujściu - po naprawie) czterokrotnie mniejszą marżę i o
+    połowę większy limit handlu, zamek mnoży ×1,5 prestiż obrońcy na swoim polu
+    i sąsiednich. Kilka portów się nie sumuje, bo bez marży dałoby się kupować
+    i odsprzedawać w kółko dla pewnego zysku. Przychód prestiżu widać obok
+    licznika, a bonus pola na jego karcie.
+  - **Komputer** (`scenes/computer_player.gd`) rusza się po kliknięciu "Zakończ
+    rundę", tuż przed jej rozliczeniem. Woła te same funkcje co człowiek, płaci
+    te same koszty i nie zagląda pod mgłę ani nie zna budynków na
+    niezajętych polach. Nie ma pamięci między rundami, więc zapis gry
+    przechowuje tylko `is_computer`. Zajmuje najcenniejsze pole w stosunku do
+    drogi, naprawia budynki, tnie las do bezpiecznego progu, handluje pod
+    najbardziej opłacalny zakup, a od 8 rundy bywa, że przejmuje cudze pola.
+    Pakt zwykle przyjmuje. Siłę najłatwiej zmienić stałą
+    `COMPUTER_PURCHASE_INTERVAL`.
+  - **Przejęcie pola** (przez kogokolwiek) wysyła teraz powiadomienie
+    właścicielowi - bez tego strata pola na rzecz komputera byłaby niezauważalna.
+  - **Dźwięki** są w całości syntezowane skryptem (bez cudzych nagrań i
+    licencji): efekty akcji, szum wiatru i kujawiak w pętli. Klik podpina się
+    sam do każdego przycisku. Głośność muzyki i efektów osobno w "Ustawieniach".
+  - **Samouczek**: dziewięć dymków, które niczego nie blokują i przechodzą
+    dalej po wykonaniu zadania; krok bez sensu w danej chwili (np. las, gdy
+    nie masz lasu) jest pomijany. Pokazuje się raz.
+
 - **Rysowane ikony surowców zamiast modeli 3D** (na życzenie: "jeszcze nie
   bardzo podobają mi się te modele zasobów, czy możesz zrobić je jako obrazki
   lub zrobić jakiś lepszy model?"). Dziewięć ikon (7 surowców, pieniądze,
   prestiż) z grubym konturem i płaskim cieniowaniem, opisanych jako SVG w
   `tools/art/draw_icons.py`. Każda ma własną sylwetkę: miedź to sztabki, a
   nikiel kryształy na skale (wcześniej różniły się tylko kolorem), ropa to
-  czerwona beczka z wyciekiem, żywność to chleb z kłosami.
+  czerwona beczka z wyciekiem, żywność to jabłko (najpierw był chleb z
+  kłosami, zmieniony na życzenie: "zmień food icon").
 
 - **Smugi wiatru** (na życzenie: "możesz dodać jeszcze takie paski białe aby
   wyglądało że jest wiatr"). Białe, falujące linie, co trzecia z zawijasem,
@@ -2536,6 +2579,9 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
   internetowym źródle** (Wikipedia/Wikidata były niedostępne podczas pracy) -
   pochodzą z wiedzy ogólnej, z dokładnością wystarczającą dla heksa ~28 km.
 - **Rzeki na mapie są tylko ozdobą** - nie wpływają na ruch.
+- **Dźwięki nie były odsłuchane przez człowieka przed dodaniem** - sprawdzone
+  były tylko pomiarami (głośność, przesterowanie, strojenie strun, długość
+  pętli). Siła graczy komputerowych też czeka na prawdziwe rozgrywki.
 - Hotseat gra na pełnych 6 graczach — multiplayer SIECIOWY (Faza 10) czeka
   tylko na warstwę sieciową (ENet).
 - **Ludzik przeciwnika widoczny tylko na odkrytym polu** (update - wcześniej

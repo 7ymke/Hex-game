@@ -121,36 +121,17 @@ def wood():
             s("M%.1f %.1fA%d %d 0 0 1 %.1f %.1f" % (cx - 15.5, cy - 4, 16, 16, cx - 3, cy - 15.7), "#fff0cc", 3)])
 
 
-def ear(x, y, angle, n=5):
-    """Kłos: ziarna parami od dołu do góry i jedno na czubku."""
-    ca, sa = math.cos(angle), math.sin(angle)
-    def P(u, v):   # u w bok, v w górę kłosa
-        return x + u * ca + v * sa, y + u * sa - v * ca
-    def grain(u, v, tilt):
-        ct, st = math.cos(tilt), math.sin(tilt)
-        q = [P(u + a * ct + b * st, v - a * st + b * ct) for a, b in ((0, 0), (-7.5, 6), (-6, 15), (0, 20), (6, 15), (7.5, 6))]
-        d = "M%.1f %.1fC%.1f %.1f %.1f %.1f %.1f %.1fC%.1f %.1f %.1f %.1f %.1f %.1fZ" % (*q[0], *q[1], *q[2], *q[3], *q[4], *q[5], *q[0])
-        hi = [P(u + a * ct + b * st, v - a * st + b * ct) for a, b in ((-1.5, 6), (-1.5, 13))]
-        shape(d, "#f6bd32", [s("M%.1f %.1fL%.1f %.1f" % (*hi[0], *hi[1]), "#ffe78f", 3.4)], 2.6)
-    a, b = P(0, -34), P(0, 10)
-    shape(poly([(a[0] - 2, a[1]), (a[0] + 2, a[1]), (b[0] + 2, b[1]), (b[0] - 2, b[1])]), "#d99a26", (), 1)
-    grain(0, n * 9 + 2, 0)
-    for k in reversed(range(n)):
-        grain(-3, k * 9, -.62)
-        grain(3, k * 9, .62)
-
-
 def food():
-    ear(37, 60, -.42, 4)
-    ear(91, 60, .42, 4)
-    ear(64, 57, 0, 4)
-    loaf = "M8 90C8 66 34 57 64 57C94 57 120 66 120 90C120 108 106 118 64 118C22 118 8 108 8 90Z"
-    shades = [f("M0 98C20 112 100 114 128 92L128 128L0 128Z", "#a9551f"),
-              f("M14 84C18 68 42 62 64 62C84 62 102 66 110 76C92 70 78 69 62 70C40 71 24 76 14 84Z", "#f5b863")]
-    for x in (36, 63, 90):
-        cut = "M%d 71C%d 74 %d 88 %d 99C%d 98 %d 80 %d 71Z" % (x + 7, x - 6, x - 9, x - 7, x + 7, x + 11, x + 7)
-        shades += [f(cut, "#ffe2a6"), s(cut, "#a9551f", 2.2)]
-    shape(loaf, "#dd8b38", shades)
+    shape("M60 40C59 27 55 17 47 9L56 4C65 13 69 25 70 40Z", "#8a5a2c", [s("M52 9C60 18 63 28 64 38", "#c08a4e", 3)])
+    leaf = "M68 27C74 8 93 2 116 7C113 28 94 38 68 27Z"
+    shape(leaf, "#6fae35", [f("M68 27C86 24 102 17 116 7C113 28 94 38 68 27Z", "#4b8526"), s("M72 25C86 23 98 17 108 11", "#c5e58a", 2.8)])
+    apple = ("M64 41C52 30 34 28 21 37C5 48 3 73 13 94C22 114 37 126 50 123C56 121.500 60 120 64 120"
+             "C68 120 72 121.500 78 123C91 126 106 114 115 94C125 73 123 48 107 37C94 28 76 30 64 41Z")
+    shape(apple, "#dc3a2c", [
+        f("M100 32C112 62 104 98 70 124L128 128L128 30Z", "#b0241f"),
+        f("M116 50C120 76 108 102 88 122L128 128L128 50Z", "#8c1a1b"),
+        f("M44 38C52 46 76 46 84 38C78 35 70 36 64 42C58 36 50 35 44 38Z", "#8c1a1b"),
+        s("M23 80C17 63 20 50 34 44", "#ffb09a", 8), s("M29 94L30 96", "#ffb09a", 8)])
 
 
 def copper():

@@ -100,9 +100,13 @@ func get_current_price(resource: HexData.ResourceType) -> float:
 ## so buying always costs more than selling nets back. This (plus the
 ## per-round trade limit) is the model's defense against trading back and
 ## forth for free profit as the price mean-reverts - see doc section 5.2.
-func get_trade_prices(resource: HexData.ResourceType) -> Dictionary:
+## A player holding a working port (HexData.Bonus.PORT) trades at a much
+## smaller spread.
+func get_trade_prices(resource: HexData.ResourceType, player_id: int) -> Dictionary:
 	var mid = get_current_price(resource)
 	var s = MarketBalance.spread(resource)
+	if GameManager.has_port(player_id):
+		s *= GameBalance.PORT_SPREAD_MULTIPLIER
 	return {
 		"buy_price": mid * (1.0 + s / 2.0),
 		"sell_price": mid * (1.0 - s / 2.0),
@@ -118,8 +122,9 @@ func get_price_history(resource: HexData.ResourceType, last_n: int = -1) -> Arra
 	return history.slice(history.size() - last_n)
 
 
-func get_trade_limit(resource: HexData.ResourceType) -> int:
-	return MarketBalance.trade_limit(resource)
+func get_trade_limit(resource: HexData.ResourceType, player_id: int) -> int:
+	var limit = MarketBalance.trade_limit(resource)
+	return roundi(limit * GameBalance.PORT_TRADE_LIMIT_MULTIPLIER) if GameManager.has_port(player_id) else limit
 
 
 ## How much of `resource` `player_id` has already bought/sold THIS round -
@@ -153,12 +158,12 @@ func attempt_trade(player_id: int, resource: HexData.ResourceType, direction: St
 	if player == null:
 		return {"success": false, "reason": "invalid_player"}
 
-	var limit = get_trade_limit(resource)
+	var limit = get_trade_limit(resource, player_id)
 	var already = get_traded_this_round(player_id, resource, direction)
 	if already + amount > limit:
 		return {"success": false, "reason": "limit_exceeded", "limit": limit, "already_traded": already}
 
-	var prices = get_trade_prices(resource)
+	var prices = get_trade_prices(resource, player_id)
 
 	if direction == DIRECTION_BUY:
 		var cost = prices["buy_price"] * amount

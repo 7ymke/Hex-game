@@ -5,7 +5,8 @@ Użycie: python generate_map.py countries-10m.json KATALOG_PROJEKTU
 publiczna; potrzebne numpy i scipy)
 
 Plik wynikowy ma ten sam format co dotychczas (patrz HexData.from_dict i
-MapData._attach_building), z jednym nowym, opcjonalnym polem `kind` - rodzaj
+MapData._attach_building), z dwoma nowymi, opcjonalnymi polami: `bonus`
+(co pole daje właścicielowi, patrz HexData.Bonus) i `kind` - rodzaj
 obiektu, od którego zależy wygląd kafelka.
 
 Zasady:
@@ -304,6 +305,24 @@ def within(start, dist):
 
 land = [k for k, h in by.items() if h["terrain"] != "water"]
 assert len(within(land[0], 999)) == len(land), "mapa rozcięta na części"
+
+
+
+def bonus(h):
+    """Co obiekt daje właścicielowi pola - patrz HexData.Bonus."""
+    kind = h.get("kind", "")
+    if h["terrain"] == P:
+        return "park"
+    if kind == "port" or h["label_raw"].startswith("Gazoport"):
+        return "port"
+    if kind == "castle":
+        return "castle"
+    return "heritage" if kind in ("church", "town", "monument", "mine_heritage") else ""
+
+
+for h in hexes:
+    if bonus(h):
+        h["bonus"] = bonus(h)
 
 json.dump({"hexes": hexes}, open(project + "/data/map_data.json", "w"), ensure_ascii=False, indent=1)
 print(len(hexes), "heksów;", {t: sum(h["terrain"] == t for h in hexes) for t in (A, "forest", "mountain", P, C, "water")})

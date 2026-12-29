@@ -1,4 +1,4 @@
-[gd_scene load_steps=39 format=3 uid="uid://cmapmain0001"]
+[gd_scene load_steps=41 format=3 uid="uid://cmapmain0001"]
 
 [ext_resource type="Script" path="res://scenes/game_map_controller.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/camera_controller.gd" id="2"]
@@ -29,14 +29,16 @@
 [ext_resource type="Texture2D" path="res://assets/icons/ui/info.svg" id="27"]
 [ext_resource type="Texture2D" path="res://assets/icons/ui/tree.svg" id="28"]
 [ext_resource type="Texture2D" path="res://assets/icons/ui/handshake.svg" id="29"]
-[ext_resource type="Texture2D" path="res://assets/icons/ui/axe.svg" id="30"]
-[ext_resource type="Texture2D" path="res://assets/icons/ui/wrench.svg" id="31"]
-[ext_resource type="Texture2D" path="res://assets/icons/ui/fire.svg" id="32"]
-[ext_resource type="Texture2D" path="res://assets/icons/ui/hourglass.svg" id="33"]
-[ext_resource type="Texture2D" path="res://assets/icons/ui/close.svg" id="34"]
-[ext_resource type="Texture2D" path="res://assets/icons/ui/check.svg" id="35"]
-[ext_resource type="Texture2D" path="res://assets/icons/ui/flag.svg" id="36"]
-[ext_resource type="Texture2D" path="res://assets/icons/ui/swords.svg" id="37"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/settings.svg" id="30"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/axe.svg" id="31"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/wrench.svg" id="32"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/fire.svg" id="33"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/hourglass.svg" id="34"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/close.svg" id="35"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/check.svg" id="36"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/flag.svg" id="37"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/swords.svg" id="38"]
+[ext_resource type="PackedScene" path="res://scenes/settings_panel.tscn" id="39"]
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_chart_range"]
 
@@ -458,6 +460,13 @@ theme_override_font_sizes/font_size = 20
 theme_override_colors/font_color = Color(1, 0.839216, 0.360784, 1)
 text = "0"
 
+[node name="PrestigeProd" type="Label" parent="UI/Root/TopBar/HBox/PrestigeChip/PrestigeChipBox"]
+visible = false
+theme_type_variation = &"Small"
+theme_override_fonts/font = ExtResource("18")
+theme_override_colors/font_color = Color(0.72, 0.9, 0.5, 1)
+text = "+0"
+
 [node name="MoneyChip" type="PanelContainer" parent="UI/Root/TopBar/HBox"]
 size_flags_vertical = 4
 mouse_filter = 1
@@ -581,6 +590,14 @@ theme_type_variation = &"IconButton"
 icon = ExtResource("29")
 icon_alignment = 1
 
+[node name="SettingsButton" type="Button" parent="UI/Root/Sidebar/Margin/SidebarVBox/CityButtons"]
+custom_minimum_size = Vector2(0, 46)
+size_flags_horizontal = 3
+tooltip_text = "Ustawienia: dźwięk i samouczek"
+theme_type_variation = &"IconButton"
+icon = ExtResource("30")
+icon_alignment = 1
+
 [node name="Separator1" type="HSeparator" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
 
 [node name="BTitleLabel" type="Label" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
@@ -609,7 +626,7 @@ custom_minimum_size = Vector2(18, 18)
 size_flags_vertical = 4
 mouse_filter = 2
 texture_filter = 4
-texture = ExtResource("30")
+texture = ExtResource("31")
 expand_mode = 1
 stretch_mode = 5
 modulate = Color(1, 0.839216, 0.360784, 1)
@@ -637,12 +654,12 @@ theme_override_constants/separation = 7
 
 [node name="RepairButton" type="Button" parent="UI/Root/Sidebar/Margin/SidebarVBox/ActionRow"]
 text = "Napraw budynek"
-icon = ExtResource("31")
+icon = ExtResource("32")
 
 [node name="ExtinguishFireButton" type="Button" parent="UI/Root/Sidebar/Margin/SidebarVBox/ActionRow"]
 theme_type_variation = &"RedButton"
 text = "Gaś pożar"
-icon = ExtResource("32")
+icon = ExtResource("33")
 
 [node name="Separator2" type="HSeparator" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
 
@@ -652,7 +669,7 @@ tooltip_text = "Aktywny gracz"
 [node name="EndRoundButton" type="Button" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
 theme_type_variation = &"BigGreenButton"
 text = "Zakończ rundę"
-icon = ExtResource("33")
+icon = ExtResource("34")
 
 [node name="HexInfoPanel" type="PanelContainer" parent="UI/Root"]
 anchor_left = 1.0
@@ -714,7 +731,7 @@ text = "Karta ludzika"
 custom_minimum_size = Vector2(44, 46)
 tooltip_text = "Zamknij kartę ludzika"
 theme_type_variation = &"RoundRed"
-icon = ExtResource("34")
+icon = ExtResource("35")
 icon_alignment = 1
 
 [node name="PipsRow" type="HBoxContainer" parent="UI/UnitCard/Background/VBox"]
@@ -731,7 +748,7 @@ text = "Kliknij pole na mapie, żeby zaplanować trasę."
 [node name="ConfirmButton" type="Button" parent="UI/UnitCard/Background/VBox"]
 theme_type_variation = &"GreenButton"
 text = "Potwierdź trasę"
-icon = ExtResource("35")
+icon = ExtResource("36")
 
 [node name="Links" type="VBoxContainer" parent="UI/UnitCard/Background/VBox"]
 theme_override_constants/separation = 6
@@ -739,17 +756,17 @@ theme_override_constants/separation = 6
 [node name="AnnexButton" type="Button" parent="UI/UnitCard/Background/VBox/Links"]
 theme_type_variation = &"GoldButton"
 text = "Zaanektuj"
-icon = ExtResource("36")
+icon = ExtResource("37")
 
 [node name="TakeoverButton" type="Button" parent="UI/UnitCard/Background/VBox/Links"]
 theme_type_variation = &"RedButton"
 text = "Przejmij teren gracza"
-icon = ExtResource("37")
+icon = ExtResource("38")
 
 [node name="CancelRouteLink" type="Button" parent="UI/UnitCard/Background/VBox/Links"]
 theme_type_variation = &"PaperButton"
 text = "Anuluj trasę"
-icon = ExtResource("34")
+icon = ExtResource("35")
 
 [node name="AutoAnnexToggle" type="Button" parent="UI/UnitCard/Background/VBox/Links"]
 toggle_mode = true
@@ -803,7 +820,7 @@ text = "Informacje"
 custom_minimum_size = Vector2(44, 46)
 tooltip_text = "Zamknij panel powiadomień"
 theme_type_variation = &"RoundRed"
-icon = ExtResource("34")
+icon = ExtResource("35")
 icon_alignment = 1
 
 [node name="ScrollContainer" type="ScrollContainer" parent="NotificationsPanel/Background/VBox"]
@@ -854,7 +871,7 @@ text = "Dyplomacja"
 custom_minimum_size = Vector2(44, 46)
 tooltip_text = "Zamknij panel dyplomacji"
 theme_type_variation = &"RoundRed"
-icon = ExtResource("34")
+icon = ExtResource("35")
 icon_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="DiplomacyPanel/Background/VBox"]
@@ -909,7 +926,7 @@ text = "Rynek"
 custom_minimum_size = Vector2(44, 46)
 tooltip_text = "Zamknij panel rynku"
 theme_type_variation = &"RoundRed"
-icon = ExtResource("34")
+icon = ExtResource("35")
 icon_alignment = 1
 
 [node name="ChartRangeRow" type="HBoxContainer" parent="MarketPanel/Background/VBox"]
@@ -1069,7 +1086,7 @@ text = "Drzewko umiejętności"
 custom_minimum_size = Vector2(44, 46)
 tooltip_text = "Zamknij"
 theme_type_variation = &"RoundRed"
-icon = ExtResource("34")
+icon = ExtResource("35")
 icon_alignment = 1
 
 [node name="GraphArea" type="Control" parent="SkillTreePanel/Panel/VBox"]
@@ -1106,3 +1123,7 @@ text = "Opis"
 [node name="PopupUnlockButton" type="Button" parent="SkillTreePanel/Panel/VBox/GraphArea/GraphContent/SkillPopup/VBox"]
 theme_type_variation = &"GreenButton"
 text = "Odblokuj"
+
+[node name="SettingsPanel" parent="." instance=ExtResource("39")]
+sidebar_width = 296.0
+show_tutorial_button = true

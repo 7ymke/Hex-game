@@ -37,6 +37,7 @@ const MARKER_ICONS = {
 	"📉": preload("res://assets/icons/ui/grant.svg"),
 	"🤝": preload("res://assets/icons/ui/handshake.svg"),
 	"💔": preload("res://assets/icons/ui/swords.svg"),
+	"⚔️": preload("res://assets/icons/ui/swords.svg"),
 }
 const DEFAULT_ICON = preload("res://assets/icons/ui/info.svg")
 

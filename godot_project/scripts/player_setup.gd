@@ -18,3 +18,9 @@ const LIST = [
 	{"id": 5, "name": "Gracz 5", "city": "Gdańsk", "start_hex": "L3", "color": Color(0.62, 0.26, 0.86)},
 	{"id": 6, "name": "Gracz 6", "city": "Poznań", "start_hex": "H12", "color": Color(0.08, 0.80, 0.86)},
 ]
+
+
+## Name shown in the game: "Gracz 2" for a person, "Komputer 2" for a
+## computer-controlled city.
+static func display_name(setup: Dictionary, is_computer: bool) -> String:
+	return "Komputer %d" % setup["id"] if is_computer else setup["name"]

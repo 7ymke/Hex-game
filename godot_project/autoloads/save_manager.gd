@@ -56,7 +56,7 @@ var current_save_id: String = ""
 
 ## Ustawiane przez scenes/load_game_screen.gd PRZED
 ## change_scene_to_file("res://scenes/main.tscn") - scenes/game_map_controller.gd
-## odczytuje i czyści to w _ready(), analogicznie do GameSetup.selected_player_ids
+## odczytuje i czyści to w _ready(), analogicznie do GameSetup.computer_player_ids
 ## (jedyny inny stan, który dziś przeżywa zmianę sceny).
 var pending_load_data: Dictionary = {}
 
@@ -205,6 +205,7 @@ func _gather_players() -> Dictionary:
 		for res_type in player.resources:
 			resources_out[str(res_type)] = player.resources[res_type]
 		out[str(player_id)] = {
+			"is_computer": player.is_computer,
 			"prestige": player.prestige,
 			"money": player.money,
 			"resources": resources_out,

@@ -57,6 +57,8 @@ func end_round() -> void:
 	RandomEventManager.process_round_end()
 	_process_forest_regeneration()
 	_process_resource_income()
+	for player_id in GameManager.players:
+		GameManager.change_prestige(player_id, GameManager.get_prestige_income(player_id))
 	MarketManager.process_round_end()
 	round_number += 1
 	round_ended.emit(round_number)

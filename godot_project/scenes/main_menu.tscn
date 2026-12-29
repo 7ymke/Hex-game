@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://cmainmenu0001"]
+[gd_scene load_steps=9 format=3 uid="uid://cmainmenu0001"]
 
 [ext_resource type="Script" path="res://scenes/main_menu.gd" id="1"]
 [ext_resource type="Theme" path="res://theme/ui_theme.tres" id="2"]
@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" path="res://assets/icons/ui/play.svg" id="4"]
 [ext_resource type="Texture2D" path="res://assets/icons/ui/folder.svg" id="5"]
 [ext_resource type="Texture2D" path="res://assets/icons/ui/exit.svg" id="6"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/settings.svg" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/settings_panel.tscn" id="8"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -66,6 +68,13 @@ theme_type_variation = &"BigButton"
 text = "Wczytaj grę"
 icon = ExtResource("5")
 
+[node name="SettingsButton" type="Button" parent="Menu"]
+custom_minimum_size = Vector2(350, 62)
+size_flags_horizontal = 0
+theme_type_variation = &"BigButton"
+text = "Ustawienia"
+icon = ExtResource("7")
+
 [node name="ExitButton" type="Button" parent="Menu"]
 custom_minimum_size = Vector2(350, 62)
 size_flags_horizontal = 0
@@ -73,3 +82,4 @@ theme_type_variation = &"BigButton"
 text = "Zakończ grę"
 icon = ExtResource("6")
 
+[node name="SettingsPanel" parent="." instance=ExtResource("8")]

@@ -1,0 +1,68 @@
+class_name SettingsPanel
+extends CanvasLayer
+## Okno "Ustawienia": głośność muzyki i efektów oraz ponowne uruchomienie
+## samouczka. Wspólne dla menu głównego i gry.
+
+signal tutorial_requested
+
+## Szerokość panelu bocznego, o którą okno przesuwa się w lewo, żeby stać na
+## środku mapy tak jak pozostałe okna gry (0 = środek ekranu).
+@export var sidebar_width = 0.0
+@export var show_tutorial_button = false
+
+@onready var background: PanelContainer = $Background
+@onready var close_button: Button = $Background/VBox/HeaderRow/CloseButton
+@onready var tutorial_button: Button = $Background/VBox/TutorialButton
+@onready var sliders: Dictionary = {
+	AudioManager.MUSIC_BUS: $Background/VBox/MusicRow/Box/Slider,
+	AudioManager.EFFECTS_BUS: $Background/VBox/EffectsRow/Box/Slider,
+}
+@onready var value_labels: Dictionary = {
+	AudioManager.MUSIC_BUS: $Background/VBox/MusicRow/Box/ValueLabel,
+	AudioManager.EFFECTS_BUS: $Background/VBox/EffectsRow/Box/ValueLabel,
+}
+
+
+func _ready() -> void:
+	visible = false
+	background.offset_left -= sidebar_width / 2.0
+	background.offset_right -= sidebar_width / 2.0
+	tutorial_button.visible = show_tutorial_button
+	close_button.pressed.connect(func(): visible = false)
+	tutorial_button.pressed.connect(_on_tutorial_pressed)
+
+	var grabber = HexShape.make_texture(Vector2i(26, 23), Palette.CREAM, Palette.BORDER, 2.5)
+	for bus in sliders:
+		var slider: HSlider = sliders[bus]
+		for icon_name in ["grabber", "grabber_highlight", "grabber_disabled"]:
+			slider.add_theme_icon_override(icon_name, grabber)
+		slider.value = AudioManager.get_volume(bus) * 100.0
+		_show_value(slider.value, bus)
+		slider.value_changed.connect(_on_volume_changed.bind(bus))
+		slider.drag_ended.connect(_on_drag_ended.bind(bus))
+
+
+func open() -> void:
+	visible = true
+	PanelMotion.pop_in(background)
+
+
+func _on_volume_changed(value: float, bus: String) -> void:
+	AudioManager.set_volume(bus, value / 100.0, not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))
+	_show_value(value, bus)
+
+
+## Zapis po puszczeniu suwaka; przy efektach od razu słychać próbkę.
+func _on_drag_ended(_changed: bool, bus: String) -> void:
+	AudioManager.set_volume(bus, sliders[bus].value / 100.0)
+	if bus == AudioManager.EFFECTS_BUS:
+		AudioManager.play("coins")
+
+
+func _show_value(value: float, bus: String) -> void:
+	value_labels[bus].text = "%d%%" % int(value) if value > 0.0 else "wył."
+
+
+func _on_tutorial_pressed() -> void:
+	visible = false
+	tutorial_requested.emit()

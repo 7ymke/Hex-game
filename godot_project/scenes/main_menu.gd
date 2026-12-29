@@ -13,12 +13,15 @@ extends Control
 
 @onready var new_game_button: Button = $Menu/NewGameButton
 @onready var load_game_button: Button = $Menu/LoadGameButton
+@onready var settings_button: Button = $Menu/SettingsButton
 @onready var exit_button: Button = $Menu/ExitButton
+@onready var settings_panel: SettingsPanel = $SettingsPanel
 
 
 func _ready() -> void:
 	new_game_button.pressed.connect(_on_new_game_pressed)
 	load_game_button.pressed.connect(_on_load_game_pressed)
+	settings_button.pressed.connect(settings_panel.open)
 	exit_button.pressed.connect(_on_exit_pressed)
 	load_game_button.disabled = not SaveManager.has_save()
 

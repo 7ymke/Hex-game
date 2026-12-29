@@ -32,6 +32,24 @@ enum FogState {
 	ANNEXED,
 }
 
+## Co daje właścicielowi obiekt stojący na polu (pole "bonus" w map_data.json).
+## Liczby w scripts/game_balance.gd, działanie: `GameManager` (dochód prestiżu,
+## obrona zamku) i `MarketManager` (port).
+enum Bonus {
+	NONE,
+	PARK,
+	PORT,
+	CASTLE,
+	HERITAGE,
+}
+
+const BONUS_FROM_STRING = {
+	"park": Bonus.PARK,
+	"port": Bonus.PORT,
+	"castle": Bonus.CASTLE,
+	"heritage": Bonus.HERITAGE,
+}
+
 const TERRAIN_FROM_STRING = {
 	"unknown": TerrainType.UNKNOWN,
 	"agricultural": TerrainType.AGRICULTURAL,
@@ -114,9 +132,12 @@ const MOVEMENT_COST = {
 @export var label_raw: String = ""  # nazwa pola/obiektu (tools/generate_map.py)
 
 ## Rodzaj obiektu stojącego na tym polu ("park_peak", "power_coal",
-## "castle"...) albo "" - decyduje wyłącznie o wyglądzie kafelka, patrz
+## "castle"...) albo "" - decyduje wyłącznie o wyglądzie kafelka (co daje, mówi `bonus`), patrz
 ## HexMapView._tile_name()/_building_tile_name().
 @export var kind: String = ""
+
+## Bonus dla właściciela - patrz enum Bonus.
+@export var bonus: Bonus = Bonus.NONE
 
 ## Poziom zasobu (%) - używany głównie dla lasów (sekcja 6.1 GDD).
 ## Dla pozostałych zasobów strategicznych na razie bez znaczenia (stały dochód, sekcja 6).
@@ -155,6 +176,26 @@ func set_fog_state(player_id: int, state: FogState) -> void:
 	fog_state[player_id] = state
 
 
+## Bonus działający w tej chwili: port trzeba najpierw naprawić, reszta
+## obiektów działa od razu po zajęciu pola.
+func get_active_bonus() -> Bonus:
+	return Bonus.NONE if building != null and building_damaged else bonus
+
+
+## Jednozdaniowy opis bonusu do UI, "" gdy pole żadnego nie daje.
+func describe_bonus() -> String:
+	match bonus:
+		Bonus.PARK:
+			return "+%d prestiżu co rundę" % GameBalance.PARK_PRESTIGE_PER_ROUND
+		Bonus.HERITAGE:
+			return "+%d prestiżu co rundę" % GameBalance.HERITAGE_PRESTIGE_PER_ROUND
+		Bonus.PORT:
+			return "port - lepsze ceny na rynku i większy limit handlu"
+		Bonus.CASTLE:
+			return "zamek - trudniej przejąć to pole i sąsiednie"
+	return ""
+
+
 func is_forest() -> bool:
 	return terrain_type == TerrainType.FOREST
 
@@ -191,4 +232,5 @@ static func from_dict(d: Dictionary) -> HexData:
 	hex.resource_level = d.get("resource_level", 100.0)
 	hex.label_raw = d.get("label_raw", "")
 	hex.kind = d.get("kind", "")
+	hex.bonus = BONUS_FROM_STRING.get(d.get("bonus", ""), Bonus.NONE)
 	return hex
