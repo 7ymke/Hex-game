@@ -19,6 +19,7 @@ const SOUNDS = {
 	"round_end": preload("res://assets/audio/round_end.ogg"),
 	"takeover": preload("res://assets/audio/takeover.ogg"),
 	"extinguish": preload("res://assets/audio/extinguish.ogg"),
+	"message": preload("res://assets/audio/message.ogg"),
 	"error": preload("res://assets/audio/error.ogg"),
 }
 const MUSIC = preload("res://assets/audio/music.ogg")

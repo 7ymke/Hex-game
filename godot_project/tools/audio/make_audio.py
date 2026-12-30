@@ -235,3 +235,6 @@ music = np.array([
 ])
 save("music", music, 0.75, 2)
 print("muzyka: %.1f s, %d taktów" % (TOTAL, len(SONG)))
+
+# Nowa wiadomość na czacie. Na końcu, żeby nie zmienić szumu w dźwiękach powyżej.
+save("message", mix(0.3, (0, knock(900, 0.03, 0.16, -0.25)), (0.075, 0.9 * knock(1250, 0.035, 0.2, -0.2))), 0.4)

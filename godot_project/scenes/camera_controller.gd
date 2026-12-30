@@ -39,8 +39,9 @@ func focus_on(world_position: Vector2, instant: bool = false) -> void:
 
 
 func _process(delta: float) -> void:
-	# Pole tekstowe/suwak z fokusem używa strzałek dla siebie.
-	if get_viewport().gui_get_focus_owner() == null:
+	# Pole tekstowe/suwak z fokusem używa liter i strzałek dla siebie.
+	var focused = get_viewport().gui_get_focus_owner()
+	if not (focused is LineEdit or focused is Range):
 		var direction = Vector2(
 			float(Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A)),
 			float(Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W))
@@ -54,6 +55,8 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
+		if event.pressed and get_viewport().gui_get_focus_owner() != null:
+			get_viewport().gui_release_focus()  # klik w mapę kończy pisanie na czacie
 		if event.button_index == MOUSE_BUTTON_RIGHT or event.button_index == MOUSE_BUTTON_MIDDLE:
 			_dragging = event.pressed
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:

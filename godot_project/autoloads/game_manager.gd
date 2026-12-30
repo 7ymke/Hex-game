@@ -323,10 +323,9 @@ func unlock_skill(player_id: int, skill: SkillData) -> Dictionary:
 
 
 ## Repairing a building - GDD section 3 ("can repair it and make it generate
-## resources starting next round"). Cost comes from
-## Building.required_resources (currently a placeholder = {} for
-## auto-generated buildings, see MapData._attach_placeholder_building - Phase
-## 5, temporary).
+## resources starting next round"). Costs money and wood - more for buildings
+## that yield more valuable resources (GameBalance.REPAIR_COST), so a player
+## has to choose what to repair first.
 ##
 ## If the building stands on protected terrain, the repair/build itself is
 ## what the GDD (section 4) calls "exploiting/damaging a protected hex" - and
@@ -343,7 +342,7 @@ func repair_building(hex_id: String, player_id: int) -> Dictionary:
 		return {"success": false, "reason": "no_building"}
 	if not hex.building_damaged:
 		return {"success": false, "reason": "already_repaired"}
-	if not player.pay_costs(hex.building.required_resources):
+	if not player.pay_costs(hex.building.required_resources, hex.building.required_money):
 		return {"success": false, "reason": "cannot_afford"}
 
 	hex.building_damaged = false

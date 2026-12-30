@@ -191,8 +191,13 @@ func _take_over(player_id: int, hex_id: String) -> Dictionary:
 func _repair(player_id: int, hex_id: String) -> Dictionary:
 	var result = GameManager.repair_building(hex_id, player_id)
 	if not result["success"]:
+		if result["reason"] == "cannot_afford":
+			return _failed("Naprawa na %s kosztuje %s." % [hex_id, MapData.get_hex(hex_id).building.describe_repair_cost()], "error")
 		return _failed("Nie udało się naprawić budynku na %s (%s)." % [hex_id, result["reason"]])
-	var text = "Naprawiono budynek na %s. Zacznie generować zasoby od kolejnej rundy." % hex_id
+	var building = MapData.get_hex(hex_id).building
+	var text = "Naprawiono budynek na %s za %s." % [hex_id, building.describe_repair_cost()]
+	if building.produced_resource != HexData.ResourceType.NONE:
+		text += " Zacznie dawać surowce od kolejnej rundy."
 	if result.get("prestige_penalty", 0) > 0:
 		text += " Strefa chroniona: kara prestiżowa -%d." % result["prestige_penalty"]
 	return _done(text, "repair")

@@ -10,7 +10,7 @@ extends RefCounted
 ## odświeżeniu draw() wybiera to, co widać, i układa w jedną listę
 ## trójkątów - cała mapa to jedno polecenie rysowania. Drzewa kołysze potem
 ## ui/tree_sway.gdshader, a po pastwiskach (`pastures`) chodzą owce z
-## scenes/sheep_view.gd.
+## scenes/sheep_view.gd, a po wodzie statki z scenes/ship_view.gd.
 
 ## Jeden obiekt. `extra` to drugie pole, które też musi być odkryte (szczyt na
 ## wspólnej krawędzi); `rank` 0..1 - w lesie im wyższy, tym wcześniej drzewo
@@ -131,10 +131,6 @@ func _populate(hex: HexData) -> void:
 			_add_forest(hex, center)
 		HexData.TerrainType.MOUNTAIN:
 			_add_ridges(hex, center, rng, false)
-		HexData.TerrainType.WATER:
-			_add("boat0", center + Vector2(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.2, 0.2)), hex).seasons = SPRING | SUMMER | AUTUMN
-		HexData.TerrainType.SEA:
-			_add("boat0", center + Vector2(0.45, 0.35), hex).seasons = SPRING | SUMMER | AUTUMN
 		HexData.TerrainType.CITY:
 			_add_model("city_" + HexMapView.CITY_TILE.get(_map_view.city_name_of(hex.hex_id), "wroclaw"), center, hex)
 		HexData.TerrainType.PROTECTED_AREA:
@@ -413,8 +409,6 @@ func draw(canvas_item: RID) -> void:
 			if prop.rank < 0.4:
 				continue
 			sprite = ("log0" if prop.rank > 0.93 else "stump0") + suffix
-		elif prop.sprite == "boat0":
-			sprite = "boat0_summer"
 		else:
 			sprite = prop.sprite + (two_season if prop.two_season else suffix)
 

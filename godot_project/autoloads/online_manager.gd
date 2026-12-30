@@ -38,6 +38,8 @@ signal feedback_received(text: String, sound: String)
 signal seat_changed(player_id: int)
 ## Host: gracz prosi o wykonanie akcji (obsługuje scenes/online_session.gd).
 signal action_received(peer: int, action: String, args: Dictionary)
+## Czat: przyszła nowa wiadomość (także własna, gdy już obiegła hosta).
+signal message_received(message: Dictionary)
 ## Serwer: polecenia osoby, która rządzi grą.
 signal round_end_requested
 signal new_game_requested
@@ -46,7 +48,7 @@ enum Mode { OFF, HOST, CLIENT }
 
 ## Podbij przy każdej zmianie zasad, mapy albo protokołu - różne wersje gry nie
 ## mogą grać razem.
-const GAME_VERSION = 3
+const GAME_VERSION = 4
 const DEFAULT_PORT = 24680
 const PORT_ATTEMPTS = 10
 const JOIN_TIMEOUT_SEC = 12.0
@@ -54,6 +56,12 @@ const PING_INTERVAL_SEC = 3.0
 const SILENCE_LIMIT_SEC = 15.0
 const NICK_MAX_LENGTH = 14
 const MAX_STATE_BYTES = 8 * 1024 * 1024
+const MESSAGE_MAX_LENGTH = 160
+const CHAT_LOG_SIZE = 60
+## Czat: tyle wiadomości można wysłać jedna po drugiej, potem jedną na
+## CHAT_REFILL_SEC sekund.
+const CHAT_BURST = 5
+const CHAT_REFILL_SEC = 1.5
 const HOST_PEER = 1
 const NOBODY = 0  # `peer` gracza, którego miasto na serwerze czeka na jego powrót
 
@@ -77,12 +85,23 @@ var on_server = false
 ## oryginał, w którym jest też "token", pozostali dostają kopię bez niego.
 var people: Array[Dictionary] = []
 
+## Miasta, którymi gra komputer: w poczekalni zaznacza je host, a w trakcie gry
+## dochodzą te po graczach, którzy wyszli. Miasta bez osoby i bez komputera nie
+## ma w grze.
+var computer_cities: Array[int] = []
+## Miasta spoza gry, których pole ktoś już zajął - nie da się od nich zacząć.
+var lost_cities: Array[int] = []
+
 ## Powód powrotu na ekran online (np. "Host zakończył grę"), do pokazania tam.
 var last_message = ""
 
 ## Adres w internecie z routera (UPnP); pusty, dopóki nieznany.
 var public_address = ""
 var upnp_status = ""
+
+## Ostatnie wiadomości, od najstarszej: [{"nick": String, "player_id": int
+## (-1 = bez miasta), "text": String, "emote": int (-1 = zwykły tekst)}].
+var chat_log: Array[Dictionary] = []
 
 ## Tylko host: numery klientów, które wczytały już mapę i czekają na stan gry.
 var loaded_peers: Array[int] = []
@@ -91,6 +110,7 @@ var loaded_peers: Array[int] = []
 var _in_lobby = false
 var _city_of_token: Dictionary = {}  # token -> player_id, żeby po zerwaniu połączenia wrócić do swojego miasta
 var _last_heard: Dictionary = {}  # peer -> czas (s) ostatniej wiadomości
+var _chat_credit: Dictionary = {}  # peer -> [ile wiadomości może wysłać od razu, kiedy policzono]
 var _ping_left = 0.0
 var _join_left = 0.0
 var _upnp_thread: Thread = null
@@ -142,6 +162,8 @@ func host_game(nick: String) -> String:
 	if not _listen(DEFAULT_PORT, PORT_ATTEMPTS):
 		return "Nie udało się otworzyć portu %d na tym komputerze." % DEFAULT_PORT
 	people = [_new_person(HOST_PEER, _clean_nick(nick), "", true)]
+	computer_cities = saved_cities()
+	_find_lost_cities()
 	_open_router_port()
 	return ""
 
@@ -212,9 +234,13 @@ func leave() -> void:
 	on_server = false
 	_in_lobby = false
 	people = []
+	computer_cities.clear()
+	lost_cities.clear()
 	public_address = ""
 	upnp_status = ""
 	loaded_peers.clear()
+	chat_log.clear()
+	_chat_credit.clear()
 	_city_of_token.clear()
 	_last_heard.clear()
 	_join_left = 0.0
@@ -302,14 +328,63 @@ func _seat(peer: int, player_id: int) -> void:
 		return
 	if in_game and person["player_id"] != -1:
 		return  # w trakcie gry miasta się nie zmienia
+	_find_lost_cities()
 	var owner = person_in_city(player_id)
-	if owner.is_empty():
+	if owner.is_empty() and not lost_cities.has(player_id):
+		_vacate(person["player_id"])
 		person["player_id"] = player_id
+		computer_cities.erase(player_id)
 	elif owner == person:
 		person["player_id"] = -1
+		_vacate(player_id)
 	if in_game and person["player_id"] == player_id:
 		_enter_running_game(person)
 	_broadcast_lobby()
+
+
+## Miasto, które opuścił człowiek: w trwającej (albo wczytanej z zapisu) grze ma
+## już swoje tereny, więc musi je prowadzić komputer.
+func _vacate(player_id: int) -> void:
+	if player_id != -1 and (in_game or saved_cities().has(player_id)) and not computer_cities.has(player_id):
+		computer_cities.append(player_id)
+
+
+## Pudełeczko "Gra komputer" w poczekalni. Zmienia je tylko ten, kto rządzi grą.
+func set_computer(player_id: int, is_on: bool) -> void:
+	if mode == Mode.CLIENT:
+		_command.rpc_id(HOST_PEER, "computer_on" if is_on else "computer_off", player_id)
+		return
+	var is_free = PlayerSetup.LIST.any(func(setup): return setup["id"] == player_id) and person_in_city(player_id).is_empty()
+	if not in_game and is_free and not saved_cities().has(player_id) and not lost_cities.has(player_id):
+		computer_cities.erase(player_id)
+		if is_on:
+			computer_cities.append(player_id)
+	_broadcast_lobby()
+
+
+## Miasta, które grają już w zapisie czekającym na wznowienie.
+func saved_cities() -> Array[int]:
+	var ids: Array[int] = []
+	for player_id in SaveManager.pending_load_data.get("players", {}):
+		ids.append(int(player_id))
+	return ids
+
+
+## Tylko host. Pola miast liczą się same z mapy albo z zapisu, więc nikt nie
+## musi zgłaszać, że jakieś zajął.
+func _find_lost_cities() -> void:
+	lost_cities.clear()
+	var saved_hexes: Dictionary = SaveManager.pending_load_data.get("hexes", {})
+	if not in_game and saved_hexes.is_empty():
+		return
+	for setup in PlayerSetup.LIST:
+		var is_played = computer_cities.has(setup["id"]) or not person_in_city(setup["id"]).is_empty()
+		var owner_id = (
+			int(saved_hexes[setup["start_hex"]].get("owner_id", -1)) if saved_hexes.has(setup["start_hex"])
+			else MapData.get_hex(setup["start_hex"]).owner_id
+		)
+		if not is_played and owner_id != -1:
+			lost_cities.append(setup["id"])
 
 
 func _enter_running_game(person: Dictionary) -> void:
@@ -319,12 +394,13 @@ func _enter_running_game(person: Dictionary) -> void:
 
 
 func _broadcast_lobby() -> void:
+	_find_lost_cities()
 	var public_people = people.duplicate(true)
 	for person in public_people:
 		person.erase("token")
 	for person in people:
 		if _is_remote(person):
-			_lobby.rpc_id(person["peer"], public_people, in_game, on_server)
+			_lobby.rpc_id(person["peer"], public_people, in_game, on_server, computer_cities, lost_cities)
 	lobby_changed.emit()
 
 
@@ -332,29 +408,42 @@ func _is_remote(person: Dictionary) -> bool:
 	return person["peer"] != HOST_PEER and person["peer"] != NOBODY
 
 
-## Kto nie zdążył wybrać, dostaje pierwsze wolne miasto, a resztą gra komputer.
+## Kto nie zdążył wybrać, dostaje pierwsze wolne miasto (najchętniej takie,
+## którym nie miał grać komputer).
 func start_game() -> void:
 	if mode == Mode.CLIENT:
 		_command.rpc_id(HOST_PEER, "start", 0)
 		return
 	for person in people:
-		for setup in PlayerSetup.LIST:
-			if person["player_id"] == -1 and person_in_city(setup["id"]).is_empty():
-				person["player_id"] = setup["id"]
+		if person["player_id"] == -1:
+			person["player_id"] = _first_free_city()
+			computer_cities.erase(person["player_id"])
 	in_game = true
 	GameSetup.own_player_id = me().get("player_id", -1)
 	for person in people:
-		if _is_remote(person):
+		if _is_remote(person) and person["player_id"] != -1:
 			_city_of_token[person["token"]] = person["player_id"]
 			_start.rpc_id(person["peer"], person["player_id"])
 	_broadcast_lobby()
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 
+func _first_free_city() -> int:
+	var fallback = -1
+	for setup in PlayerSetup.LIST:
+		if not person_in_city(setup["id"]).is_empty() or lost_cities.has(setup["id"]):
+			continue
+		if not computer_cities.has(setup["id"]):
+			return setup["id"]
+		if fallback == -1:
+			fallback = setup["id"]
+	return fallback
+
+
 ## --- Polecenia hosta gry na serwerze --------------------------------------------
 
 ## "end_round" z numerem kończonej rundy (żeby podwójny klik nie skończył
-## dwóch), "release" z numerem miasta, "new_game".
+## dwóch), "release" i "computer_on" / "computer_off" z numerem miasta, "new_game".
 func send_command(command: String, value: int = 0) -> void:
 	_command.rpc_id(HOST_PEER, command, value)
 
@@ -365,6 +454,8 @@ func _command(command: String, value: int) -> void:
 		return
 	if command == "start" and not in_game:
 		start_game()
+	elif command in ["computer_on", "computer_off"]:
+		set_computer(value, command == "computer_on")
 	elif command == "end_round" and in_game and value == TurnManager.round_number:
 		round_end_requested.emit()
 	elif command == "release" and in_game:
@@ -380,6 +471,7 @@ func _release_city(player_id: int) -> void:
 	if person.is_empty() or person["host"]:
 		return
 	person["player_id"] = -1
+	_vacate(player_id)
 	loaded_peers.erase(person["peer"])
 	if person["peer"] == NOBODY:
 		people.erase(person)
@@ -416,6 +508,65 @@ func report_loaded() -> void:
 	_loaded.rpc_id(HOST_PEER)
 
 
+## --- Czat ---------------------------------------------------------------------
+
+## Wysyła wiadomość albo emotkę (numer z ChatBox.EMOTES). Zwraca false, gdy
+## trzeba chwilę odczekać.
+func say(text: String, emote: int = -1) -> bool:
+	if not _may_speak(multiplayer.get_unique_id(), CHAT_BURST):
+		return false
+	if mode == Mode.HOST:
+		_pass_on(HOST_PEER, text, emote)
+	else:
+		_talk.rpc_id(HOST_PEER, text, emote)
+	return true
+
+
+## Liczy to nadawca (żeby od razu wiedzieć, że ma zwolnić) i jeszcze raz host
+## (bo nadawca może oszukiwać) - ten z zapasem na wiadomości, które sieć
+## dostarczyła jedna za drugą.
+func _may_speak(peer: int, burst: int) -> bool:
+	var credit: Array = _chat_credit.get(peer, [float(burst), 0.0])
+	var left = minf(burst, credit[0] + (_now() - credit[1]) / CHAT_REFILL_SEC)
+	_chat_credit[peer] = [maxf(left - 1.0, 0.0) if left >= 1.0 else left, _now()]
+	return left >= 1.0
+
+
+## Tylko host: podpisuje wiadomość (nadawca nie może podać się za kogo innego)
+## i rozsyła ją do wszystkich.
+func _pass_on(peer: int, text: String, emote: int) -> void:
+	var person = person_by_peer(peer)
+	var is_emote = emote >= 0 and emote < ChatBox.EMOTES.size()
+	text = "" if is_emote else _clean_message(text)
+	if person.is_empty() or (text == "" and not is_emote):
+		return
+	var message = {
+		"nick": person["nick"], "player_id": person["player_id"], "text": text, "emote": emote if is_emote else -1,
+	}
+	for other in people:
+		if _is_remote(other):
+			_talked.rpc_id(other["peer"], [message], true)
+	_add_message(message)
+
+
+func _clean_message(text: String) -> String:
+	var result = ""
+	for letter in text.left(MESSAGE_MAX_LENGTH):
+		var code = letter.unicode_at(0)
+		# Znaki sterujące i odwracające kierunek pisma psułyby cudze okno.
+		if code >= 32 and not (code >= 127 and code < 160) and not (code >= 0x202A and code <= 0x202E) and not (code >= 0x2066 and code <= 0x2069):
+			result += letter
+	return result.strip_edges()
+
+
+func _add_message(message: Dictionary, is_new: bool = true) -> void:
+	chat_log.append(message)
+	if chat_log.size() > CHAT_LOG_SIZE:
+		chat_log.pop_front()
+	if is_new:
+		message_received.emit(message)
+
+
 ## --- Wiadomości: klient -> host -----------------------------------------------
 ## Każda pochodzi z cudzego komputera, więc host niczego w niej nie zakłada.
 
@@ -436,6 +587,7 @@ func _hello(version: int, nick: String, token: String) -> void:
 		return
 	var is_first_on_server = on_server and not people.any(func(person): return person["host"])
 	people.append(_new_person(peer, _unique_nick(_clean_nick(nick)), token, is_first_on_server))
+	_talked.rpc_id(peer, chat_log, false)
 	# Powrót po zerwaniu połączenia: od razu do swojego miasta.
 	if not _return_to_own_city(peer):
 		_broadcast_lobby()
@@ -452,6 +604,7 @@ func _resume(peer: int, token: String) -> bool:
 		if old_peer != NOBODY:
 			loaded_peers.erase(old_peer)
 			_reject(old_peer, "Ta gra została otwarta w innym oknie.")
+		_talked.rpc_id(peer, chat_log, false)
 		if in_game and person["player_id"] != -1:
 			_start.rpc_id(peer, person["player_id"])
 		_broadcast_lobby()
@@ -494,6 +647,16 @@ func _action(action: String, args: Dictionary) -> void:
 		action_received.emit(peer, action, args)
 
 
+## Nazwy obu wiadomości czatu są alfabetycznie ostatnie celowo: Godot numeruje
+## je według alfabetu, a przestawienie `_hello` i `_rejected` sprawiłoby, że gra
+## w innej wersji nie pokaże, że wersje się różnią, tylko nie odpowie wcale.
+@rpc("any_peer", "call_remote", "reliable")
+func _talk(text: String, emote: int) -> void:
+	var peer = multiplayer.get_remote_sender_id()
+	if mode == Mode.HOST and not person_by_peer(peer).is_empty() and _may_speak(peer, CHAT_BURST + 3):
+		_pass_on(peer, text, emote)
+
+
 ## --- Wiadomości: host -> klient -----------------------------------------------
 
 @rpc("authority", "call_remote", "reliable")
@@ -502,8 +665,10 @@ func _rejected(reason: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _lobby(new_people: Array, game_running: bool, dedicated: bool) -> void:
+func _lobby(new_people: Array, game_running: bool, dedicated: bool, computers: Array, lost: Array) -> void:
 	people.assign(new_people)
+	computer_cities.assign(computers)
+	lost_cities.assign(lost)
 	in_game = game_running
 	on_server = dedicated
 	_join_left = 0.0
@@ -534,6 +699,14 @@ func _state(size: int, bytes: PackedByteArray) -> void:
 @rpc("authority", "call_remote", "reliable")
 func _feedback(text: String, sound: String) -> void:
 	feedback_received.emit(text, sound)
+
+
+## `are_new` = false: rozmowa sprzed dołączenia, bez powiadamiania o każdej
+## wiadomości z osobna.
+@rpc("authority", "call_remote", "reliable")
+func _talked(messages: Array, are_new: bool) -> void:
+	for message: Dictionary in messages:
+		_add_message(message, are_new)
 
 
 ## --- Utrzymanie połączenia ----------------------------------------------------
@@ -612,6 +785,7 @@ func _fail_join(reason: String) -> void:
 
 func _on_peer_disconnected(peer: int) -> void:
 	_last_heard.erase(peer)
+	_chat_credit.erase(peer)
 	if mode != Mode.HOST:
 		return
 	loaded_peers.erase(peer)
@@ -623,6 +797,7 @@ func _on_peer_disconnected(peer: int) -> void:
 		_broadcast_lobby()
 		return
 	people.erase(person)
+	_vacate(person["player_id"])
 	if in_game and person["player_id"] != -1:
 		seat_changed.emit(person["player_id"])
 		# Ten sam gracz mógł wrócić, zanim wyszło na jaw zerwanie starego

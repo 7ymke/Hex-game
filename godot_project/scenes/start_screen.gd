@@ -4,13 +4,13 @@ extends Control
 ## (PlayerSetup.LIST), tego samego źródła, z którego korzysta
 ## game_map_controller.gd, więc oba miejsca zawsze się zgadzają.
 ##
-## W grze są zawsze wszystkie miasta: każde, którego nie wybierze człowiek,
-## prowadzi komputer (scenes/computer_player.gd). Kliknięcie karty przełącza
-## Człowiek <-> Komputer. Domyślnie jeden człowiek gra przeciwko komputerom,
-## bo tak da się zacząć samemu jednym kliknięciem.
+## Każde miasto domyślnie stoi puste i nie bierze udziału w grze. Kliknięcie
+## karty sadza przy nim człowieka, a pudełeczko "Gra komputer" - komputer
+## (scenes/computer_player.gd). Pole miasta spoza gry zostaje na mapie jako
+## niczyje i można je zaanektować jak każde inne.
 ##
 ## Wybór jest przekazywany dalej przez autoload GameSetup
-## (computer_player_ids), bo zwykłe węzły sceny nie przeżywają
+## (playing_city_ids, computer_player_ids), bo zwykłe węzły sceny nie przeżywają
 ## change_scene_to_file().
 ##
 ## Poprzedzony ekranem głównym (scenes/main_menu.gd - "Nowa gra/Wczytaj grę/
@@ -22,6 +22,7 @@ extends Control
 @onready var back_button: Button = $CenterContainer/Panel/VBox/Buttons/BackButton
 
 var city_cards: Dictionary = {}  # player_id(int) -> CityCard (wciśnięta = człowiek)
+var _computers: Array[int] = []
 
 
 func _ready() -> void:
@@ -29,52 +30,59 @@ func _ready() -> void:
 		var card = _build_city_card(setup)
 		city_grid.add_child(card)
 		city_cards[setup["id"]] = card
+		_set_role(card, false, false)
 
 	start_button.pressed.connect(_on_start_pressed)
 	back_button.pressed.connect(_on_back_pressed)
 	_update_start_button_state()
 
 
-## Złota karta = człowiek, przygaszona = komputer.
+## Złota karta = człowiek, zaznaczone pudełeczko = komputer, przygaszona = nikt.
 func _build_city_card(setup: Dictionary) -> CityCard:
 	var card = CityCard.new(setup)
-	card.tooltip_text = "Kliknij, żeby zmienić, kto prowadzi to miasto."
-	var refresh = func(is_human: bool):
-		card.show_role(
-			is_human, is_human, CityCard.HUMAN_ICON if is_human else CityCard.COMPUTER_ICON,
-			"Człowiek" if is_human else "Komputer"
-		)
-	refresh.call(setup["id"] == PlayerSetup.LIST[0]["id"])
-	card.toggled.connect(refresh)
-	card.toggled.connect(_on_city_toggled)
+	card.toggled.connect(func(is_human): _set_role(card, is_human, false))
+	card.computer_toggled.connect(func(is_on): _set_role(card, false, is_on))
 	return card
 
 
-func _on_city_toggled(_pressed: bool) -> void:
+func _set_role(card: CityCard, is_human: bool, is_computer: bool) -> void:
+	_computers.erase(card.player_id)
+	if is_human:
+		card.show_role(true, true, CityCard.HUMAN_ICON, "Człowiek")
+		card.tooltip_text = "Kliknij, żeby zrezygnować z tego miasta."
+	else:
+		card.show_computer_box(is_computer)
+		card.tooltip_text = "Kliknij, żeby tym miastem grał człowiek."
+		if is_computer:
+			_computers.append(card.player_id)
 	_update_start_button_state()
 
 
-func _computer_ids() -> Array[int]:
+func _human_ids() -> Array[int]:
 	var ids: Array[int] = []
 	for player_id in city_cards:
-		if not city_cards[player_id].button_pressed:
+		if city_cards[player_id].button_pressed:
 			ids.append(player_id)
 	return ids
 
 
 ## Wymaga co najmniej jednego człowieka - bez niego nie byłoby komu patrzeć.
+## Bez przeciwników zagrać można (np. żeby poznać mapę), ale lepiej wiedzieć,
+## że tak to wygląda.
 func _update_start_button_state() -> void:
-	var computers = _computer_ids().size()
-	var humans = city_cards.size() - computers
+	var humans = _human_ids().size()
 	start_button.disabled = humans < 1
-	hint_label.text = (
-		"Co najmniej jedno miasto musi prowadzić człowiek." if humans < 1
-		else "Ludzie: %d, komputery: %d" % [humans, computers]
-	)
+	if humans < 1:
+		hint_label.text = "Kliknij miasto, którym chcesz grać."
+	elif humans + _computers.size() == 1:
+		hint_label.text = "Na razie grasz bez przeciwników. Zaznacz \"Gra komputer\" przy innych miastach."
+	else:
+		hint_label.text = "Ludzie: %d, komputery: %d" % [humans, _computers.size()]
 
 
 func _on_start_pressed() -> void:
-	GameSetup.computer_player_ids = _computer_ids()
+	GameSetup.computer_player_ids = _computers.duplicate()
+	GameSetup.playing_city_ids = _human_ids() + _computers
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 

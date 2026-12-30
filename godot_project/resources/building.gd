@@ -19,6 +19,14 @@ enum BuildingType {
 ## Koszt naprawy/budowy: Dictionary HexData.ResourceType(int) -> ilość(float)
 ## Każdy typ budynku ma własną listę - sekcja 3 GDD.
 @export var required_resources: Dictionary = {}
+## Druga część kosztu naprawy. Budynki w Karcie Miasta kosztują same surowce.
+@export var required_money: float = 0.0
 
 ## Ile prestiżu daje w Karcie Miasta po odblokowaniu (dotyczy CITY_LANDMARK)
 @export var prestige_value: int = 0
+
+
+## "30 pieniędzy i 5 drewna" - naprawa zawsze kosztuje te dwie rzeczy
+## (GameBalance.REPAIR_COST).
+func describe_repair_cost() -> String:
+	return "%d pieniędzy i %d drewna" % [required_money, required_resources.get(HexData.ResourceType.WOOD, 0.0)]

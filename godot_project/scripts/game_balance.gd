@@ -71,6 +71,22 @@ const PROTECTED_AREA_BASE_PENALTY = 50
 ## building type is a topic for further balancing (GDD section 11).
 const BUILDING_RESOURCE_INCOME_PER_TURN = 10.0
 
+## Koszt naprawy budynku: [pieniądze, drewno], zależnie od tego, co daje.
+## Rośnie wolniej niż wartość surowca, więc droga kopalnia zwraca się
+## najszybciej, ale trzeba na nią uzbierać i odłożyć naprawę kilku gospodarstw.
+## Dwie waluty naraz, żeby od początku przydawał się las.
+const REPAIR_COST = {
+	HexData.ResourceType.NONE: [30.0, 5.0],
+	HexData.ResourceType.FOOD: [30.0, 5.0],
+	HexData.ResourceType.COAL: [100.0, 10.0],
+	HexData.ResourceType.GAS: [200.0, 15.0],
+	HexData.ResourceType.COPPER: [200.0, 15.0],
+	HexData.ResourceType.NICKEL: [250.0, 20.0],
+	HexData.ResourceType.OIL: [300.0, 20.0],
+}
+## Zapas drewna na pierwsze naprawy, zanim gracz zajmie las.
+const STARTING_WOOD = 20.0
+
 ## Bonusy za obiekty na mapie (HexData.Bonus) ---------------------------------
 const PARK_PRESTIGE_PER_ROUND = 2
 const HERITAGE_PRESTIGE_PER_ROUND = 1

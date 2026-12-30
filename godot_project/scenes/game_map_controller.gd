@@ -158,6 +158,7 @@ const PLAYER_SETUP = PlayerSetup.LIST
 @onready var settings_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/CityButtons/SettingsButton
 @onready var buildings_preview_list: VBoxContainer = $UI/Root/Sidebar/Margin/SidebarVBox/BuildingsScroll/BuildingList
 @onready var repair_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/ActionRow/RepairButton
+@onready var repair_cost: HBoxContainer = $UI/Root/Sidebar/Margin/SidebarVBox/ActionRow/RepairCost
 ## Random event "Pożar lasu" - only the affected player can extinguish it,
 ## same convention as `repair_button` (always visible, disabled unless the
 ## selected hex actually qualifies - see `_refresh_action_panel()`).
@@ -260,6 +261,8 @@ func _ready() -> void:
 	SaveManager.pending_load_data = {}
 	if OnlineManager.is_online():
 		online_session = OnlineSession.new(self)
+		if not OnlineManager.is_server():
+			$UI/Root.add_child(GameChat.new(self))
 	if OnlineManager.is_client():
 		$Unit.queue_free()  # wszystkie ludziki przyśle host
 		hex_map_view.viewing_player_id = GameSetup.own_player_id
@@ -357,9 +360,9 @@ func _start_tutorial() -> void:
 	add_child(tutorial)
 
 
-## Creates the players, their units, and annexes their starting hex. Every
-## city takes part; GameSetup.computer_player_ids (set by
-## scenes/start_screen.gd) says which ones the computer plays.
+## Creates a player for every city that takes part;
+## GameSetup.computer_player_ids (set by scenes/start_screen.gd) says which
+## ones the computer plays.
 func _setup_players() -> void:
 	# Nowa rozgrywka dostaje własne, osobne id zapisu (SaveManager) - dzięki
 	# temu kolejne autosave'y (_on_round_ended()) trafiają do WŁASNEGO pliku
@@ -368,34 +371,47 @@ func _setup_players() -> void:
 	# current_save_id ustawia wtedy SaveManager.load_game() samo.
 	SaveManager.current_save_id = SaveManager.new_save_id()
 
-	var existing_unit: Unit = $Unit
-	var existing_unit_used = false
-
+	var unit: Unit = $Unit  # the scene already has one Unit node ready to go
 	for setup in PLAYER_SETUP:
-		var player = add_player(setup["id"])
-		_set_controller(player, GameSetup.computer_player_ids.has(setup["id"]))
+		if takes_part(setup["id"]):
+			add_city(setup["id"], unit)
+			unit = null
 
-		var unit: Unit
-		if not existing_unit_used:
-			unit = existing_unit  # the scene already has one Unit node ready to go
-			existing_unit_used = true
-		else:
-			unit = Unit.new()
-			add_child(unit)
-		_configure_unit(unit, player, setup)
-		player_units[player.player_id] = [unit]
 
-		var start_hex_id = _resolve_start_hex(setup, player.player_name)
+## Whether a city is played by anyone at all (scenes/start_screen.gd, or the
+## lobby in an online game). The hex of a city nobody plays is ordinary
+## unclaimed land.
+func takes_part(player_id: int) -> bool:
+	if OnlineManager.is_online():
+		return OnlineManager.computer_cities.has(player_id) or not OnlineManager.person_in_city(player_id).is_empty()
+	return GameSetup.playing_city_ids.is_empty() or GameSetup.playing_city_ids.has(player_id)
 
-		# `require_adjacency = false`: the player doesn't own anything yet,
-		# so the usual "annex only next to your own territory" requirement
-		# would be impossible to satisfy here - see GameManager.annex_hex().
-		# The capital is also permanently marked as protected from a forced
-		# takeover (PvP) - GameManager.attempt_takeover().
-		GameManager.annex_hex(start_hex_id, player.player_id, false)
-		MapData.get_hex(start_hex_id).is_capital = true
-		unit.place_on_hex(start_hex_id)
-		reveal_around(start_hex_id, player.player_id)
+
+## Puts a player on the map: their capital and first unit. Usually at the
+## start of the game, but online someone can also join later and pick a city
+## that was not in play so far (scenes/online_session.gd).
+func add_city(player_id: int, unit: Unit = null) -> void:
+	var setup = setup_of(player_id)
+	var player = add_player(player_id)
+	_set_controller(player, GameSetup.computer_player_ids.has(player_id))
+	player.add_resource(HexData.ResourceType.WOOD, GameBalance.STARTING_WOOD)
+	if unit == null:
+		unit = Unit.new()
+		add_child(unit)
+	_configure_unit(unit, player, setup)
+	player_units[player_id] = [unit]
+
+	var start_hex_id = _resolve_start_hex(setup, player.player_name)
+
+	# `require_adjacency = false`: the player doesn't own anything yet, so the
+	# usual "annex only next to your own territory" requirement would be
+	# impossible to satisfy here - see GameManager.annex_hex(). The capital is
+	# also permanently marked as protected from a forced takeover (PvP) -
+	# GameManager.attempt_takeover().
+	GameManager.annex_hex(start_hex_id, player_id, false)
+	MapData.get_hex(start_hex_id).is_capital = true
+	unit.place_on_hex(start_hex_id)
+	reveal_around(start_hex_id, player_id)
 
 
 ## Odpowiednik `_setup_players()` dla wczytanej gry (SaveManager -
@@ -472,6 +488,12 @@ func _load_saved_game(data: Dictionary) -> void:
 		if not player_units.has(player_id):
 			player_units[player_id] = []
 		player_units[player_id].append(unit)
+
+	# Wznowienie zapisu online: ktoś mógł usiąść do miasta, którego dotąd nie było.
+	if OnlineManager.is_online():
+		for setup in PLAYER_SETUP:
+			if takes_part(setup["id"]) and GameManager.get_player(setup["id"]) == null:
+				add_city(setup["id"])
 
 	MarketManager.load_save_state(data.get("market", {}))
 	RandomEventManager.load_save_state(data.get("events", {}))
@@ -1691,6 +1713,8 @@ static func _describe_annexed_hex(hex: HexData) -> String:
 		lines.append("Budynek: %s" % _describe_building(hex))
 		if hex.building.produced_resource != HexData.ResourceType.NONE:
 			lines.append("Daje: %s" % HexData.RESOURCE_DISPLAY_NAMES[hex.building.produced_resource])
+		elif hex.bonus == HexData.Bonus.NONE:
+			lines.append("Nie daje surowców.")
 	if hex.is_forest():
 		lines.append("Drzewostan: %.0f%%" % hex.resource_level)
 	if hex.bonus != HexData.Bonus.NONE:
@@ -1716,6 +1740,7 @@ func _refresh_action_panel() -> void:
 	if hex == null:
 		_show_hex_info("Wybierz pole", "Kliknij dowolne pole na mapie.")
 		repair_button.disabled = true
+		repair_cost.visible = false
 		extinguish_fire_button.visible = false
 		harvest_block.visible = false
 		return
@@ -1736,12 +1761,25 @@ func _refresh_action_panel() -> void:
 
 	var is_owned_by_me = hex.owner_id == active_player.player_id
 
-	repair_button.disabled = not (is_owned_by_me and hex.building != null and hex.building_damaged)
+	_refresh_repair(hex.building if is_owned_by_me and hex.building_damaged else null)
 	extinguish_fire_button.visible = is_owned_by_me and hex.is_on_fire
 
 	var is_forest = hex.is_forest()
 	harvest_block.visible = is_forest and is_owned_by_me
 	harvest_button.disabled = not is_owned_by_me
+
+
+## Repair price of the selected building (null = nothing to repair here);
+## what the player can't cover is red, like everywhere else.
+func _refresh_repair(building: Building) -> void:
+	repair_cost.visible = building != null
+	repair_button.disabled = building == null or not active_player.can_afford(building.required_resources, building.required_money)
+	repair_button.tooltip_text = "Za mało pieniędzy albo drewna." if building != null and repair_button.disabled else ""
+	if building == null:
+		return
+	if repair_cost.get_child_count() > 1:
+		repair_cost.get_child(1).free()
+	repair_cost.add_child(GameIcons.cost_row(building.required_resources, active_player, 14, Palette.CREAM, building.required_money))
 
 
 ## The Unit Card ("Karta ludzika", UI restyle) - only shown with a unit

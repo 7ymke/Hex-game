@@ -45,10 +45,11 @@ sypać błędami parsera. Trzymaj się tej konwencji w nowym kodzie.
    osobnego przycisku "Zapisz" w rozgrywce.
 4. **Ekran "Kto gra?"** (po "Nowa gra"): karta per miasto (Wrocław `H18`,
    Szczecin `B7`, Warszawa `R13`, Kraków `O22`, Gdańsk `L3`, Poznań `H12`,
-   lista w `scripts/player_setup.gd` -> `PlayerSetup.LIST`). Złota karta =
-   człowiek, przygaszona = komputer, klik przełącza. W grze są zawsze
-   wszystkie miasta, a minimum to jeden człowiek (domyślnie Wrocław). Wybór
-   trafia do autoloadu `GameSetup` (`computer_player_ids`), który
+   lista w `scripts/player_setup.gd` -> `PlayerSetup.LIST`). Na początku
+   nikt nie gra. Klik w kartę = tym miastem gra człowiek (złota), zaznaczone
+   pudełeczko "Gra komputer" = gra nim komputer, a miasta bez jednego i
+   drugiego nie ma w grze. Potrzebny jest co najmniej jeden człowiek. Wybór
+   trafia do autoloadu `GameSetup` (`playing_city_ids`, `computer_player_ids`), który
    `game_map_controller._setup_players()` odczytuje przy starcie
    `scenes/main.tscn`. Uruchomienie `main.tscn` bezpośrednio (F6 w edytorze)
    daje sześciu ludzi. W pierwszej rundzie prowadzi samouczek; można go
@@ -236,13 +237,19 @@ na czyjąkolwiek gotowość. Są dwa sposoby:
    jest adres z przyciskiem "Kopiuj" - wyślij go znajomym.
 2. **Goście**: "Gra online" → wklej adres → "Dołącz".
 3. Każdy klika wolne miasto. Kto pierwszy, ten lepszy; do startu można zmienić
-   na inne wolne. Miastami, których nikt nie wziął, gra komputer.
+   na inne wolne. Przy wolnych miastach host może zaznaczyć "Gra komputer";
+   pozostałych nie ma w grze.
 4. Host klika "Rozpocznij grę". Wszyscy grają jednocześnie, każdy widzi tylko
    swoją mapę. "Zakończ rundę" ma **tylko host** i klika, kiedy chce.
 
 Kto straci połączenie, dołącza ponownie tym samym adresem i wraca do swojego
 miasta; do tego czasu gra nim komputer. Spóźniony gracz może wejść w trakcie
-gry i przejąć miasto komputera. Zapis powstaje tylko u hosta.
+gry: przejąć miasto komputera albo zacząć od nowa w takim, którego dotąd nie
+było w grze (chyba że jego pole ktoś już zajął). Zapis powstaje tylko u hosta.
+
+**Czat.** W poczekalni jest obok miast, a w grze pod przyciskiem w lewym górnym
+rogu (albo Enter; Esc zamyka). Widzą go wszyscy w grze. Osiem emotek wysyła się
+jednym kliknięciem i pokazują się też nad miastem autora, jeśli je odkryłeś.
 
 **Połączenie przez internet.** Gra używa portu **TCP 24680** (gdy jest zajęty,
 bierze następny i dopisuje go do adresu). Host przy zakładaniu gry prosi router
@@ -367,11 +374,15 @@ godot_project/
 │   │                              # zapisanych rozgrywek (SaveManager.list_saves())
 │   │                              # do wyboru, "Wstecz" wraca do main_menu.tscn
 │   ├── start_screen.tscn / start_screen.gd  # ekran "Kto gra?" - które miasta
-│   │                              # prowadzą ludzie, a które komputer,
+│   │                              # prowadzą ludzie, które komputer, a których
+│   │                              # nie ma w grze,
 │   │                              # "Wstecz" wraca do main_menu.tscn
 │   ├── online_screen.tscn / online_screen.gd  # "Gra online": załóż / dołącz
 │   ├── online_lobby.tscn / online_lobby.gd    # poczekalnia z wyborem miast
 │   ├── online_session.gd         # OnlineSession: przesyłanie widoku gry gościom
+│   ├── chat_box.gd               # ChatBox: rozmowa, emotki i pole do pisania
+│   ├── game_chat.gd              # GameChat: czat na mapie (przycisk, dymki)
+│   ├── emote_bubble.gd           # EmoteBubble: emotka nad miastem
 │   ├── player_actions.gd         # PlayerActions: jedyna droga każdej akcji
 │   │                              # gracza - lokalnego i online
 │   ├── settings_panel.tscn / settings_panel.gd  # okno "Ustawienia" (menu i gra)
@@ -391,6 +402,8 @@ godot_project/
 │   ├── terrain_props.gd         # TerrainProps: drzewa, góry, miasta, budynki
 │   │                              # rozsiane przez granice heksów
 │   ├── sheep_view.gd            # SheepView: owce skaczące po pastwiskach
+│   ├── ship_view.gd             # ShipView: statki na Bałtyku i jeziorach
+│   ├── bird_view.gd             # BirdView: mewy, bociany, gęsi i gawrony
 │   ├── hex_map_overlay.gd       # HexMapOverlay: to, co się rusza albo leży NA
 │   │                              # kafelkach - zaznaczenie, trasa, ogień,
 │   │                              # nazwy, znaczniki surowca/naprawy
@@ -442,12 +455,13 @@ godot_project/
 │   ├── *.gdshader               # podłoże mapy, kołysanie drzew, mgła wojny,
 │   │                             # cienie chmur i promienie słońca
 │   └── ambient_weather_view.gd  # class_name AmbientWeatherView - ręcznie
-│                                 # rysowane cząsteczki (śnieg/żar/liście)
+│                                 # rysowane cząsteczki (śnieg/żar/liście/deszcz)
 ├── assets/
 │   ├── audio/                   # efekty, wiatr i muzyka (syntezowane)
 │   ├── map/                     # atlas modeli + plansza (renderowane), jeziora, rzeźba
 │   ├── icons/                   # ikony surowców (rysowane), pionek, icons/ui/ -
-│   │                             # Tabler Icons (MIT, licencja obok)
+│   │                             # Tabler Icons (MIT, licencja obok),
+│   │                             # icons/emotes/ - emotki czatu (własne)
 │   ├── ui/                      # tekstury drewna/pergaminu/przycisków
 │   ├── menu/title.webp          # diorama z ekranu głównego
 │   └── fonts/                   # Nunito (tekst) i Paytone One (nagłówki), OFL
@@ -476,6 +490,7 @@ python tools/art/render_tiles.py kafelki/ [regex] [i/n]  # PNG modeli
 python tools/art/render_props.py pionek/               # pionek
 python tools/art/draw_icons.py .                       # ikony surowców (Chromium)
 python tools/art/pack.py kafelki/ pionek/ .            # atlas + pionek
+python tools/art/draw_birds.py .                       # ptaki
 python tools/art/make_ui.py .                          # tekstury interfejsu
 python tools/art/render_menu.py tlo.png                # tło menu
 python tools/audio/make_audio.py assets/audio          # dźwięki i muzyka (ffmpeg)
@@ -1022,6 +1037,52 @@ brzegu, a w grze tuż przy nim, żeby dało się do niej dopłynąć.
 - granice państw: Natural Earth (domena publiczna).
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
+
+- **Miasto może nie brać udziału w grze** (na życzenie: "aby nie wybierać między
+  tylko komputerem a graczem lecz aby domyślnie była opcja braku miasta a aby był
+  komputer trzeba zaznaczyć pudełeczko").
+  - **Trzy stany karty miasta** (`ui/city_card.gd`): domyślnie nikt, klik w kartę =
+    człowiek, pudełeczko = komputer. Tak samo na ekranie "Kto gra?" i w poczekalni
+    online, gdzie pudełeczka widzi tylko host.
+  - **Pole miasta spoza gry jest niczyje** i można je zaanektować jak każde inne.
+    Nie jest stolicą, więc nie chroni go zakaz przejęcia.
+  - **Online można dojść później** do miasta spoza gry (`add_city()`): gracz
+    zaczyna wtedy od zera. Gdy pole tego miasta ktoś już zajął, karta jest
+    zablokowana z podpisem "Zdobyte".
+  - **Miasto, które już grało, nie znika.** Po wyjściu człowieka i przy wznawianiu
+    zapisu online prowadzi je komputer, a pudełeczka nie da się odznaczyć.
+    Wyjątkiem jest osobny serwer: tam miasto nieobecnego nadal czeka na niego.
+
+- **Naprawa kosztuje, czat w grze online i więcej klimatu** (na życzenie: "2. 8. 10."
+  - numery z listy propozycji: koszty napraw, czat albo szybkie emotki, więcej
+  klimatu).
+  - **Koszt naprawy zależy od surowca** (`GameBalance.REPAIR_COST`): od 30 pieniędzy
+    i 5 drewna (gospodarstwo, zakład bez surowca) do 300 i 20 (ropa). Każdy zaczyna
+    z 20 drewna, więc stać go na kilka gospodarstw, a kopalnię musi sobie zaplanować.
+    Koszt widać nad przyciskiem, a klucz na mapie jest złoty, gdy Cię stać, i szary,
+    gdy nie. Komputer naprawia najpierw to, co najszybciej się zwróci.
+  - **Budynki, które nic nie dają** (elektrownie, fabryki, kopalnie soli), mają to
+    teraz napisane w panelu, żeby nikt nie zapłacił za nie przez pomyłkę.
+  - **Czat przechodzi przez hosta** (`OnlineManager.say()`): to on podpisuje
+    wiadomości nickiem i miastem, więc nie da się pisać za kogoś. Skraca je do 160
+    znaków, usuwa znaki sterujące i przepuszcza najwyżej 5 naraz, a potem jedną na
+    1,5 sekundy. Historię (60 ostatnich) dostaje każdy, kto dołączy, a osobny serwer
+    zapisuje ją razem z grą.
+  - **Kamera nie rusza się podczas pisania**, a po kliknięciu mapy znów działa WASD.
+    Przy okazji zniknął stary błąd: WASD nie działało po kliknięciu dowolnego
+    przycisku.
+  - **Morze przy odkrytym wybrzeżu wychodzi spod mgły**, bo bez tego statków nie
+    byłoby gdzie zobaczyć. Pływają wzdłuż brzegu kontenerowce, kutry i żaglówki,
+    a po jednej żaglówce jest na dużych jeziorach (zimą żaglówek nie ma). Plansza
+    ma teraz wodę tuż za brzegiem z heksów, a nie skrawki lądu spoza siatki.
+  - **Ptaki**: mewy nad morzem, latem i wiosną kilka krążących bocianów, a co
+    kilkanaście sekund jedno stado - klucz gęsi wiosną (na północ) i jesienią (na
+    południe), zimą gawrony. Lecą pod mgłą, więc nad nieodkrytym terenem ich nie ma.
+  - **Zimą w oknach pali się światło** - w miastach, miasteczkach, gospodarstwach i
+    działających zakładach. W ruinach jest ciemno.
+  - **Wiosną wędrują przelotne deszcze**: kilka niewielkich chmur, pada tylko pod
+    nimi. Krople spadają w konkretne miejsca mapy, więc przesuwanie kamery ich nie
+    ciągnie za sobą.
 
 - **Promienie słońca** (na życzenie: "dodać efekty tak jakby było światło
   słoneczne? takie promienie", potem "owiele lżejsze i aby nie były wszędzie" oraz
@@ -2805,12 +2866,6 @@ brzegu, a w grze tuż przy nim, żeby dało się do niej dopłynąć.
 
 ## Uproszczenia i rzeczy do zweryfikowania dalej
 
-- **Koszt naprawy budynków na mapie = 0** (`required_resources` puste w
-  `Building` tworzonym automatycznie przez `map_data.gd` z pola "building" w
-  JSON). To celowe uproszczenie, dopóki nie ustalimy kosztów naprawy per typ
-  budynku — repair działa więc już teraz "za darmo", tylko żeby przetestować
-  przepływ aneksacja → naprawa → dochód. Budynki Karty Miasta (Faza 8) MAJĄ
-  już zdefiniowane, niezerowe koszty (`city_buildings_data.gd`).
 - **Budynki przemysłowe bez dopasowanego surowca nic nie produkują** (np.
   "Elektrownia Opole", "Rafineria Orlen Płock" - konwerter je rozpoznaje i
   tworzy im budynek do znalezienia/naprawienia, ale `produces_resource` zostaje

@@ -398,8 +398,8 @@ func _apply_mining_damage(player: PlayerData) -> void:
 	var hex = _pick_undamaged_mining_hex(player.player_id)
 	hex.building_damaged = true
 	log_notification(
-		"⛏️ Szkody górnicze uszkodziły budynek \"%s\" (%s) gracza %s - przestał produkować. Napraw go przyciskiem w pasku bocznym." % [
-			hex.building.building_name, hex.hex_id, player.player_name,
+		"⛏️ Szkody górnicze uszkodziły budynek \"%s\" (%s) gracza %s - przestał produkować. Napraw go przyciskiem w pasku bocznym (koszt: %s)." % [
+			hex.building.building_name, hex.hex_id, player.player_name, hex.building.describe_repair_cost(),
 		],
 		player.player_id
 	)

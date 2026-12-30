@@ -33,6 +33,9 @@ const SKILL_VALUE = {
 	"crisis_management": 8.0,
 }
 
+## Ile mniej więcej oszczędza co rundę port (tańszy handel).
+const PORT_VALUE = 60.0
+
 var _map  # GameMapController (scena główna nie ma class_name)
 var _player: PlayerData
 
@@ -90,17 +93,39 @@ func _own_hexes() -> Array[HexData]:
 	return result
 
 
-## Naprawia budynki, gasi pożary i tnie las tylko do bezpiecznego progu.
+## Gasi pożary, tnie las tylko do bezpiecznego progu i naprawia budynki.
 func _manage_hexes() -> void:
 	# Zapas 1 p.p. nad progiem, żeby zaokrąglenia nie naliczyły kary.
 	var keep = GameBalance.FOREST_SAFE_THRESHOLD_PERCENT + _player.forest_safe_threshold_bonus + 1.0
 	for hex in _own_hexes():
-		if hex.building != null and hex.building_damaged and not hex.is_protected():
-			GameManager.repair_building(hex.hex_id, _player.player_id)
 		if hex.is_on_fire:
 			RandomEventManager.extinguish_fire(hex.hex_id, _player.player_id)
 		elif hex.is_forest() and hex.resource_level > keep + 5.0:
 			GameManager.harvest_forest(hex.hex_id, _player.player_id, 100.0 * (1.0 - keep / hex.resource_level))
+	_repair_buildings()
+
+
+## Naprawia po kolei to, co najszybciej się zwróci, a brakujące pieniądze i
+## drewno zdobywa na rynku. Budynki, które nic nie dają, zostawia.
+func _repair_buildings() -> void:
+	var waiting = _own_hexes().filter(func(hex):
+		return hex.building != null and hex.building_damaged and not hex.is_protected() and _repair_profit(hex) > 0.0
+	)
+	waiting.sort_custom(func(a, b): return _repair_profit(a) > _repair_profit(b))
+	for hex: HexData in waiting:
+		var building = hex.building
+		if not _player.can_afford(building.required_resources, building.required_money):
+			_trade_toward(building.required_resources, building.required_money)
+		GameManager.repair_building(hex.hex_id, _player.player_id)
+
+
+## Jaka część kosztu naprawy wraca co rundę.
+func _repair_profit(hex: HexData) -> float:
+	var income = PORT_VALUE if hex.bonus == HexData.Bonus.PORT else 0.0
+	var resource = hex.building.produced_resource
+	if resource != HexData.ResourceType.NONE:
+		income += hex.building.produced_amount_per_turn * MarketManager.get_current_price(resource)
+	return income / (hex.building.required_money + _market_value(hex.building.required_resources))
 
 
 ## --- Zakupy i handel --------------------------------------------------------
@@ -151,8 +176,8 @@ func _buy_goal(goal: Dictionary) -> void:
 		_map.apply_skill_to_units(_player, goal["skill"])
 
 
-func _trade_toward(costs: Dictionary) -> void:
-	var missing_money = -_player.money
+func _trade_toward(costs: Dictionary, money_cost: float = 0.0) -> void:
+	var missing_money = money_cost - _player.money
 	for resource in costs:
 		var missing = maxf(0.0, costs[resource] - _player.get_resource_amount(resource))
 		missing_money += missing * MarketManager.get_trade_prices(resource, _player.player_id)["buy_price"]
@@ -167,7 +192,7 @@ func _trade_toward(costs: Dictionary) -> void:
 	for resource in costs:
 		var price = MarketManager.get_trade_prices(resource, _player.player_id)["buy_price"]
 		var missing = ceilf(costs[resource] - _player.get_resource_amount(resource))
-		_trade(resource, MarketManager.DIRECTION_BUY, minf(missing, _player.money / price))
+		_trade(resource, MarketManager.DIRECTION_BUY, minf(missing, (_player.money - money_cost) / price))
 
 
 ## Zwraca, ile sztuk faktycznie kupiono/sprzedano (limit rundy ucina resztę).

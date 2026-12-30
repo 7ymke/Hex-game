@@ -43,7 +43,7 @@ horizontal_alignment = 1
 [node name="SubtitleLabel" type="Label" parent="CenterContainer/Panel/VBox"]
 theme_override_font_sizes/font_size = 16
 theme_type_variation = &"Small"
-text = "Kliknij miasta, które prowadzą ludzie. Pozostałymi zagra komputer."
+text = "Kliknij miasto, żeby zagrał nim człowiek, albo zaznacz, że gra nim komputer. Pozostałych nie będzie w grze."
 horizontal_alignment = 1
 
 [node name="CityGrid" type="GridContainer" parent="CenterContainer/Panel/VBox"]
@@ -54,7 +54,7 @@ theme_override_constants/v_separation = 14
 [node name="HintLabel" type="Label" parent="CenterContainer/Panel/VBox"]
 theme_override_font_sizes/font_size = 16
 theme_type_variation = &"Caption"
-text = "Wybierz co najmniej 2 miasta."
+text = "Kliknij miasto, którym chcesz grać."
 horizontal_alignment = 1
 
 [node name="Buttons" type="HBoxContainer" parent="CenterContainer/Panel/VBox"]

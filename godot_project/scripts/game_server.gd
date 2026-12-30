@@ -44,6 +44,7 @@ func _start() -> void:
 	OnlineManager.address_changed.connect(_print_address)
 	OnlineManager.new_game_requested.connect(_on_new_game_requested)
 	OnlineManager.action_received.connect(func(_peer, _action, _args): _save_soon())
+	OnlineManager.message_received.connect(func(_message): _save_soon())
 	TurnManager.round_ended.connect(func(number): print("Serwer: runda %d" % number))
 	_resume()
 	OnlineManager.lobby_changed.connect(_on_people_changed)
@@ -82,6 +83,12 @@ func _resume() -> void:
 			"player_id": int(saved["player_id"]),
 			"host": saved["host"] and keep_host,
 		})
+	for player_id in state.get("computers", []):
+		OnlineManager.computer_cities.append(int(player_id))
+	for saved: Dictionary in state.get("chat", []):
+		OnlineManager.chat_log.append({
+			"nick": saved["nick"], "player_id": int(saved["player_id"]), "text": saved["text"], "emote": int(saved["emote"]),
+		})
 
 	var save_id: String = state.get("save_id", "")
 	var data = SaveManager.load_game(save_id) if save_id != "" else {}
@@ -89,6 +96,7 @@ func _resume() -> void:
 		print("Serwer: czekam na graczy w poczekalni.")
 		return
 	SaveManager.pending_load_data = data
+	OnlineManager.computer_cities = OnlineManager.saved_cities().filter(func(id): return OnlineManager.person_in_city(id).is_empty())
 	OnlineManager.in_game = true
 	get_tree().change_scene_to_file(OnlineManager.GAME_SCENE)
 	print("Serwer: wznawiam grę od rundy %d." % int(data.get("round_number", 1)))
@@ -126,7 +134,10 @@ func _save_state() -> void:
 			saved_people.append({
 				"nick": person["nick"], "token": person["token"], "player_id": person["player_id"], "host": person["host"],
 			})
-	var state = {"people": saved_people, "save_id": SaveManager.current_save_id if OnlineManager.in_game else ""}
+	var state = {
+		"people": saved_people, "computers": OnlineManager.computer_cities, "chat": OnlineManager.chat_log,
+		"save_id": SaveManager.current_save_id if OnlineManager.in_game else "",
+	}
 	if not SaveManager.write_safely(STATE_PATH, JSON.stringify(state, "\t")):
 		printerr("Serwer: nie udało się zapisać %s." % STATE_PATH)
 

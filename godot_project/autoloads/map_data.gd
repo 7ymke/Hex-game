@@ -81,7 +81,9 @@ func _attach_building(hex: HexData, building_dict) -> void:
 		else Building.BuildingType.INDUSTRIAL
 	)
 	building.produced_amount_per_turn = GameBalance.BUILDING_RESOURCE_INCOME_PER_TURN
-	building.required_resources = {}  # brak kosztu naprawy na razie - do ustalenia treściowo
+	var cost: Array = GameBalance.REPAIR_COST[building.produced_resource]
+	building.required_money = cost[0]
+	building.required_resources = {HexData.ResourceType.WOOD: cost[1]}
 	hex.building = building
 	hex.building_damaged = true
 

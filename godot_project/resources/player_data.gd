@@ -70,16 +70,19 @@ func get_resource_amount(res_type: HexData.ResourceType) -> float:
 	return resources.get(res_type, 0.0)
 
 
-func can_afford(costs: Dictionary) -> bool:
+func can_afford(costs: Dictionary, money_cost: float = 0.0) -> bool:
+	if money < money_cost:
+		return false
 	for res_type in costs:
 		if resources.get(res_type, 0.0) < costs[res_type]:
 			return false
 	return true
 
 
-func pay_costs(costs: Dictionary) -> bool:
-	if not can_afford(costs):
+func pay_costs(costs: Dictionary, money_cost: float = 0.0) -> bool:
+	if not can_afford(costs, money_cost):
 		return false
+	add_money(-money_cost)
 	for res_type in costs:
 		resources[res_type] -= costs[res_type]
 	return true

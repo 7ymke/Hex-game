@@ -652,6 +652,14 @@ text = "Pozyskaj drewno"
 [node name="ActionRow" type="VBoxContainer" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
 theme_override_constants/separation = 7
 
+[node name="RepairCost" type="HBoxContainer" parent="UI/Root/Sidebar/Margin/SidebarVBox/ActionRow"]
+visible = false
+
+[node name="Caption" type="Label" parent="UI/Root/Sidebar/Margin/SidebarVBox/ActionRow/RepairCost"]
+size_flags_horizontal = 3
+theme_type_variation = &"Caption"
+text = "KOSZT NAPRAWY"
+
 [node name="RepairButton" type="Button" parent="UI/Root/Sidebar/Margin/SidebarVBox/ActionRow"]
 text = "Napraw budynek"
 icon = ExtResource("32")

@@ -75,7 +75,7 @@ func _make_steps() -> Array[Dictionary]:
 		},
 		{
 			"title": "Napraw budynek",
-			"text": "Budynki na mapie są na początku zniszczone. Naprawiony co rundę daje surowce. Wybierz swoje pole i kliknij \"Napraw budynek\".",
+			"text": "Budynki na mapie są na początku zniszczone. Naprawa kosztuje pieniądze i drewno, ale potem budynek co rundę daje surowce. Wybierz swoje pole i kliknij \"Napraw budynek\".",
 			"target": func(): return _control_rect(_map.repair_button),
 			"when": func(): return _owns(func(hex): return hex.building != null and hex.building_damaged),
 			"done": func(): return _owns(func(hex): return hex.building != null and not hex.building_damaged),

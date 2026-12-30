@@ -19,7 +19,8 @@ extends Node2D
 ## - this node: rivers; `_props_layer`: trees, mountains, buildings, swaying in
 ##   the wind (ui/tree_sway.gdshader); `_borders_layer`: territory borders -
 ##   their contents are only rebuilt when the game state changes,
-## - `SheepView` (child): the sheep wandering on the pastures,
+## - `ShipView`, `SheepView`, `BirdView` (children): the ships on the Baltic,
+##   the sheep wandering on the pastures, the birds above,
 ## - sunlight (child, ui/sunlight.gdshader): cloud shadows and sunbeams,
 ## - `FogOfWarView` (child): the drifting mist over everything unexplored,
 ## - `HexMapOverlay` (child, scenes/hex_map_overlay.gd): selection, hover,
@@ -142,10 +143,12 @@ func _ready() -> void:
 	_props_layer.material.shader = preload("res://ui/tree_sway.gdshader")
 	_props_layer.draw.connect(func(): _props.draw(_props_layer.get_canvas_item()))
 	add_child(_props_layer)
+	add_child(ShipView.new(self))
 	add_child(SheepView.new(self, _props))
 	_borders_layer = Node2D.new()
 	_borders_layer.draw.connect(_draw_territories)
 	add_child(_borders_layer)
+	add_child(BirdView.new(self))
 
 	_add_sunlight()
 

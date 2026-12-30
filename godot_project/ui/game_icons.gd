@@ -76,21 +76,31 @@ static func rect(texture: Texture2D, icon_size: float, tint: Color = Color.WHITE
 
 ## Koszt jako rząd "ikona + liczba" zamiast samego tekstu. Gdy podano
 ## gracza, liczby, na które go nie stać, są czerwone.
-static func cost_row(costs: Dictionary, player: PlayerData = null, font_size: int = 12, ink: Color = Palette.CREAM) -> HBoxContainer:
+static func cost_row(
+	costs: Dictionary, player: PlayerData = null, font_size: int = 12, ink: Color = Palette.CREAM, money_cost: float = 0.0
+) -> HBoxContainer:
 	var row = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 3)
+	if money_cost > 0.0:
+		_add_cost(row, MONEY, "Pieniądze", money_cost, player != null and player.money < money_cost, font_size, ink)
 	for type in costs:
-		var icon = rect(resource(type), font_size + 7)
-		icon.mouse_filter = Control.MOUSE_FILTER_PASS
-		icon.tooltip_text = HexData.RESOURCE_DISPLAY_NAMES.get(type, "?")
-		row.add_child(icon)
-		var label = Label.new()
-		label.text = "%d" % int(costs[type])
-		label.add_theme_font_size_override("font_size", font_size)
 		var missing = player != null and player.get_resource_amount(type) < costs[type]
-		label.add_theme_color_override("font_color", (Palette.RED_BRIGHT if ink.get_luminance() > 0.5 else Palette.RED_DARK) if missing else ink)
-		row.add_child(label)
-		var gap = Control.new()
-		gap.custom_minimum_size = Vector2(3, 0)
-		row.add_child(gap)
+		_add_cost(row, resource(type), HexData.RESOURCE_DISPLAY_NAMES.get(type, "?"), costs[type], missing, font_size, ink)
 	return row
+
+
+static func _add_cost(
+	row: HBoxContainer, texture: Texture2D, name: String, amount: float, missing: bool, font_size: int, ink: Color
+) -> void:
+	var icon = rect(texture, font_size + 7)
+	icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	icon.tooltip_text = name
+	row.add_child(icon)
+	var label = Label.new()
+	label.text = "%d" % int(amount)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", (Palette.RED_BRIGHT if ink.get_luminance() > 0.5 else Palette.RED_DARK) if missing else ink)
+	row.add_child(label)
+	var gap = Control.new()
+	gap.custom_minimum_size = Vector2(3, 0)
+	row.add_child(gap)

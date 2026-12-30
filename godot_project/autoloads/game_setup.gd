@@ -7,10 +7,13 @@ extends Node
 ## węzeł sceny.
 
 ## ID graczy (z scripts/player_setup.gd -> PlayerSetup.LIST), których miasta
-## prowadzi komputer (scenes/computer_player.gd). W grze są zawsze wszystkie
-## miasta. Pusta lista = sami ludzie (np. przy uruchomieniu main.tscn wprost w
-## edytorze, z pominięciem ekranu startowego).
+## prowadzi komputer (scenes/computer_player.gd).
 var computer_player_ids: Array[int] = []
+
+## Miasta biorące udział w grze, z człowiekiem albo komputerem. Pusta lista =
+## wszystkie (np. przy uruchomieniu main.tscn wprost w edytorze, z pominięciem
+## ekranu startowego). W grze online decyduje poczekalnia.
+var playing_city_ids: Array[int] = []
 
 ## Gra online (autoloads/online_manager.gd): miasto osoby przy TYM komputerze.
 var own_player_id = -1

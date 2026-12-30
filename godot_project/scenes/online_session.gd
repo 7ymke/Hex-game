@@ -131,10 +131,10 @@ func _on_action_received(peer: int, action: String, args: Dictionary) -> void:
 ## (do czasu jego powrotu) komputer. Na serwerze nieobecność niczego nie
 ## zmienia, więc dzieje się to tylko przy wejściu i gdy host zwolni miasto.
 func _on_seat_changed(player_id: int) -> void:
-	var player = GameManager.get_player(player_id)
 	var person = OnlineManager.person_in_city(player_id)
-	if player == null:
-		return
+	if GameManager.get_player(player_id) == null:
+		_map.add_city(player_id)  # miasta dotąd nie było w grze
+	var player = GameManager.get_player(player_id)
 	var old_name = player.player_name
 	player.is_computer = person.is_empty()
 	player.player_name = PlayerSetup.display_name(_map.setup_of(player_id), true) if person.is_empty() else person["nick"]

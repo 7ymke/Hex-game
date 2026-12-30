@@ -55,10 +55,6 @@ def prop(kind, v):
         for i in range(6):
             a = 2.2 + i * .28
             cyl(.23 * math.cos(a), .15 * math.sin(a), 0, .009, .003, rng.uniform(.07, .12), mat("reed"), 4)
-    elif kind == "boat":
-        blob(0, 0, .02, .05, mat("wood", snow=False), .5, .02, 1)
-        cyl(0, 0, .02, .005, .005, .2, mat("dark"), 4)
-        add([(.005, 0, .05), (.09, 0, .06), (.005, 0, .22)], [(0, 1, 2)], mat("white", snow=False))
     elif kind == "peak":
         massif((.62, .58, .66, .42, .40)[v], (.92, .78, 1.05, .46, .40)[v], v + 1, snowline=(.62, .66, .58, 1.0, 1.0)[v])
     elif kind == "hill":
@@ -127,6 +123,56 @@ def sheep(side, grazing, only_shadow=False):
         shadow_plane()
         for o in shadow:
             o.visible_camera = False
+
+
+HEADINGS = 16      # tyle kierunków ma każdy statek (jak w scenes/ship_view.gd)
+
+
+def ship(kind, heading):
+    """Statek na Bałtyku widziany z jednego z HEADINGS kierunków (0 = na wschód,
+    dalej przeciwnie do ruchu wskazówek zegara)."""
+    shadow_plane()
+    before = set(bpy.data.objects)
+
+    def hull(length, width, height, paint, deck="wood"):
+        side = [(-.5, .36), (-.44, .5), (.12, .5), (.33, .34), (.5, 0)]
+        shape = side + [(x, -y) for x, y in side[-2::-1]]
+        scaled = lambda k: [(x * length * (1 - (1 - k) * .4), y * width * k) for x, y in shape]
+        prism(scaled(.86), -.01, height * .35, mat("red" if paint != "red" else "dark", snow=False))
+        prism(scaled(1.0), height * .35, height, mat(paint, noise=.06, snow=False))
+        prism(scaled(.86), height, height + .006, mat(deck, noise=.1, snow=False))
+
+    if kind == "yacht":
+        hull(.20, .07, .035, "white")
+        cyl(.01, 0, .03, .004, .003, .25, mat("dark", snow=False), 5)
+        white = mat("white", noise=.02, snow=False)
+        add([(0, 0, .055), (-.10, .022, .06), (0, 0, .27)], [(0, 1, 2)], white)
+        add([(.02, 0, .25), (.095, 0, .05), (.022, .018, .055)], [(0, 1, 2)], mat("red", snow=False))
+    elif kind == "cutter":
+        hull(.26, .09, .05, "copper_green")
+        box(.035, 0, .05, .07, .055, .055, mat("white", noise=.03, snow=False), 0, .004)
+        box(.035, 0, .105, .08, .065, .01, mat("red", snow=False))
+        box(.072, 0, .078, .004, .045, .02, mat("slate", snow=False))
+        cyl(-.06, 0, .05, .005, .004, .15, mat("wood2", snow=False), 5)
+        beam((-.06, 0, .17), (-.125, 0, .09), .008, mat("wood2", snow=False))
+        beam((-.06, 0, .19), (.12, 0, .06), .003, mat("dark", snow=False))
+        box(-.09, 0, .05, .04, .05, .018, mat("wood", snow=False))
+    else:
+        hull(.50, .115, .055, "slate", "stone2")
+        box(-.18, 0, .055, .07, .09, .09, mat("white", noise=.03, snow=False), 0, .004)
+        box(-.18, 0, .145, .05, .10, .022, mat("white", noise=.03, snow=False))
+        box(-.153, 0, .148, .004, .08, .012, mat("slate", snow=False))
+        cyl(-.205, 0, .145, .014, .012, .055, mat("red", snow=False), 10)
+        rng = random.Random(7)
+        for i in range(6):
+            for j in (-1, 1):
+                for level in range(rng.choice((1, 2, 2))):
+                    paint = rng.choice(("kam1", "kam2", "kam3", "red", "gold", "copper_green", "white"))
+                    box(-.112 + i * .052, j * .022, .06 + level * .034, .048, .040, .032, mat(paint, noise=.04, snow=False))
+    bpy.context.view_layer.update()
+    turn = Matrix.Rotation(math.tau * heading / HEADINGS, 4, "Z")
+    for o in set(bpy.data.objects) - before:
+        o.matrix_world = turn @ o.matrix_world
 
 
 def protected(v):
@@ -586,7 +632,7 @@ def city(name):
         gable(0, .44, .22, .5, .14, .07, mat("copper_green"))
         for i in range(6):
             cyl(-.22 + i * .088, .37, .22, .02, 0, .06, mat("white"), 4, .78)
-            box(-.2 + i * .08, .368, .08, .03, .006, .05, mat("slate", snow=False))
+            box(-.2 + i * .08, .368, .08, .03, .006, .05, pane(i, .368))
         tower(-.24, .36, .13, .4, "white", "copper_green", .2)
         tower(.26, .4, .1, .3, "white", "copper_green", .16)
     elif name == "warszawa":  # Pałac Kultury i Nauki
@@ -599,7 +645,7 @@ def city(name):
         box(0, .42, .56, .08, .08, .07, mat("stone"), 0, .004)
         cyl(0, .42, .63, .035, 0, .2, mat("gold", rough=.35, metal=.5, snow=False), 8)
         for lx in range(-3, 4):
-            box(lx * .026, .327, .16, .01, .006, .24, mat("slate", snow=False))
+            box(lx * .026, .327, .16, .01, .006, .24, pane(lx, .327))
     elif name == "krakow":  # Kościół Mariacki: dwie nierówne wieże
         house(0, .44, 1.6, 0, "brick", "roof2", .17, .24, .16, .13, False)
         tower(-.13, .3, .13, .5, "brick", "slate", .26)
@@ -616,7 +662,7 @@ def city(name):
         box(0, .42, 0, .34, .2, .25, mat("wall", noise=.05, snow=False))
         for i in range(4):
             box(-.12 + i * .08, .317, .03, .045, .008, .07, mat("brick", snow=False))
-            box(-.12 + i * .08, .317, .14, .045, .008, .06, mat("slate", snow=False))
+            box(-.12 + i * .08, .317, .14, .045, .008, .06, pane(i, .317))
         for i in range(3):
             cyl(-.13 + i * .13, .35, .25, .035, 0, .1, mat("copper_green"), 6)
         tower(0, .46, .12, .5, "wall", "copper_green", .28, 8)
@@ -681,7 +727,9 @@ def catalogue():
         c["sheep_stand_" + side] = ("summer", lambda sign=sign: sheep(sign, False))
         c["sheep_graze_" + side] = ("summer", lambda sign=sign: sheep(sign, True))
     c["sheep_shadow"] = ("summer", lambda: sheep(1, False, True))
-    c["boat0_summer"] = ("summer", lambda: prop("boat", 0))
+    for kind in ("yacht", "cutter", "cargo"):
+        for i in range(HEADINGS):
+            c["ship_%s_%d" % (kind, i)] = ("summer", lambda kind=kind, i=i: ship(kind, i))
     for n in CITIES:  # karty miast na ekranie startowym - z własną podstawą
         c["card_%s" % n] = ("summer", lambda n=n: with_ground(lambda: city(n)))
     return c

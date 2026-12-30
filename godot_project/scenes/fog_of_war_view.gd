@@ -13,6 +13,9 @@ extends Node2D
 ## 2. Jeden duży prostokąt z ui/fog_of_war.gdshader, który według maski
 ##    rysuje płynące, kłębiące się chmury.
 ##
+## Bałtyk nie jest tajemnicą: pola morza przy brzegu odsłaniają się razem z
+## najbliższym odkrytym wybrzeżem, żeby było widać plażę, fale i statki.
+##
 ## To wyłącznie widok - reguły (zasięg wzroku, trzy poziomy mgły) zostają w
 ## game_map_controller.gd i HexData. HexMapView nie rysuje nieodkrytych
 ## kafelków, więc przez rzadszą mgłę na krawędzi nie da się ich podejrzeć.
@@ -32,9 +35,14 @@ var _viewport: SubViewport
 var _painter: Node2D
 var _stamp: GradientTexture2D
 
+## Każde pole na mapie: (kolumna, wiersz) -> pola, z których wystarczy odkryć
+## jedno. Dla lądu to ono samo, dla morza sąsiednie wybrzeże.
+var _sources: Dictionary = {}        # Vector2i -> Array[HexData]
+var _centers: Dictionary = {}        # Vector2i -> Vector2
+
 ## Odsłonięcie każdego pola 0..1 (rośnie płynnie po odkryciu). Przy zmianie
 ## gracza ustawiane od razu, żeby przełączenie nie odtwarzało animacji.
-var _reveal: Dictionary = {}         # hex_id -> float
+var _reveal: Dictionary = {}         # Vector2i -> float
 var _shown_player: int = -1
 
 
@@ -42,6 +50,12 @@ func _ready() -> void:
 	_mask_rect = Rect2(map_view.center_of(map_view.hexes_in_draw_order()[0].hex_id), Vector2.ZERO)
 	for hex in map_view.hexes_in_draw_order():
 		_mask_rect = _mask_rect.expand(map_view.center_of(hex.hex_id))
+		_sources[Vector2i(hex.axial_q, hex.axial_r)] = [hex]
+	for cell in MapData.sea_cells:
+		var coast = HexGridUtils.offset_neighbors(cell.x, cell.y).map(func(coord): return MapData.get_hex_at(coord.x, coord.y))
+		_sources[cell] = coast.filter(func(hex): return hex != null)
+	for cell in _sources:
+		_centers[cell] = HexGridUtils.offset_to_pixel(cell.x, cell.y, GameBalance.HEX_SIZE)
 	_mask_rect = _mask_rect.grow(MASK_MARGIN)
 
 	var gradient = Gradient.new()
@@ -98,12 +112,15 @@ func _process(delta: float) -> void:
 	var changed = instant
 	_shown_player = player_id
 
-	for hex in map_view.hexes_in_draw_order():
-		var target = 0.0 if hex.get_fog_state(player_id) == HexData.FogState.UNEXPLORED else 1.0
-		var current = _reveal.get(hex.hex_id, 0.0)
+	for cell in _sources:
+		var target = 0.0
+		for hex in _sources[cell]:
+			if hex.get_fog_state(player_id) != HexData.FogState.UNEXPLORED:
+				target = 1.0
+		var current = _reveal.get(cell, 0.0)
 		if current == target:
 			continue
-		_reveal[hex.hex_id] = target if instant else move_toward(current, target, delta / REVEAL_DURATION)
+		_reveal[cell] = target if instant else move_toward(current, target, delta / REVEAL_DURATION)
 		changed = true
 
 	if changed:
@@ -117,12 +134,11 @@ func _process(delta: float) -> void:
 ## nad mgłą (ui/ambient_weather_view.gd).
 func clearness_at(point: Vector2) -> float:
 	var coord = HexGridUtils.pixel_to_offset(point, GameBalance.HEX_SIZE)
-	var hex = MapData.get_hex_at(coord.x, coord.y)
-	if hex == null or _reveal.get(hex.hex_id, 0.0) <= 0.0:
+	if _reveal.get(coord, 0.0) <= 0.0:
 		return 0.0
-	var covered = 1.0 - _stamp_alpha(hex.hex_id, point)
-	for neighbor in MapData.get_neighbors(hex.hex_id):
-		covered *= 1.0 - _stamp_alpha(neighbor.hex_id, point)
+	var covered = 1.0 - _stamp_alpha(coord, point)
+	for neighbor in HexGridUtils.offset_neighbors(coord.x, coord.y):
+		covered *= 1.0 - _stamp_alpha(neighbor, point)
 	return 1.0 - smoothstep(0.12, 0.40, covered)
 
 
@@ -132,20 +148,20 @@ static func _stamp_radius(amount: float) -> Vector2:
 	return full * lerpf(0.5, 1.0, smoothstep(0.0, 1.0, amount))
 
 
-func _stamp_alpha(hex_id: String, point: Vector2) -> float:
-	var amount = _reveal.get(hex_id, 0.0)
+func _stamp_alpha(cell: Vector2i, point: Vector2) -> float:
+	var amount = _reveal.get(cell, 0.0)
 	if amount <= 0.0:
 		return 0.0
-	var distance = ((point - map_view.center_of(hex_id)) / _stamp_radius(amount)).length()
+	var distance = ((point - _centers[cell]) / _stamp_radius(amount)).length()
 	return _stamp.gradient.sample(minf(distance, 1.0)).a * smoothstep(0.0, 1.0, amount)
 
 
 func _paint_mask() -> void:
 	_painter.draw_rect(Rect2(Vector2.ZERO, Vector2(_viewport.size)), Color.WHITE)
-	for hex in map_view.hexes_in_draw_order():
-		var amount = _reveal.get(hex.hex_id, 0.0)
+	for cell in _sources:
+		var amount = _reveal.get(cell, 0.0)
 		if amount <= 0.0:
 			continue
 		var size = _stamp_radius(amount) * MASK_SCALE
-		var center = (map_view.center_of(hex.hex_id) - _mask_rect.position) * MASK_SCALE
+		var center = (_centers[cell] - _mask_rect.position) * MASK_SCALE
 		_painter.draw_texture_rect(_stamp, Rect2(center - size, size * 2.0), false, Color(1, 1, 1, smoothstep(0.0, 1.0, amount)))

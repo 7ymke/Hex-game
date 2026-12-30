@@ -41,7 +41,7 @@ FIXED = dict(
     roof="b4442f", roof2="963827", slate="4b5f73", copper_green="5fae97", stone="b9b0a0", stone2="8e8779",
     dark="2f3238", steel="aab4bd", steel2="7c8791", wood="9c6b3e", wood2="7a5130", road="cdb389",
     water="3b8fb0", water2="2f7a9c", ice="bfe0ee", coal="26262b", copper="d9824a", nickel="a9c2ae",
-    white="f4f2ec", red="d63b2d", gold="f2b632", cobble="c3b296", cobble2="a99879", hay="e0b850",
+    white="f4f2ec", red="d63b2d", lamp="ffb347", gold="f2b632", cobble="c3b296", cobble2="a99879", hay="e0b850",
     ruin="8d8175", ruin2="6b6159", rust="8f5637", sand="ecd49a", sand2="c9a869", sandstone="d3b27c", limestone="ddd4bf", limestone2="bdb39c",
     kam1="e9a13b", kam2="d9694c", kam3="7fb0a8", kam4="f0d9a0", kam5="c98a9a", kam6="8fae6a",
     bison="5a3a24", sheep="f4efe4", oil="1d1f24", glass="9fd4e6", yellow="f0c020",
@@ -417,6 +417,14 @@ def scatter(rng, n, mind, accept, tries=4000, r=0.86):
 
 # --- budowle ----------------------------------------------------------------
 
+def pane(*place, wall="wall"):
+    """Szyba. Zimą, gdy szybko robi się ciemno, w większości okien pali się
+    światło (zależnie od miejsca, więc każdy obrazek wychodzi zawsze tak samo);
+    w ruinach nikt nie mieszka."""
+    lit = _season == "winter" and wall not in ("ruin", "ruin2") and random.Random(repr([round(p, 3) for p in place])).random() < .7
+    return mat("lamp", snow=False, emit=2.2) if lit else mat("slate", snow=False)
+
+
 def house(x, y, s=1.0, rot=0.0, wall="wall", roof="roof", h=0.13, sx=0.2, sy=0.15, rh=0.11, chimney=True, z=0.0):
     box(x, y, z, sx * s, sy * s, h * s, mat(wall, noise=0.06, snow=False), rot)
     gable(x, y, z + h * s, sx * s, sy * s, rh * s, mat(roof, noise=0.12, nscale=20), rot, 0.018 * s)
@@ -427,7 +435,7 @@ def house(x, y, s=1.0, rot=0.0, wall="wall", roof="roof", h=0.13, sx=0.2, sy=0.1
     box(x + dx, y + dy, z, 0.035 * s, 0.008 * s, 0.07 * s, mat("wood2", snow=False), rot)
     for k in (-0.3, 0.3):
         wx, wy = rot2(k * sx * s, -sy / 2 * s - 0.002, rot)
-        box(x + wx, y + wy, z + 0.05 * s, 0.03 * s, 0.008 * s, 0.035 * s, mat("slate", snow=False), rot)
+        box(x + wx, y + wy, z + 0.05 * s, 0.03 * s, 0.008 * s, 0.035 * s, pane(x, y, k, wall=wall), rot)
 
 
 def tenement(x, y, w, h, wall, roof="roof", d=0.13, rot=0.0):
@@ -438,7 +446,7 @@ def tenement(x, y, w, h, wall, roof="roof", d=0.13, rot=0.0):
     for lvl in range(max(1, int(h / 0.075))):
         for k in (-0.25, 0.25):
             wx, wy = rot2(k * w, -d / 2 - 0.003, rot)
-            box(x + wx, y + wy, 0.035 + lvl * 0.07, w * 0.2, 0.006, 0.035, mat("slate", snow=False), rot)
+            box(x + wx, y + wy, 0.035 + lvl * 0.07, w * 0.2, 0.006, 0.035, pane(x, y, k, lvl), rot)
 
 
 def tower(x, y, s, h, wall="brick", spire="copper_green", spire_h=0.25, n=4):
@@ -447,7 +455,7 @@ def tower(x, y, s, h, wall="brick", spire="copper_green", spire_h=0.25, n=4):
     cyl(x, y, h, s * 0.8 if n == 4 else s * 0.62, s * 0.8 if n == 4 else s * 0.62, 0.02, mat("stone"), n, a)
     cyl(x, y, h + 0.02, s * 0.66, 0.0, spire_h, mat(spire, noise=0.1), 8 if n != 4 else 4, a)
     for lvl in range(max(1, int(h / 0.12))):
-        box(x, y - s / 2 - 0.002, 0.07 + lvl * 0.11, s * 0.22, 0.008, 0.05, mat("dark", snow=False))
+        box(x, y - s / 2 - 0.002, 0.07 + lvl * 0.11, s * 0.22, 0.008, 0.05, pane(x, y, lvl) if _season == "winter" else mat("dark", snow=False))
 
 
 def camera(px_w, px_h, px_per_unit, center_from_top, elevation=ELEVATION):

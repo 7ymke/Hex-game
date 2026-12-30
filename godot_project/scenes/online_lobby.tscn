@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://conlinelobby01"]
+[gd_scene load_steps=8 format=3 uid="uid://conlinelobby01"]
 
 [ext_resource type="Script" path="res://scenes/online_lobby.gd" id="1"]
 [ext_resource type="Theme" path="res://theme/ui_theme.tres" id="2"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/ui/back.svg" id="4"]
 [ext_resource type="Texture2D" path="res://assets/icons/ui/play.svg" id="5"]
 [ext_resource type="Texture2D" path="res://assets/icons/ui/copy.svg" id="6"]
+[ext_resource type="Script" path="res://scenes/chat_box.gd" id="7"]
 
 [node name="OnlineLobby" type="Control"]
 layout_mode = 3
@@ -28,77 +29,95 @@ left_shade = false
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+[node name="Columns" type="HBoxContainer" parent="CenterContainer"]
+theme_override_constants/separation = 14
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer/Columns"]
 custom_minimum_size = Vector2(0, 0)
 theme_type_variation = &"DarkPanel"
 
-[node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel"]
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/Columns/Panel"]
 theme_override_constants/separation = 10
 
-[node name="TitleLabel" type="Label" parent="CenterContainer/Panel/VBox"]
+[node name="TitleLabel" type="Label" parent="CenterContainer/Columns/Panel/VBox"]
 theme_override_font_sizes/font_size = 32
 theme_type_variation = &"Heading"
 text = "Gra online"
 horizontal_alignment = 1
 
-[node name="SubtitleLabel" type="Label" parent="CenterContainer/Panel/VBox"]
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/Columns/Panel/VBox"]
 theme_override_font_sizes/font_size = 16
 theme_type_variation = &"Small"
-text = "Kliknij wolne miasto, żeby je zająć. Kto pierwszy, ten lepszy, a resztą zagra komputer."
+text = "Kliknij wolne miasto, żeby je zająć. Kto pierwszy, ten lepszy."
 horizontal_alignment = 1
 
-[node name="CityGrid" type="GridContainer" parent="CenterContainer/Panel/VBox"]
+[node name="CityGrid" type="GridContainer" parent="CenterContainer/Columns/Panel/VBox"]
 columns = 3
 theme_override_constants/h_separation = 14
 theme_override_constants/v_separation = 14
 
-[node name="PeopleLabel" type="Label" parent="CenterContainer/Panel/VBox"]
+[node name="PeopleLabel" type="Label" parent="CenterContainer/Columns/Panel/VBox"]
 theme_override_font_sizes/font_size = 16
 theme_type_variation = &"Caption"
 text = ""
 horizontal_alignment = 1
 
-[node name="AddressBox" type="PanelContainer" parent="CenterContainer/Panel/VBox"]
+[node name="AddressBox" type="PanelContainer" parent="CenterContainer/Columns/Panel/VBox"]
 theme_type_variation = &"Inset"
 
-[node name="HBox" type="HBoxContainer" parent="CenterContainer/Panel/VBox/AddressBox"]
+[node name="HBox" type="HBoxContainer" parent="CenterContainer/Columns/Panel/VBox/AddressBox"]
 theme_override_constants/separation = 14
 
-[node name="Texts" type="VBoxContainer" parent="CenterContainer/Panel/VBox/AddressBox/HBox"]
+[node name="Texts" type="VBoxContainer" parent="CenterContainer/Columns/Panel/VBox/AddressBox/HBox"]
 size_flags_horizontal = 3
 theme_override_constants/separation = 0
 
-[node name="CaptionLabel" type="Label" parent="CenterContainer/Panel/VBox/AddressBox/HBox/Texts"]
+[node name="CaptionLabel" type="Label" parent="CenterContainer/Columns/Panel/VBox/AddressBox/HBox/Texts"]
 theme_type_variation = &"Caption"
 text = "ADRES TWOJEJ GRY"
 
-[node name="AddressLabel" type="Label" parent="CenterContainer/Panel/VBox/AddressBox/HBox/Texts"]
+[node name="AddressLabel" type="Label" parent="CenterContainer/Columns/Panel/VBox/AddressBox/HBox/Texts"]
 theme_type_variation = &"Heading"
 
-[node name="NoteLabel" type="Label" parent="CenterContainer/Panel/VBox/AddressBox/HBox/Texts"]
+[node name="NoteLabel" type="Label" parent="CenterContainer/Columns/Panel/VBox/AddressBox/HBox/Texts"]
 custom_minimum_size = Vector2(640, 0)
 theme_type_variation = &"Small"
 autowrap_mode = 2
 
-[node name="CopyButton" type="Button" parent="CenterContainer/Panel/VBox/AddressBox/HBox"]
+[node name="CopyButton" type="Button" parent="CenterContainer/Columns/Panel/VBox/AddressBox/HBox"]
 custom_minimum_size = Vector2(150, 0)
 size_flags_vertical = 4
 text = "Kopiuj"
 icon = ExtResource("6")
 
-[node name="Buttons" type="HBoxContainer" parent="CenterContainer/Panel/VBox"]
+[node name="Buttons" type="HBoxContainer" parent="CenterContainer/Columns/Panel/VBox"]
 theme_override_constants/separation = 14
 
-[node name="BackButton" type="Button" parent="CenterContainer/Panel/VBox/Buttons"]
+[node name="BackButton" type="Button" parent="CenterContainer/Columns/Panel/VBox/Buttons"]
 custom_minimum_size = Vector2(230, 60)
 theme_type_variation = &"BigButton"
 text = "Wstecz"
 icon = ExtResource("4")
 
-[node name="StartButton" type="Button" parent="CenterContainer/Panel/VBox/Buttons"]
+[node name="StartButton" type="Button" parent="CenterContainer/Columns/Panel/VBox/Buttons"]
 custom_minimum_size = Vector2(0, 60)
 size_flags_horizontal = 3
 theme_type_variation = &"BigGreenButton"
 text = "Rozpocznij grę"
 icon = ExtResource("5")
 
+[node name="ChatPanel" type="PanelContainer" parent="CenterContainer/Columns"]
+custom_minimum_size = Vector2(304, 0)
+theme_type_variation = &"DarkPanel"
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/Columns/ChatPanel"]
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/Columns/ChatPanel/VBox"]
+theme_type_variation = &"Heading"
+text = "Czat"
+horizontal_alignment = 1
+
+[node name="ChatBox" type="VBoxContainer" parent="CenterContainer/Columns/ChatPanel/VBox"]
+size_flags_vertical = 3
+script = ExtResource("7")

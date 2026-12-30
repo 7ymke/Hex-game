@@ -76,6 +76,24 @@ for g in T["objects"]["countries"]["geometries"]:
             ld.polygon(pts, fill=255 if k == 0 else 0)
             bd.line(pts + [pts[0]], fill=255, width=3)
 
+# Tuż za brzegiem z heksów (pola "sea" z mapy) ma być woda, a nie skrawki
+# prawdziwego lądu, który nie zmieścił się w siatce - tam pływają statki.
+data = json.load(open(project + "/data/map_data.json"))
+
+
+def cell(q, row, grow):
+    y = SQ3 * (row - (q + (q & 1)) // 2 + q / 2)
+    return [((SIZE * (1.5 * q + math.cos(k * math.pi / 3) * grow) * GX - X0) * SC,
+             (SIZE * (y + math.sin(k * math.pi / 3) * grow) * GY - Y0) * SC) for k in range(6)]
+
+
+water = Image.new("L", (W, H), 0)
+for q, row in data["sea"]:
+    ImageDraw.Draw(water).polygon(cell(q, row, 1.15), fill=255)
+water = water.filter(ImageFilter.GaussianBlur(9)).point(lambda v: 255 if v > 110 else 0).filter(ImageFilter.GaussianBlur(1))
+land = Image.composite(Image.new("L", (W, H), 0), land, water)
+borders = Image.composite(Image.new("L", (W, H), 0), borders, water)
+
 rng = np.random.default_rng(4)
 
 
