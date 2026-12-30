@@ -21,6 +21,8 @@ extends Node2D
 ##   their contents are only rebuilt when the game state changes,
 ## - `ShipView`, `SheepView`, `BirdView` (children): the ships on the Baltic,
 ##   the sheep wandering on the pastures, the birds above,
+## - `RainView` (child): spring showers; the rings its drops leave on the
+##   ground are a separate layer below the trees and buildings,
 ## - sunlight (child, ui/sunlight.gdshader): cloud shadows and sunbeams,
 ## - `FogOfWarView` (child): the drifting mist over everything unexplored,
 ## - `HexMapOverlay` (child, scenes/hex_map_overlay.gd): selection, hover,
@@ -121,6 +123,8 @@ var _sunlight: ShaderMaterial
 
 ## The mist layer - also asked by the weather where it may draw particles.
 var fog_view: FogOfWarView
+## Spring showers - switched on by the weather (ui/ambient_weather_view.gd).
+var rain_view: RainView
 
 
 func _ready() -> void:
@@ -137,6 +141,8 @@ func _ready() -> void:
 
 	_terrain = TerrainView.new(self)
 	add_child(_terrain)
+	rain_view = RainView.new(self)
+	add_child(rain_view.ground)
 	_props = TerrainProps.new(self, _river_lines)
 	_props_layer = Node2D.new()
 	_props_layer.material = ShaderMaterial.new()
@@ -145,6 +151,7 @@ func _ready() -> void:
 	add_child(_props_layer)
 	add_child(ShipView.new(self))
 	add_child(SheepView.new(self, _props))
+	add_child(rain_view)
 	_borders_layer = Node2D.new()
 	_borders_layer.draw.connect(_draw_territories)
 	add_child(_borders_layer)

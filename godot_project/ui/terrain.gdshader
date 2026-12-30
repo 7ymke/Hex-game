@@ -52,6 +52,7 @@ const int SAND = 7;
 const int MARSH = 8;
 
 const int COAST = 1;     // HexData.Landscape
+const vec2 SUN_DIRECTION = vec2(0.552, 0.834);    // jak w scenes/hex_map_view.gd
 
 varying vec2 map_u;
 
@@ -357,6 +358,10 @@ void fragment() {
 			}
 		}
 		color = (sum > 0.0) ? color / sum : sand_color;
+		// Małe jezioro wśród pól: zamiast plaży ma stromy, trawiasty brzeg.
+		float pond = 0.0;
+		float bank_shade = 0.0;
+		float bank_light = 0.0;
 
 		// 3. Woda. Jeziora i morze liczą to samo co pola wodne: jak daleko w głąb
 		// wody leży piksel. Jeziora i rzeźbę terenu (zbocza zwrócone do słońca
@@ -365,6 +370,13 @@ void fragment() {
 			vec2 place = (u * hex_scale - lakes_origin) / lakes_size;
 			color *= 1.0 + (textureLod(relief, place, 0.0).r - 0.50196) * 0.8;
 			float from_shore = (textureLod(lakes, place, 0.0).r - 0.50196) * 2.0 * lakes_range;
+			pond = (1.0 - smoothstep(0.0, 0.3, water)) * smoothstep(0.27, 0.45, sea_edge);
+			// Lustro wody leży niżej niż pole: skarpa od strony słońca rzuca na
+			// nie cień, a przeciwna jest oświetlona.
+			vec2 sunward = place - SUN_DIRECTION * 2.6 / lakes_size;
+			float behind = (textureLod(lakes, sunward, 0.0).r - 0.50196) * 2.0 * lakes_range;
+			bank_shade = pond * (1.0 - smoothstep(-0.8, 1.2, behind));
+			bank_light = pond * smoothstep(-0.6, 1.0, behind);
 			water = max(water, clamp(0.43 + from_shore * 0.05, 0.0, 1.0));
 			// Plaża nad Bałtykiem: wydmowa trawa -> piasek -> fale.
 			float beach = sea_edge + (fine - 0.5) * 0.20 + (grit - 0.5) * 0.06;
@@ -375,11 +387,12 @@ void fragment() {
 			water = max(water, clamp(0.42 + 1.1 * explored_edge, 0.0, 0.62));
 		}
 
-		// Brzeg: łąka -> mokry piasek -> płycizna -> głębia.
+		// Brzeg: łąka -> mokry piasek (albo skarpa) -> płycizna -> głębia.
 		if (water > 0.0) {
 			float shore = water + (fine - 0.5) * 0.16;
-			color = mix(color, sand_color * 0.95, smoothstep(0.22, 0.36, shore));
-			float depth = smoothstep(0.46, 0.96, shore);
+			vec3 slope = meadow_color * (0.50 + 0.42 * bank_light) * (0.85 + 0.3 * grit);
+			color = mix(color, mix(sand_color * 0.95, slope, pond), smoothstep(mix(0.22, 0.30, pond), mix(0.36, 0.39, pond), shore));
+			float depth = smoothstep(mix(0.46, 0.40, pond), mix(0.96, 0.80, pond), shore);
 			// Pole morskie jest wycinkiem tego samego Bałtyku co plansza.
 			if (here_cell.a > 0.45) {
 				depth *= 0.45;
@@ -389,7 +402,8 @@ void fragment() {
 			wave_color += (1.0 - winter) * smoothstep(0.30, 0.42, swell) * 0.13;
 			wave_color += winter * (fine - 0.5) * 0.10;
 			float foam = smoothstep(0.42, 0.455, shore) * (1.0 - smoothstep(0.455, 0.53, shore));
-			wave_color = mix(wave_color, vec3(0.95, 0.98, 1.0), foam * (0.55 + 0.15 * sin(TIME * 0.9 + n * 9.0) * (1.0 - winter)));
+			wave_color = mix(wave_color, vec3(0.95, 0.98, 1.0), foam * (1.0 - pond) * (0.55 + 0.15 * sin(TIME * 0.9 + n * 9.0) * (1.0 - winter)));
+			wave_color *= 1.0 - 0.42 * bank_shade;
 			color = mix(color, wave_color, smoothstep(0.415, 0.44, shore));
 		}
 

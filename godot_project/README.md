@@ -404,6 +404,7 @@ godot_project/
 │   │                              # rozsiane przez granice heksów
 │   ├── sheep_view.gd            # SheepView: owce skaczące po pastwiskach
 │   ├── ship_view.gd             # ShipView: statki na Bałtyku i jeziorach
+│   ├── rain_view.gd             # RainView: wiosenne deszcze i kółka na ziemi
 │   ├── bird_view.gd             # BirdView: mewy, bociany, gęsi i gawrony
 │   ├── hex_map_overlay.gd       # HexMapOverlay: to, co się rusza albo leży NA
 │   │                              # kafelkach - zaznaczenie, trasa, ogień,
@@ -456,7 +457,7 @@ godot_project/
 │   ├── *.gdshader               # podłoże mapy, kołysanie drzew, mgła wojny,
 │   │                             # cienie chmur i promienie słońca
 │   └── ambient_weather_view.gd  # class_name AmbientWeatherView - ręcznie
-│                                 # rysowane cząsteczki (śnieg/żar/liście/deszcz)
+│                                 # rysowane cząsteczki (śnieg/żar/liście)
 ├── assets/
 │   ├── audio/                   # efekty, wiatr i muzyka (syntezowane)
 │   ├── map/                     # atlas modeli + plansza (renderowane), jeziora, rzeźba
@@ -1038,6 +1039,16 @@ brzegu, a w grze tuż przy nim, żeby dało się do niej dopłynąć.
 - granice państw: Natural Earth (domena publiczna).
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
+
+- **Woda należy do terenu, a nie do ekranu** (na życzenie: "Ta losowa woda wygląda
+  jakby była na ekranie a nie na terenie").
+  - **Deszcz** (`scenes/rain_view.gd`) jest teraz częścią mapy: leży pod napisami,
+    granicami i mgłą. Krople są mniejsze od drzew, a po upadku zostawiają wyraźne
+    kółka na ziemi, które drzewa i domy zasłaniają. Pod ulewą widać cień chmury.
+    Wcześniej były to długie kreski rysowane nad wszystkim.
+  - **Małe jeziora** (`ui/terrain.gdshader`) mają zamiast rozmytej plaży wąski,
+    trawiasty brzeg, a skarpa od strony słońca rzuca cień na wodę, więc lustro
+    wody leży niżej niż pole. Morze i duże jeziora zachowały piasek.
 
 - **Gospodarstwa buduje się od zera, a kopalnie i inne obiekty naprawia** (na
   życzenie: "aby budynki z mapy (kopalnie itp) były zniszczone i je trzeba było
