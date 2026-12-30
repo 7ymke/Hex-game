@@ -2,20 +2,6 @@
 from hexlib import *
 
 
-def parcels(cuts, angle, crops, h=0.018):
-    """Dzieli heks na równoległe działki (charakterystyczne dla polskiej wsi)."""
-    nx, ny = math.cos(angle), math.sin(angle)
-    edges = [-2.0] + list(cuts) + [2.0]
-    inner = hexpoly(TILE_R - 0.055)
-    for i, crop in enumerate(crops):
-        p = clip(clip(inner, nx, ny, edges[i + 1] - 0.012), -nx, -ny, -edges[i] - 0.012)
-        if len(p) < 3 or crop is None:
-            continue
-        striped = crop.startswith("crop")
-        prism(p, -0.01, h + (0.012 if crop in ("crop_a", "crop_b") else 0.0),
-              mat(crop, stripes=(-angle if striped else None), noise=0.12), 0.006)
-
-
 def road(pts, w=0.07, name="road"):
     for a, b in zip(pts, pts[1:]):
         dx, dy = b[0] - a[0], b[1] - a[1]
@@ -38,83 +24,44 @@ def hexlib_season():
     return hexlib._season
 
 
-def field(v):
-    s = hexlib_season()
-    slab("grass")
-    rng = random.Random(100 + v)
-    if v == 0:
-        parcels([-.45, -.05, .4], 0.25, ["crop_a", "crop_d", "crop_c", "crop_b"])
-        for i in range(4):
-            tree(.52 + i * .03, .52 - i * .28, .85, i)
-    elif v == 1:
-        parcels([-.2, .35], 1.2, ["crop_b", "crop_a", "grass2"])
-        for i, p in enumerate(((-.1, .62), (.12, .64), (.36, .56), (.6, .3))):
-            tree(*p, .95, i + 5)
-    elif v == 2:
-        parcels([.05], 2.2, ["crop_a", "grass2"])
-        for x, y in ((.35, -.2), (.52, .05), (.16, -.45), (-.1, -.6), (.42, -.45)):
-            cyl(x, y, .03, .055, .055, .075, mat("hay", nscale=22), 12, bevel=.006)
-    elif v == 3:
-        parcels([-.3, .3], 0.0, ["crop_d", "grass2", "crop_d"])
-        for ix in range(3):
-            for iy in range(4):
-                tree(.38 + ix * .16 - (iy % 2) * .03, .42 - iy * .24, .62, ix * 7 + iy, "leaf2")
-    elif v == 4:
-        parcels([-.35, .15], 2.6, ["crop_c", "crop_a", "crop_d"])
-        pond(.36, -.34, .2, .14, 4)
-        bush(.6, -.2, 1, 3)
-        bush(.17, -.55, 1.1, 4)
-        tree(.62, -.1, .8, 8)
-    elif v == 5:
-        parcels([-.35, .2], 0.5, ["crop_b", "crop_c", "crop_a"])
-        road([(-.86, -.12), (-.3, -.08), (.2, -.3), (.62, -.55)])
-        for i, p in enumerate(((.3, -.12), (.48, -.24), (-.6, -.3))):
-            tree(*p, .8, i + 20)
-    elif v == 6:
-        parcels([.3], 1.9, ["grass2", "crop_a"])
-        for i, p in enumerate(scatter(rng, 9, .15, lambda x, y: x > .25 and y < .35)):
-            (pine if i % 3 else tree)(*p, .85, i + 30)
-    elif v == 7:
-        parcels([-.5, -.2, .1, .42], 1.0, ["crop_a", "crop_c", "crop_b", "crop_d", "crop_a"])
-        for i, p in enumerate(((.7, .1), (.66, -.12))):
-            bush(*p, 1.2, i)
-    elif v == 8:
-        parcels([-.1], 0.8, ["grass", "grass2"])
-        for a, b in (((.05, .5), (.7, .28)), ((.7, .28), (.6, -.45)), ((.6, -.45), (-.05, -.6))):
-            n = 5
-            for i in range(n + 1):
-                x, y = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
-                box(x, y, 0, .018, .018, .08, mat("wood"))
-            beam((*a, .055), (*b, .055), .014, mat("wood"))
-        if s != "winter":
-            for i, (x, y) in enumerate(((.3, .2), (.42, -.1), (.2, -.3), (.48, -.32), (.05, -.45))):
-                blob(x, y, .05, .045, mat("sheep", noise=.05), .8, .1, i)
-                blob(x - .045, y - .01, .062, .02, mat("dark"), 1, .0, i)
-    elif v == 9:
-        parcels([-.25, .25], 1.57, ["crop_d", "crop_a", "crop_b"])
-        for i in range(5):
-            cyl(.75 - i * .14, -.44 - (i % 2) * .02, 0, .02, .02, .06, mat("trunk", snow=False), 6)
-            blob(.75 - i * .14, -.44 - (i % 2) * .02, .17, .06, mat("leaf", noise=.2), 2.0, .1, i)
-
-
-def forest(density):
-    """density: 2 = pełny las, 1 = przerzedzony, 0 = wyrąb."""
-    slab("grass2")
-    rng = random.Random(7)
-    n = {2: 44, 1: 18, 0: 5}[density]
-    pts = scatter(rng, 44, .155, lambda x, y: x * x + (y + .05) ** 2 > .035)
-    keep = set(rng.sample(range(len(pts)), min(n, len(pts))))
-    for i, p in enumerate(pts):
-        if i in keep:
-            if i % 4 == 0:
-                tree(*p, rng.uniform(1.0, 1.25), i)
-            else:
-                pine(*p, rng.uniform(.95, 1.3), i)
-        elif i % 2 == 0:
-            cyl(*p, 0, .03, .026, .045, mat("wood", snow=False), 8)
-    if density < 2:
-        for i, (x, y) in enumerate(((.35, -.35), (.42, -.42)) if density else ((.35, -.35), (.42, -.42), (-.4, -.3), (.1, .4))):
-            beam((x - .14, y, .04 + .0 * i), (x + .14, y + .05, .04), .055, mat("wood"))
+def prop(kind, v):
+    """Pojedyncze obiekty, z których gra sama układa lasy, miedze, sady
+    i pasma gór (scenes/terrain_props.gd) - dzięki temu przechodzą przez
+    granice heksów."""
+    shadow_plane()
+    rng = random.Random(v * 13 + 5)
+    if kind == "pine":
+        pine(0, 0, (1.15, 1.35, 1.0, 1.25)[v], v + 3)
+    elif kind == "leaf":
+        tree(0, 0, (1.25, 1.05, 1.4)[v], v + 11)
+    elif kind == "blossom":
+        tree(0, 0, (.8, .7)[v], v + 21, "leaf2")
+    elif kind == "bush":
+        bush(0, 0, (1.3, 1.0)[v], v + 4)
+    elif kind == "stump":
+        cyl(0, 0, 0, .035, .03, .05, mat("wood", snow=False), 8)
+    elif kind == "log":
+        beam((-.14, 0, .035), (.14, .05, .035), .055, mat("wood"))
+        beam((-.10, -.07, .03), (.15, -.03, .03), .05, mat("wood"))
+    elif kind == "hay":
+        cyl(0, 0, 0, .055, .055, .075, mat("hay", nscale=22), 12, bevel=.006)
+    elif kind == "sheep":
+        for i, (x, y) in enumerate(((0, 0), (.13, -.09), (-.12, -.1))[:3 - v]):
+            blob(x, y, .05, .045, mat("sheep", noise=.05), .8, .1, i)
+            blob(x - .045, y - .01, .062, .02, mat("dark"), 1, .0, i)
+    elif kind == "pond":
+        pond(0, 0, (.24, .3, .2)[v], (.16, .15, .13)[v], 4 + v)
+        for i in range(6):
+            a = 2.2 + i * .28
+            cyl(.23 * math.cos(a), .15 * math.sin(a), 0, .009, .003, rng.uniform(.07, .12), mat("reed"), 4)
+    elif kind == "boat":
+        blob(0, 0, .02, .05, mat("wood", snow=False), .5, .02, 1)
+        cyl(0, 0, .02, .005, .005, .2, mat("dark"), 4)
+        add([(.005, 0, .05), (.09, 0, .06), (.005, 0, .22)], [(0, 1, 2)], mat("white", snow=False))
+    elif kind == "peak":
+        massif((.62, .58, .66, .42, .40)[v], (.92, .78, 1.05, .46, .40)[v], v + 1, snowline=(.62, .66, .58, 1.0, 1.0)[v])
+    elif kind == "hill":
+        massif((.50, .42)[v], (.34, .27)[v], v + 31, "grass", "grass", 1.0, .35)
 
 
 def protected(v):
@@ -156,55 +103,12 @@ def protected(v):
             cyl(x, y, 0, .009, .003, rng.uniform(.07, .13), mat("reed"), 4)
 
 
-def mountain(v):
-    slab("stone2", "stone2")
-    rng = random.Random(v)
-    for x, y, r, h in (((-.2, .2, .5, .75), (.35, .12, .4, .55), (0, -.3, .38, .36), (-.55, -.05, .28, .3)) if v == 0 else ((.15, .2, .52, .8), (-.4, .12, .38, .5), (.4, -.28, .33, .35))):
-        o = cyl(x, y, -.01, r, .02, h, mat("stone", noise=.2), 9, rng.random() * 3)
-        cyl(x, y, h * .66, r * .36, 0, h * .36, mat("white", noise=.03), 9, rng.random())
-    for i, p in enumerate(((-.5, -.42), (-.3, -.55), (.62, -.05), (.1, -.62))):
-        pine(*p, .8, i)
-
-
-def water():
-    prism(hexpoly(), -SLAB, -.05, mat("water2", rough=.15, noise=.1, snow=False), .02)
-    for i in range(5):
-        y = .5 - i * .25
-        x = (-.2, .25, -.35, .1, -.1)[i]
-        box(x, y, -.05, .3, .02, .008, mat("white", snow=False))
-
-
-def unknown():
-    slab("stone", "stone2")
-
-
 # --- parki narodowe (każdy rodzaj krajobrazu ma własny kafelek) ---------------
-
-def peak(x, y, r, h, seed, snow=True, rock="stone"):
-    rng = random.Random(seed)
-    cyl(x, y, -.01, r, .02, h, mat(rock, noise=.22), 8, rng.random() * 3)
-    cyl(x - r * .45, y - r * .3, -.01, r * .55, .02, h * .55, mat(rock, noise=.22), 7, rng.random() * 3)
-    if snow:
-        cyl(x, y, h * .64, r * .385, 0, h * .37, mat("white", noise=.03), 8, rng.random() * 3)
-
 
 def park(kind):
     winter = hexlib_season() == "winter"
     rng = random.Random(sum(map(ord, kind)))
-    if kind == "peak":  # Tatry, Karkonosze, Babia Góra
-        slab("grass2", "stone2")
-        for i, (x, y, r, h) in enumerate(((-.28, .3, .44, .82), (.26, .34, .46, .98), (.6, .02, .26, .45), (-.64, .02, .24, .4))):
-            peak(x, y, r, h, i)
-        pond(.05, -.32, .2, .11, 4)
-        for i, p in enumerate(scatter(rng, 15, .14, lambda x, y: y < -.12 and ((x - .05) / .3) ** 2 + ((y + .32) / .2) ** 2 > 1)):
-            pine(*p, .85, i)
-    elif kind == "hills":  # Bieszczady, Gorce, Beskid Niski, Góry Świętokrzyskie
-        slab("grass2")
-        for i, (x, y, r) in enumerate(((-.36, .3, .4), (.32, .34, .44), (.02, .06, .34), (.58, -.02, .26))):
-            blob(x, y, -.05, r, mat("grass", noise=.2), .85, .05, i, 3, True)
-        for i, p in enumerate(scatter(rng, 26, .13, lambda x, y: y < .12 and y < .3 - abs(x - .02) or y < -.2)):
-            (tree if i % 3 else pine)(*p, .95, i)
-    elif kind == "rocks":  # Góry Stołowe, Ojców, Pieniny - ostańce skalne
+    if kind == "rocks":  # Góry Stołowe, Ojców, Pieniny - ostańce skalne
         slab("grass2")
         for i, (x, y, w, h) in enumerate(((-.42, .3, .15, .5), (-.18, .38, .17, .68), (.12, .34, .14, .44), (.42, .28, .17, .6), (.62, .05, .1, .3))):
             z = 0
@@ -233,10 +137,9 @@ def park(kind):
             beam((x - .06, y, .2), (x - .12, y, .19), .012, mat("red", snow=False))
     elif kind == "dunes":  # Słowiński, Wolin - ruchome wydmy i morze
         slab("sand", "sand2")
-        sea = clip(hexpoly(), 0, -1, -.4)
-        prism(sea, 0, .012, mat("ice" if winter else "water", rough=.15, noise=.08, snow=False))
+        pond(.02, .56, .62, .19, 6)
         for i in range(4):
-            box((-.3, .02, .3, .1)[i], (.46, .6, .5, .74)[i], .012, .2, .018, .006, mat("white", snow=False))
+            box((-.3, .02, .3, .1)[i], (.50, .60, .52, .68)[i], .028, .16, .016, .006, mat("white", snow=False))
         for i, (x, y, r) in enumerate(((-.42, .14, .3), (.05, .16, .34), (.48, .12, .27), (-.1, -.22, .3))):
             blob(x, y, -.09, r, mat("sand", noise=.1), .78, .02, i, 3, True)
         for i in range(46):
@@ -584,47 +487,49 @@ def city(name):
     # Charakterystyczna budowla ma dominować nad miastem - powiększamy ją.
     grow(before, 0, .34, 1.45)
     if name == "gdansk":
-        prism(clip(hexpoly(TILE_R - .03), 0, 1, -.5), .0, .014, mat("ice" if hexlib_season() == "winter" else "water", rough=.12, noise=.06, snow=False))
+        pond(0, -.68, .62, .15, 9)
         for bx, by in ((-.25, -.64), (.22, -.7)):
-            box(bx, by, .01, .17, .06, .035, mat("wood2"))
+            box(bx, by, .02, .17, .06, .035, mat("wood2"))
             beam((bx, by, .04), (bx, by, .2), .012, mat("wood"))
             add([(bx, by, .07), (bx + .08, by, .07), (bx, by, .19)], [(0, 1, 2)][:1], mat("white", snow=False))
 
 
-def catcher():
-    o = prism(hexpoly(), -.02, 0.0, mat("white", snow=False))
-    o.is_shadow_catcher = True
+def with_ground(fn):
+    import hexlib
+    hexlib.GROUND = True
+    fn()
+    hexlib.GROUND = False
+
+
+CITIES = ("wroclaw", "szczecin", "warszawa", "krakow", "gdansk", "poznan")
+PROPS = dict(pine=4, leaf=3, blossom=2, bush=2, stump=1, log=1, hay=1, sheep=2, pond=3, hill=2)
 
 
 def catalogue():
-    """nazwa -> (sezon, funkcja budująca, czy to nakładka)."""
+    """nazwa -> (sezon, funkcja budująca)."""
     c = {}
     for s in SEASONS:
-        for v in range(10):
-            c["field%d_%s" % (v, s)] = (s, lambda v=v: field(v), False)
-        for d in range(3):
-            c["forest%d_%s" % (d, s)] = (s, lambda d=d: forest(d), False)
+        for kind, count in PROPS.items():
+            for v in range(count):
+                c["%s%d_%s" % (kind, v, s)] = (s, lambda kind=kind, v=v: prop(kind, v))
         for v in range(3):
-            c["protected%d_%s" % (v, s)] = (s, lambda v=v: protected(v), False)
-        for n in ("wroclaw", "szczecin", "warszawa", "krakow", "gdansk", "poznan"):
-            c["city_%s_%s" % (n, s)] = (s, lambda n=n: city(n), False)
+            c["protected%d_%s" % (v, s)] = (s, lambda v=v: protected(v))
+        for k in ("rocks", "wetland", "dunes", "lake"):
+            c["park_%s_%s" % (k, s)] = (s, lambda k=k: park(k))
+        for n in CITIES:
+            c["city_%s_%s" % (n, s)] = (s, lambda n=n: city(n))
         for v in range(3):
             for ok in (0, 1):
-                c["farm%d_%s_%s" % (v, "ok" if ok else "bad", s)] = (s, lambda v=v, ok=ok: farm(v, ok), True)
+                c["farm%d_%s_%s" % (v, "ok" if ok else "bad", s)] = (s, lambda v=v, ok=ok: (shadow_plane(), farm(v, ok)))
     for s in ("summer", "winter"):
-        for k in ("gas", "coal", "nickel", "copper", "oil", "factory"):
+        for v in range(5):
+            c["peak%d_%s" % (v, s)] = (s, lambda v=v: prop("peak", v))
+        for k in ("gas", "coal", "nickel", "copper", "oil", "factory", "power_coal", "power_hydro", "power_wind", "port", "salt"):
             for ok in (0, 1):
-                c["ind_%s_%s_%s" % (k, "ok" if ok else "bad", s)] = (s, lambda k=k, ok=ok: industry(k, ok), True)
-        c["mountain0_%s" % s] = (s, lambda: mountain(0), False)
-        c["water0_%s" % s] = (s, lambda: water(), False)
-        c["unknown0_%s" % s] = (s, lambda: unknown(), False)
-    for s in SEASONS:
-        for k in ("peak", "hills", "rocks", "wetland", "dunes", "lake"):
-            c["park_%s_%s" % (k, s)] = (s, lambda k=k: park(k), False)
-    for s in ("summer", "winter"):
-        for k in ("power_coal", "power_hydro", "power_wind", "port", "salt"):
-            for ok in (0, 1):
-                c["ind_%s_%s_%s" % (k, "ok" if ok else "bad", s)] = (s, lambda k=k, ok=ok: industry(k, ok), True)
+                c["ind_%s_%s_%s" % (k, "ok" if ok else "bad", s)] = (s, lambda k=k, ok=ok: (shadow_plane(), industry(k, ok)))
         for k in ("castle", "church", "town", "monument", "mine_heritage"):
-            c["mark_%s_%s" % (k, s)] = (s, lambda k=k: landmark(k), True)
+            c["mark_%s_%s" % (k, s)] = (s, lambda k=k: (shadow_plane(), landmark(k)))
+    c["boat0_summer"] = ("summer", lambda: prop("boat", 0))
+    for n in CITIES:  # karty miast na ekranie startowym - z własną podstawą
+        c["card_%s" % n] = ("summer", lambda n=n: with_ground(lambda: city(n)))
     return c

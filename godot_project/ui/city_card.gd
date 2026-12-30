@@ -6,6 +6,8 @@ extends Button
 ## Złota (wciśnięta) = wybrana, przygaszona = nie.
 
 const CARD_SIZE = Vector2(300, 224)
+## Największa wysokość miasta nad środkiem heksa w atlasie (Poznań).
+const ART_HEIGHT_ABOVE_CENTER = 143.0
 const HUMAN_ICON = preload("res://assets/icons/ui/user.svg")
 const COMPUTER_ICON = preload("res://assets/icons/ui/robot.svg")
 
@@ -26,8 +28,12 @@ func _init(setup: Dictionary) -> void:
 	_art = TextureRect.new()
 	var atlas = AtlasTexture.new()
 	atlas.atlas = HexMapView.TILES_TEXTURE
-	# Bez pustego marginesu nad wieżami - komórka atlasu ma zapas na góry.
-	atlas.region = TileAtlas.region("city_%s_summer" % HexMapView.CITY_TILE[setup["city"]]).grow_side(SIDE_TOP, -56)
+	var art_name = "card_%s" % HexMapView.CITY_TILE[setup["city"]]
+	atlas.region = TileAtlas.region(art_name)
+	# Wieże mają różną wysokość - pusty margines u góry wyrównuje obrazki, żeby
+	# wszystkie miasta były tej samej wielkości i stały na tej samej linii.
+	var above = ART_HEIGHT_ABOVE_CENTER - TileAtlas.origin(art_name).y
+	atlas.margin = Rect2(0, above, 0, above)
 	_art.texture = atlas
 	_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

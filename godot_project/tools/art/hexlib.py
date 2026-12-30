@@ -276,7 +276,21 @@ def clip(poly, nx, ny, d):
     return out
 
 
+# Kafelki mapy nie mają własnej podstawy: podłoże całej mapy to jedna ciągła
+# warstwa (ui/terrain.gdshader), a z modeli zostają obiekty i ich cienie.
+# Podstawę mają tylko samodzielne scenki (karty miast, obraz w menu).
+GROUND = True
+
+
+def shadow_plane():
+    o = prism([(-3, -3), (3, -3), (3, 3), (-3, 3)], -.02, 0.0, mat("white", snow=False))
+    o.is_shadow_catcher = True
+
+
 def slab(top="grass", side="earth", **kw):
+    if not GROUND:
+        shadow_plane()
+        return
     prism(hexpoly(TILE_R - 0.004), -SLAB, -0.05, mat(side, snow=False), 0.012)
     prism(hexpoly(), -0.06, 0.0, mat(top, **kw), 0.022, segments=3)
 
@@ -301,6 +315,77 @@ def tree(x, y, s=1.0, seed=0, kind="leaf", z=0.0):
 
 def bush(x, y, s=1.0, seed=0, kind="leaf"):
     blob(x, y, 0.03 * s, 0.06 * s, mat(kind, noise=0.2, nscale=12), 0.8, 0.14, seed)
+
+
+def massif(r, h, seed, rock="stone", low="grass2", snowline=.6, rough=1.0):
+    """Góra jako pofałdowana powierzchnia. U podstawy przechodzi w pełną
+    przezroczystość, więc stapia się z każdym podłożem i z sąsiednią górą."""
+    from mathutils import noise as mnoise
+    n, ext = 96, r * 1.35
+    rng = random.Random(seed)
+    off = Vector((rng.uniform(-50, 50), rng.uniform(-50, 50), rng.uniform(-50, 50)))
+    ridges = [rng.uniform(0, math.tau) for _ in range(5)]
+    v, f = [], []
+    for j in range(n + 1):
+        for i in range(n + 1):
+            x, y = (i / n * 2 - 1) * ext, (j / n * 2 - 1) * ext
+            p = Vector((x, y, 0)) * (2.6 / r * .5) + off
+            wx, wy = x + .10 * r * mnoise.noise(p * 1.7), y + .10 * r * mnoise.noise(p * 1.7 + Vector((9, 4, 0)))
+            d, a = math.hypot(wx, wy) / r, math.atan2(wy, wx)
+            reach = .80 + .14 * mnoise.noise(Vector((math.cos(a), math.sin(a), 0)) * 1.4 + off)
+            ridge = max(math.cos(a - k) ** 25 if math.cos(a - k) > 0 else 0 for k in ridges)
+            k = max(0.0, 1 - d / (reach + .28 * ridge))
+            folds = 1 - abs(mnoise.noise(p * 2.3)) * 2
+            z = k ** (1.0 + .55 * rough) * (.92 + .20 * ridge * min(1, d * 3)) + folds * .17 * rough * k * min(1, d * 4)
+            z += mnoise.noise(p * 6) * .06 * rough * min(1, k * 3)
+            v.append((x, y, z * h - .012))
+    for j in range(n):
+        for i in range(n):
+            a = j * (n + 1) + i
+            f.append((a, a + 1, a + n + 2, a + n + 1))
+    m = mat(rock, noise=.24, nscale=9, snow=False).copy()
+    nt = m.node_tree
+    bsdf = next(q for q in nt.nodes if q.type == "BSDF_PRINCIPLED")
+    base = bsdf.inputs["Base Color"].links[0].from_socket
+    geo, tex, sep = nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeTexNoise"), nt.nodes.new("ShaderNodeSeparateXYZ")
+    tex.inputs["Scale"].default_value = 11.0
+    nt.links.new(geo.outputs["Position"], tex.inputs["Vector"])
+    nt.links.new(geo.outputs["Position"], sep.inputs[0])
+
+    def band(z0, z1, wobble):
+        """0 poniżej z0, 1 powyżej z1, z granicą poszarpaną szumem."""
+        add_, rng_ = nt.nodes.new("ShaderNodeMath"), nt.nodes.new("ShaderNodeMapRange")
+        add_.operation = "MULTIPLY_ADD"
+        nt.links.new(tex.outputs[0], add_.inputs[0])
+        add_.inputs[1].default_value = wobble
+        nt.links.new(sep.outputs[2], add_.inputs[2])
+        rng_.inputs[1].default_value, rng_.inputs[2].default_value = z0 + wobble / 2, z1 + wobble / 2
+        nt.links.new(add_.outputs[0], rng_.inputs[0])
+        return rng_.outputs[0]
+
+    def mix(fac, a, b):
+        q = nt.nodes.new("ShaderNodeMix")
+        q.data_type = "RGBA"
+        nt.links.new(fac, q.inputs[0])
+        for idx, val in ((6, a), (7, b)):
+            if hasattr(val, "is_output"):
+                nt.links.new(val, q.inputs[idx])
+            else:
+                q.inputs[idx].default_value = val
+        return q.outputs[2]
+
+    col = mix(band(h * .05, h * .20, h * .22), color(low), base)
+    if snowline < 1.0 or _season == "winter":
+        line = min(snowline, .30) if _season == "winter" else snowline
+        col = mix(band(h * line, h * (line + .07), h * .34), col, srgb("eef3f7"))
+    nt.links.new(col, bsdf.inputs["Base Color"])
+    out = next(q for q in nt.nodes if q.type == "OUTPUT_MATERIAL")
+    clear_, blend = nt.nodes.new("ShaderNodeBsdfTransparent"), nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(band(.0, .11, .09), blend.inputs[0])
+    nt.links.new(clear_.outputs[0], blend.inputs[1])
+    nt.links.new(bsdf.outputs[0], blend.inputs[2])
+    nt.links.new(blend.outputs[0], out.inputs[0])
+    return add(v, f, m, smooth=True)
 
 
 def scatter(rng, n, mind, accept, tries=4000, r=0.86):

@@ -9,7 +9,7 @@ gry (autosave po każdej rundzie), ekran wyboru miast, trasa wielorundowa z
 podglądem/potwierdzeniem, Drzewko Umiejętności (9 upgrade'ów, w tym
 "Infrastruktura drogowa"), Pakt o nieagresji (dyplomacja), sezonowa szata
 mapy + ambientowa pogoda, UI skalujące się z oknem, i
-**pełna oprawa graficzna**: wyrenderowane kafelki 3D w czterech porach roku,
+**pełna oprawa graficzna**: ciągły krajobraz z modeli 3D w czterech porach roku,
 prawdziwa mapa Polski z obiektami, chmury jako mgła wojny; **gracze
 komputerowi**, bonusy za obiekty na mapie, dźwięki z muzyką i samouczek.
 Grać można na trzy sposoby: samemu przeciwko komputerom, na jednym ekranie
@@ -384,9 +384,12 @@ godot_project/
 │   │                              # polu, wybór gracza, PvP, Karta Miasta,
 │   │                              # Drzewko Umiejętności, tury komputerów,
 │   │                              # _load_saved_game() (SaveManager)
-│   ├── hex_map_view.gd          # mapa: plansza, kafelki z atlasu wg terenu/
-│   │                              # obiektu/pory roku, rzeki, granice państw
-│   │                              # graczy, klikanie/hover
+│   ├── hex_map_view.gd          # mapa: plansza, rzeki, granice państw graczy,
+│   │                              # klikanie/hover; składa poniższe warstwy
+│   ├── terrain_view.gd          # TerrainView: ciągłe podłoże całej mapy
+│   │                              # (+ ui/terrain.gdshader), barwy pór roku
+│   ├── terrain_props.gd         # TerrainProps: drzewa, góry, miasta, budynki
+│   │                              # rozsiane przez granice heksów
 │   ├── hex_map_overlay.gd       # HexMapOverlay: to, co się rusza albo leży NA
 │   │                              # kafelkach - zaznaczenie, trasa, ogień,
 │   │                              # nazwy, znaczniki surowca/naprawy
@@ -435,12 +438,12 @@ godot_project/
 │   ├── panel_motion.gd          # wspólna animacja otwierania okien
 │   ├── menu_background.gd       # tło ekranów przed grą
 │   ├── tile_atlas.gd            # GENEROWANY przez tools/art/pack.py
-│   ├── *.gdshader               # mgła wojny, cienie chmur
+│   ├── *.gdshader               # podłoże mapy, mgła wojny, cienie chmur
 │   └── ambient_weather_view.gd  # class_name AmbientWeatherView - ręcznie
 │                                 # rysowane cząsteczki (śnieg/żar/liście)
 ├── assets/
 │   ├── audio/                   # efekty, wiatr i muzyka (syntezowane)
-│   ├── map/                     # atlas kafelków + plansza (renderowane)
+│   ├── map/                     # atlas modeli + plansza (renderowane)
 │   ├── icons/                   # ikony surowców (rysowane), pionek, icons/ui/ -
 │   │                             # Tabler Icons (MIT, licencja obok)
 │   ├── ui/                      # tekstury drewna/pergaminu/przycisków
@@ -463,7 +466,7 @@ npm pack world-atlas@2            # countries-10m.json (Natural Earth)
 pip install numpy scipy pillow bpy
 python tools/generate_map.py countries-10m.json .      # data/map_data.json
 python tools/art/make_backdrop.py countries-10m.json czcionka.ttf .
-python tools/art/render_tiles.py kafelki/ [regex]      # PNG kafelków
+python tools/art/render_tiles.py kafelki/ [regex] [i/n]  # PNG modeli
 python tools/art/render_props.py pionek/               # pionek
 python tools/art/draw_icons.py .                       # ikony surowców (Chromium)
 python tools/art/pack.py kafelki/ pionek/ .            # atlas + pionek
@@ -1000,6 +1003,29 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
 średnio 10 km od prawdziwego miejsca, najdalej 20 km (heks ma ok. 28 km).
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
+
+- **Tereny łączą się w jeden krajobraz** (na życzenie: "Czy możesz zrobić aby
+  tereny się łączyły (tak jak w civ 6)").
+  - **Nie ma już kafelków z własną krawędzią.** Podłoże całej mapy to jeden
+    shader (`ui/terrain.gdshader`): każdy piksel sprawdza, jakie tereny ma w
+    pobliżu, i miesza je z granicą poszarpaną szumem. Dostaje tylko małą
+    teksturę z jednym pikselem na pole, więc zmiana mapy nie wymaga
+    renderowania niczego od nowa.
+  - **Pola uprawne to jedna szachownica działek**, niezależna od heksów. Cienka,
+    delikatna linia siatki została, bo odległości liczy się w polach.
+  - **Lasy i góry** (`scenes/terrain_props.gd`) powstają z pojedynczych drzew i
+    szczytów. Drzewa stoją dokładnie na leśnym podłożu i lekko wychodzą na
+    sąsiednie pola, a dwie sąsiednie góry łączy szczyt na wspólnej krawędzi.
+    Wyrąb usuwa drzewa po jednym, zamiast w trzech skokach.
+  - **Skrypt i shader liczą to samo** (`_warp()`, `_random()`, środki "wsi"), z tej
+    samej tabeli liczb losowych - inaczej drzewa rozjechałyby się z podłożem.
+    Zmiana jednego wymaga zmiany drugiego.
+  - **Mgła dalej niczego nie zdradza**: shader pomija teren nieodkrytych pól, a
+    obiekt na granicy pojawia się dopiero, gdy odkryte są oba pola.
+  - **Koszt**: ok. 7000 obiektów idzie w jednym poleceniu rysowania, a shader czyta
+    sąsiednie pola tylko przy krawędziach. Rysowanie bez karty graficznej (sam
+    procesor, najgorszy przypadek) trwa ok. 1,3 raza dłużej niż z kafelkami.
+    `pack.py` ucina ledwie widoczną poświatę cieni - bez tego było to 1,7 raza.
 
 - **Osobny serwer i koniec gotowości** (na życzenie: "Chcę aby można było grać
   nawet jak host w tej chwili nie hostuje (wtedy na osobnym serwerze) i nie ma
