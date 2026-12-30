@@ -284,12 +284,11 @@ func unlock_city_building(player_id: int, building: Building) -> Dictionary:
 ## (no need for scene node access) are applied directly here, on PlayerData's
 ## accumulators - so they're active immediately and readable everywhere we
 ## already read GameBalance constants (harvest_forest above,
-## _reveal_around/_on_annex_pressed in game_map_controller.gd). EXTRA_UNIT
+## reveal_around() in game_map_controller.gd). EXTRA_UNIT
 ## and the retroactive MP bonus on existing units DO need scene nodes, which
 ## GameManager deliberately doesn't know about (same as MP for annexation) -
-## those are applied by game_map_controller._on_skill_unlocked() in reaction
-## to the SkillTreePanel.skill_unlocked signal, using the `effect_type`
-## returned here.
+## those are applied by game_map_controller.apply_skill_to_units(), which
+## PlayerActions calls right after a successful unlock.
 func unlock_skill(player_id: int, skill: SkillData) -> Dictionary:
 	var player = get_player(player_id)
 	if player == null or skill == null:

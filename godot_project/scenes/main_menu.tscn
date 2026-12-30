@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://cmainmenu0001"]
+[gd_scene load_steps=10 format=3 uid="uid://cmainmenu0001"]
 
 [ext_resource type="Script" path="res://scenes/main_menu.gd" id="1"]
 [ext_resource type="Theme" path="res://theme/ui_theme.tres" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/ui/exit.svg" id="6"]
 [ext_resource type="Texture2D" path="res://assets/icons/ui/settings.svg" id="7"]
 [ext_resource type="PackedScene" path="res://scenes/settings_panel.tscn" id="8"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/online.svg" id="9"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -60,6 +61,13 @@ size_flags_horizontal = 0
 theme_type_variation = &"BigGreenButton"
 text = "Nowa gra"
 icon = ExtResource("4")
+
+[node name="OnlineButton" type="Button" parent="Menu"]
+custom_minimum_size = Vector2(350, 62)
+size_flags_horizontal = 0
+theme_type_variation = &"BigButton"
+text = "Gra online"
+icon = ExtResource("9")
 
 [node name="LoadGameButton" type="Button" parent="Menu"]
 custom_minimum_size = Vector2(350, 62)

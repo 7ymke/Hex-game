@@ -38,7 +38,7 @@ extends Resource
 ## applied directly by GameManager.unlock_skill(). Effects that DO need
 ## access to the scene (a new Unit node, a retroactive MP bonus on existing
 ## units) are instead applied by
-## game_map_controller._on_skill_unlocked() - see SkillData.EffectType.
+## game_map_controller.apply_skill_to_units() - see SkillData.EffectType.
 @export var unlocked_skills: Array[String] = []
 @export var movement_points_bonus: int = 0
 @export var vision_radius_bonus: int = 0

@@ -42,7 +42,8 @@ extends CanvasLayer
 ##   węzeł, którego okienko właśnie pokazał hover, od razu by je zamykał).
 
 signal closed
-signal skill_unlocked(skill: SkillData)
+## "Odblokuj" - zakup wykonuje game_map_controller._request().
+signal unlock_requested(skill: SkillData)
 
 const DOT_SIZE = SkillNodeDot.NODE_SIZE
 ## Odstęp środków węzłów od krawędzi `graph_area` - tyle, żeby zmieścił się
@@ -294,7 +295,9 @@ func _position_popup_near(dot: SkillNodeDot) -> void:
 func _on_popup_unlock_pressed() -> void:
 	if _shown_skill == null:
 		return
-	var result = GameManager.unlock_skill(_current_player.player_id, _shown_skill)
-	if result["success"]:
-		skill_unlocked.emit(_shown_skill)
-	_refresh()
+	unlock_requested.emit(_shown_skill)
+
+
+func refresh() -> void:
+	if visible:
+		_refresh()

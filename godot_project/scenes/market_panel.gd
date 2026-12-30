@@ -20,7 +20,8 @@ extends CanvasLayer
 ## instead of an error to read, matching the panel's own minimalism.
 
 signal closed
-signal traded
+## Kup/Sprzedaj - transakcję wykonuje game_map_controller._request().
+signal trade_requested(resource: HexData.ResourceType, direction: String, amount: float)
 
 ## How many of the most recent rounds the chart can show - picked by the
 ## player via `range_5_button`/`range_15_button`/`range_all_button`
@@ -79,6 +80,12 @@ func open_for_resource(resource: HexData.ResourceType, player: PlayerData) -> vo
 		visible = true
 		PanelMotion.pop_in(background)
 	_refresh()
+
+
+## Po każdej akcji gracza - ceny, limity i zapasy mogły się zmienić.
+func refresh() -> void:
+	if visible:
+		_refresh()
 
 
 func _on_close_pressed() -> void:
@@ -162,7 +169,4 @@ func _on_sell_pressed() -> void:
 
 
 func _trade(direction: String) -> void:
-	var result = MarketManager.attempt_trade(_current_player.player_id, _current_resource, direction, qty_slider.value)
-	if result["success"]:
-		traded.emit()
-	_refresh()
+	trade_requested.emit(_current_resource, direction, qty_slider.value)

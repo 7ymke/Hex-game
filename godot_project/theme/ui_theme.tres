@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=112 format=3 uid="uid://cuithemeui01"]
+[gd_resource type="Theme" load_steps=115 format=3 uid="uid://cuithemeui01"]
 
 [ext_resource type="FontVariation" path="res://theme/font_body.tres" id="1"]
 [ext_resource type="FontVariation" path="res://theme/font_bold.tres" id="2"]
@@ -1047,6 +1047,54 @@ content_margin_top = 5.0
 content_margin_right = 0.0
 content_margin_bottom = 5.0
 
+[sub_resource type="StyleBoxFlat" id="le_n"]
+bg_color = Color(0.06, 0.035, 0.015, 0.72)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.85, 0.6, 0.22)
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="le_f"]
+bg_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.839216, 0.360784, 1)
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="le_r"]
+bg_color = Color(0.06, 0.035, 0.015, 0.72)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.85, 0.6, 0.14)
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
 [sub_resource type="StyleBoxFlat" id="sep"]
 bg_color = Color(1, 0.85, 0.6, 0.16)
 corner_radius_top_left = 1
@@ -1497,5 +1545,15 @@ VScrollBar/styles/grabber_pressed = SubResource("grab_h")
 HSlider/styles/slider = SubResource("sl")
 HSlider/styles/grabber_area = SubResource("sla")
 HSlider/styles/grabber_area_highlight = SubResource("sla")
+LineEdit/styles/normal = SubResource("le_n")
+LineEdit/styles/focus = SubResource("le_f")
+LineEdit/styles/read_only = SubResource("le_r")
+LineEdit/fonts/font = ExtResource("2")
+LineEdit/font_sizes/font_size = 18
+LineEdit/colors/font_color = Color(1, 0.952941, 0.866667, 1)
+LineEdit/colors/font_uneditable_color = Color(1, 0.839216, 0.360784, 1)
+LineEdit/colors/font_placeholder_color = Color(0.890196, 0.803922, 0.658824, 0.5)
+LineEdit/colors/caret_color = Color(1, 0.839216, 0.360784, 1)
+LineEdit/colors/selection_color = Color(0.96, 0.76, 0.26, 0.35)
 HSeparator/styles/separator = SubResource("sep")
 HSeparator/constants/separation = 10

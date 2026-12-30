@@ -192,6 +192,31 @@ func get_unread_count_for_player(player_id: int) -> int:
 	return get_unread_for_player(player_id).size()
 
 
+## --- Gra online (scenes/online_session.gd) ---
+## Klient ma u siebie tylko WŁASNE powiadomienia, więc host podaje mu, ile z
+## nich już widział, zamiast indeksu we wspólnym dzienniku.
+func get_seen_count_for_player(player_id: int) -> int:
+	return get_notifications_for_player(player_id).size() - get_unread_count_for_player(player_id)
+
+
+func set_seen_count_for_player(player_id: int, count: int) -> void:
+	_last_seen_index[player_id] = count
+
+
+## Czasowe skutki wydarzeń u jednego gracza, w stałej kolejności.
+func get_effects_of(player_id: int) -> Array:
+	var result = []
+	for effect in [_pest_plague_until_round, _record_harvest_until_round, _mining_strike_until_round]:
+		result.append(effect.get(player_id, -1))
+	return result
+
+
+func set_effects_of(player_id: int, values: Array) -> void:
+	_pest_plague_until_round[player_id] = values[0]
+	_record_harvest_until_round[player_id] = values[1]
+	_mining_strike_until_round[player_id] = values[2]
+
+
 func mark_read_for_player(player_id: int) -> void:
 	_last_seen_index[player_id] = notifications.size()
 

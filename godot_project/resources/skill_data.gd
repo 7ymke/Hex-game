@@ -9,7 +9,7 @@ extends Resource
 ## can be unlocked independently, as long as the player can afford it. The
 ## effect is applied ONCE, at the moment of unlocking (a permanent bonus,
 ## not a consumable) - see GameManager.unlock_skill() and
-## game_map_controller._on_skill_unlocked() for effects that need access to
+## game_map_controller.apply_skill_to_units() for effects that need access to
 ## scene nodes (EXTRA_UNIT, retroactive MP bonus).
 
 enum EffectType {

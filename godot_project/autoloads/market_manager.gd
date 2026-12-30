@@ -40,6 +40,11 @@ var _player_trade_log: Dictionary = {}
 
 
 func _ready() -> void:
+	reset()
+
+
+func reset() -> void:
+	_player_trade_log.clear()
 	for resource in MarketBalance.RESOURCE_PARAMS:
 		price_history[resource] = [MarketBalance.RESOURCE_PARAMS[resource]["p_eq"]]
 		_eta_s[resource] = 0.0
@@ -134,6 +139,17 @@ func get_traded_this_round(player_id: int, resource: HexData.ResourceType, direc
 	var per_player: Dictionary = _player_trade_log.get(player_id, {})
 	var per_resource: Dictionary = per_player.get(resource, {})
 	return per_resource.get(direction, 0.0)
+
+
+## Everything `player_id` traded this round, and the way back in - an online
+## player's market page needs it to know how much of the limit is left
+## (scenes/online_session.gd).
+func get_trade_log(player_id: int) -> Dictionary:
+	return _player_trade_log.get(player_id, {}).duplicate(true)
+
+
+func set_trade_log(player_id: int, trade_log: Dictionary) -> void:
+	_player_trade_log[player_id] = trade_log
 
 
 ## Attempts a trade - the only place a player actually buys/sells on the

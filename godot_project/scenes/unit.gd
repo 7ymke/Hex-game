@@ -83,6 +83,7 @@ var auto_annex: bool = false
 
 var _time: float = 0.0
 var _hop: float = 0.0
+var _glide: Tween = null
 
 
 func _ready() -> void:
@@ -217,6 +218,23 @@ func animate_to_hex(hex_id: String) -> void:
 	await tween.finished
 	_hop = 0.0
 	queue_redraw()
+
+
+## Klient gry online: host już wykonał krok, tu tylko dogania go obrazek. W
+## przeciwieństwie do animate_to_hex() kolejny krok może nadejść w trakcie
+## poprzedniego - ludzik skręca wtedy od razu do nowego pola.
+func glide_to_hex(hex_id: String) -> void:
+	var hex = MapData.get_hex(hex_id)
+	if hex == null:
+		return
+	current_hex_id = hex_id
+	if _glide != null:
+		_glide.kill()
+	var target = HexGridUtils.offset_to_pixel(hex.axial_q, hex.axial_r, GameBalance.HEX_SIZE)
+	var duration = position.distance_to(target) / GameBalance.UNIT_MOVE_SPEED_PX_PER_SEC
+	_glide = create_tween()
+	_glide.tween_property(self, "position", target, duration)
+	_glide.parallel().tween_method(_set_hop, 0.0, 1.0, duration)
 
 
 ## `progress` 0..1 wzdłuż kroku -> wysokość podskoku po łuku (0 na końcach).

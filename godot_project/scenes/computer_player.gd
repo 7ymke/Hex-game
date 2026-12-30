@@ -62,9 +62,6 @@ func _answer_diplomacy() -> void:
 		if proposer == other.player_id:
 			if _player.prestige > other.prestige * GameBalance.COMPUTER_PACT_REFUSAL_MARGIN:
 				DiplomacyManager.cancel_proposal(_player.player_id, other.player_id)
-				RandomEventManager.log_notification(
-					"💔 %s odrzuca Twoją propozycję paktu." % _player.player_name, other.player_id
-				)
 			else:
 				DiplomacyManager.accept_proposal(_player.player_id, other.player_id)
 		elif (

@@ -5,6 +5,9 @@ extends Control
 ## Otwierany z scenes/main_menu.gd ("Wczytaj grę") - "Wstecz" wraca tam bez
 ## wczytywania niczego.
 ##
+## Ten sam ekran służy do wznowienia zapisu online (GameSetup.hosting_from_save)
+## - wybrana gra trafia wtedy najpierw do poczekalni.
+##
 ## Każdy wiersz to zwykły Button (jak karty miast na
 ## scenes/start_screen.gd) - kliknięcie od razu wczytuje TĘ
 ## rozgrywkę i przechodzi do scenes/main.tscn, analogicznie do "Rozpocznij
@@ -65,7 +68,7 @@ func _build_save_row(save: Dictionary) -> Button:
 	texts.add_child(subtitle)
 
 	for setup in PlayerSetup.LIST:
-		if save["player_names"].has(setup["name"]):
+		if save["human_ids"].has(setup["id"]):
 			box.add_child(GameIcons.rect(GameIcons.PAWN, 40, setup["color"].lightened(0.12)))
 	if button.disabled:
 		box.modulate.a = 0.6
@@ -77,8 +80,19 @@ func _on_save_pressed(save_id: String) -> void:
 	if data.is_empty():
 		return  # zapis zniknął/uszkodzony między odświeżeniem listy a kliknięciem
 	SaveManager.pending_load_data = data
-	get_tree().change_scene_to_file("res://scenes/main.tscn")
+	if not GameSetup.hosting_from_save:
+		get_tree().change_scene_to_file("res://scenes/main.tscn")
+		return
+	var problem = OnlineManager.host_game(UserSettings.read(OnlineManager.NICK_KEY, ""))
+	if problem != "":
+		SaveManager.pending_load_data = {}
+		OnlineManager.last_message = problem
+		get_tree().change_scene_to_file(OnlineManager.ONLINE_SCENE)
+		return
+	get_tree().change_scene_to_file(OnlineManager.LOBBY_SCENE)
 
 
 func _on_back_pressed() -> void:
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	get_tree().change_scene_to_file(
+		OnlineManager.ONLINE_SCENE if GameSetup.hosting_from_save else "res://scenes/main_menu.tscn"
+	)

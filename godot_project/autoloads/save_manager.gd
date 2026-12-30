@@ -111,11 +111,25 @@ func list_saves() -> Array[Dictionary]:
 			"saved_at_display": meta.get("saved_at_display", "?"),
 			"round_number": int(meta.get("round_number", 1)),
 			"player_names": player_names,
+			"human_ids": _human_ids(meta, player_names),
 			"compatible": int(parsed.get("version", 1)) == SAVE_VERSION,
 		})
 
 	result.sort_custom(func(a, b): return a["saved_at_unix"] > b["saved_at_unix"])
 	return result
+
+
+## Miasta prowadzone przez ludzi - po to, by pokazać ich pionki na liście.
+## Starsze zapisy miały tylko imiona ("Gracz 2"), nowe mają też identyfikatory,
+## bo w grze online imiona są dowolne.
+static func _human_ids(meta: Dictionary, player_names: Array[String]) -> Array[int]:
+	var ids: Array[int] = []
+	for setup in PlayerSetup.LIST:
+		if player_names.has(setup["name"]) and not meta.has("human_ids"):
+			ids.append(setup["id"])
+	for id in meta.get("human_ids", []):
+		ids.append(int(id))
+	return ids
 
 
 ## Zbiera cały stan gry i zapisuje go na dysk, do pliku bieżącej rozgrywki
@@ -182,8 +196,11 @@ func load_game(save_id: String) -> Dictionary:
 ## odczytać bez parsowania/interpretowania reszty pliku.
 func _gather_meta() -> Dictionary:
 	var player_names: Array[String] = []
+	var human_ids: Array[int] = []
 	for player: PlayerData in GameManager.players.values():
 		player_names.append(player.player_name)
+		if not player.is_computer:
+			human_ids.append(player.player_id)
 
 	var datetime = Time.get_datetime_dict_from_system()
 	return {
@@ -194,33 +211,63 @@ func _gather_meta() -> Dictionary:
 		],
 		"round_number": TurnManager.round_number,
 		"player_names": player_names,
+		"human_ids": human_ids,
 	}
 
 
 func _gather_players() -> Dictionary:
 	var out = {}
 	for player_id in GameManager.players:
-		var player: PlayerData = GameManager.players[player_id]
-		var resources_out = {}
-		for res_type in player.resources:
-			resources_out[str(res_type)] = player.resources[res_type]
-		out[str(player_id)] = {
-			"is_computer": player.is_computer,
-			"prestige": player.prestige,
-			"money": player.money,
-			"resources": resources_out,
-			"unlocked_city_buildings": player.unlocked_city_buildings,
-			"unlocked_skills": player.unlocked_skills,
-			"movement_points_bonus": player.movement_points_bonus,
-			"vision_radius_bonus": player.vision_radius_bonus,
-			"forest_safe_threshold_bonus": player.forest_safe_threshold_bonus,
-			"annex_cost_reduction": player.annex_cost_reduction,
-			"road_infrastructure": player.road_infrastructure,
-			"fortifications": player.fortifications,
-			"industrial_income_bonus": player.industrial_income_bonus,
-			"crisis_management": player.crisis_management,
-		}
+		out[str(player_id)] = pack_player(GameManager.players[player_id])
 	return out
+
+
+## Stan jednego gracza jako słownik - do zapisu na dysk i do wysłania mu przez
+## sieć (scenes/online_session.gd). Odwrotność: unpack_player().
+static func pack_player(player: PlayerData) -> Dictionary:
+	var resources_out = {}
+	for res_type in player.resources:
+		resources_out[str(res_type)] = player.resources[res_type]
+	return {
+		"is_computer": player.is_computer,
+		"prestige": player.prestige,
+		"money": player.money,
+		"resources": resources_out,
+		"unlocked_city_buildings": player.unlocked_city_buildings,
+		"unlocked_skills": player.unlocked_skills,
+		"movement_points_bonus": player.movement_points_bonus,
+		"vision_radius_bonus": player.vision_radius_bonus,
+		"forest_safe_threshold_bonus": player.forest_safe_threshold_bonus,
+		"annex_cost_reduction": player.annex_cost_reduction,
+		"road_infrastructure": player.road_infrastructure,
+		"fortifications": player.fortifications,
+		"industrial_income_bonus": player.industrial_income_bonus,
+		"crisis_management": player.crisis_management,
+	}
+
+
+## Liczby z JSON wracają jako float, stąd jawne int(...).
+static func unpack_player(player: PlayerData, data: Dictionary) -> void:
+	player.prestige = int(data.get("prestige", 100))
+	player.money = data.get("money", 200.0)
+	for res_type_str in data.get("resources", {}):
+		player.resources[int(res_type_str)] = data["resources"][res_type_str]
+	var unlocked_city_buildings: Array[String] = []
+	for building_name in data.get("unlocked_city_buildings", []):
+		unlocked_city_buildings.append(building_name)
+	player.unlocked_city_buildings = unlocked_city_buildings
+	var unlocked_skills: Array[String] = []
+	for skill_id in data.get("unlocked_skills", []):
+		unlocked_skills.append(skill_id)
+	player.unlocked_skills = unlocked_skills
+	player.movement_points_bonus = int(data.get("movement_points_bonus", 0))
+	player.vision_radius_bonus = int(data.get("vision_radius_bonus", 0))
+	player.forest_safe_threshold_bonus = data.get("forest_safe_threshold_bonus", 0.0)
+	player.annex_cost_reduction = int(data.get("annex_cost_reduction", 0))
+	player.road_infrastructure = data.get("road_infrastructure", false)
+	player.fortifications = data.get("fortifications", false)
+	player.industrial_income_bonus = data.get("industrial_income_bonus", 0.0)
+	player.crisis_management = data.get("crisis_management", false)
 
 
 func _gather_hexes() -> Dictionary:

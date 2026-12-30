@@ -1,18 +1,22 @@
 class_name SettingsPanel
 extends CanvasLayer
 ## Okno "Ustawienia": głośność muzyki i efektów oraz ponowne uruchomienie
-## samouczka. Wspólne dla menu głównego i gry.
+## samouczka, a w trakcie gry także wyjście do menu. Wspólne dla menu głównego
+## i gry.
 
 signal tutorial_requested
+signal leave_requested
 
 ## Szerokość panelu bocznego, o którą okno przesuwa się w lewo, żeby stać na
 ## środku mapy tak jak pozostałe okna gry (0 = środek ekranu).
 @export var sidebar_width = 0.0
+## Przyciski, które mają sens tylko w trakcie gry (samouczek, wyjście).
 @export var show_tutorial_button = false
 
 @onready var background: PanelContainer = $Background
 @onready var close_button: Button = $Background/VBox/HeaderRow/CloseButton
 @onready var tutorial_button: Button = $Background/VBox/TutorialButton
+@onready var leave_button: Button = $Background/VBox/LeaveButton
 @onready var sliders: Dictionary = {
 	AudioManager.MUSIC_BUS: $Background/VBox/MusicRow/Box/Slider,
 	AudioManager.EFFECTS_BUS: $Background/VBox/EffectsRow/Box/Slider,
@@ -23,6 +27,9 @@ signal tutorial_requested
 }
 
 
+var _leave_confirmed = false
+
+
 func _ready() -> void:
 	visible = false
 	background.offset_left -= sidebar_width / 2.0
@@ -30,6 +37,8 @@ func _ready() -> void:
 	tutorial_button.visible = show_tutorial_button
 	close_button.pressed.connect(func(): visible = false)
 	tutorial_button.pressed.connect(_on_tutorial_pressed)
+	leave_button.visible = show_tutorial_button
+	leave_button.pressed.connect(_on_leave_pressed)
 
 	var grabber = HexShape.make_texture(Vector2i(26, 23), Palette.CREAM, Palette.BORDER, 2.5)
 	for bus in sliders:
@@ -44,6 +53,8 @@ func _ready() -> void:
 
 func open() -> void:
 	visible = true
+	_leave_confirmed = false
+	leave_button.text = "Wyjdź do menu"
 	PanelMotion.pop_in(background)
 
 
@@ -66,3 +77,12 @@ func _show_value(value: float, bus: String) -> void:
 func _on_tutorial_pressed() -> void:
 	visible = false
 	tutorial_requested.emit()
+
+
+## Host zamyka grę wszystkim, więc musi kliknąć drugi raz.
+func _on_leave_pressed() -> void:
+	if OnlineManager.is_host() and not _leave_confirmed:
+		_leave_confirmed = true
+		leave_button.text = "Na pewno? Gra skończy się u wszystkich"
+		return
+	leave_requested.emit()

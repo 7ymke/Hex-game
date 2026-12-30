@@ -26,6 +26,7 @@ GameSetup="*res://autoloads/game_setup.gd"
 SaveManager="*res://autoloads/save_manager.gd"
 DiplomacyManager="*res://autoloads/diplomacy_manager.gd"
 AudioManager="*res://autoloads/audio_manager.gd"
+OnlineManager="*res://autoloads/online_manager.gd"
 
 [display]
 

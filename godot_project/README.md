@@ -12,10 +12,9 @@ mapy + ambientowa pogoda, UI skalujące się z oknem, i
 **pełna oprawa graficzna**: wyrenderowane kafelki 3D w czterech porach roku,
 prawdziwa mapa Polski z obiektami, chmury jako mgła wojny; **gracze
 komputerowi**, bonusy za obiekty na mapie, dźwięki z muzyką i samouczek.
-Gra jest w pełni grywalna samemu przeciwko komputerom albo na jednym ekranie
-(**hotseat**, do 6 graczy — pełna skala multiplayer z sekcji 7 GDD) —
-dokładnie to, co plan implementacji zakłada jako cel Faz 0-9, zanim dojdzie
-warstwa sieciowa (Faza 10).
+Grać można na trzy sposoby: samemu przeciwko komputerom, na jednym ekranie
+(**hotseat**, do 6 graczy) albo **online** (Faza 10) - każdy na swoim
+komputerze i ze swoim miastem, a rundy kończy host. Patrz "Gra online" niżej.
 
 Wszystkie liczby do tweakowania balansu (prędkość ludzika, wygląd zaznaczenia,
 punkty ruchu, progi/kary lasu i stref chronionych, koszt przejęcia
@@ -224,6 +223,47 @@ sypać błędami parsera. Trzymaj się tej konwencji w nowym kodzie.
    chronioną, odblokowanie budynku Karty Miasta) — wszystko jako czytelne
    logi w konsoli, bo w tym trybie nie ma węzłów `Unit`/kamery do klikania.
 
+## Gra online
+
+Każdy potrzebuje tej samej wersji gry. Jedna osoba ją zakłada (host), reszta
+dołącza. Gra działa na komputerze hosta, więc musi on być włączony.
+
+1. **Host**: "Gra online" → "Nowa gra" (albo "Wczytaj zapis"). W poczekalni
+   jest adres z przyciskiem "Kopiuj" - wyślij go znajomym.
+2. **Goście**: "Gra online" → wklej adres → "Dołącz".
+3. Każdy klika wolne miasto. Kto pierwszy, ten lepszy; do startu można zmienić
+   na inne wolne. Miastami, których nikt nie wziął, gra komputer.
+4. Host klika "Rozpocznij grę". Wszyscy grają jednocześnie, każdy widzi tylko
+   swoją mapę. Goście mają przycisk "Jestem gotowy", a rundę kończy **tylko
+   host** - może to zrobić także, zanim wszyscy będą gotowi.
+
+Kto straci połączenie, dołącza ponownie tym samym adresem i wraca do swojego
+miasta; do tego czasu gra nim komputer. Spóźniony gracz może wejść w trakcie
+gry i przejąć miasto komputera. Zapis powstaje tylko u hosta.
+
+**Połączenie przez internet.** Gra używa portu **TCP 24680** (gdy jest zajęty,
+bierze następny i dopisuje go do adresu). Host przy zakładaniu gry prosi router
+o otwarcie tego portu (UPnP) i zamyka go po wyjściu. Jeśli poczekalnia napisze,
+że się nie udało, zostają trzy sposoby:
+
+- ręczne przekierowanie portu TCP 24680 na komputer hosta w ustawieniach
+  routera (nie zadziała, gdy operator nie daje publicznego adresu),
+- wspólna sieć VPN, np. Tailscale albo Radmin VPN - goście wpisują adres hosta
+  z tej sieci,
+- tunel, np. `cloudflared tunnel --url http://localhost:24680` - goście wklejają
+  otrzymany adres `https://...`.
+
+Zapora systemu może przy pierwszym hostowaniu zapytać o zgodę na połączenia.
+
+**Eksport.** `export_presets.cfg` ma gotowe "Windows" i "Web" (Project →
+Export; Godot poprosi o pobranie szablonów 4.2.2). W przeglądarce można grać
+lokalnie i **dołączać** do gry online, ale nie da się jej założyć, bo strona nie
+może przyjmować połączeń. Strona pod `https://` połączy się tylko z adresem
+`https://`/`wss://`, czyli host potrzebuje wtedy tunelu. Serwer strony musi
+wysyłać nagłówki `Cross-Origin-Opener-Policy: same-origin` i
+`Cross-Origin-Embedder-Policy: require-corp` (na itch.io to opcja
+"SharedArrayBuffer support").
+
 ## Co jest w środku
 
 ```
@@ -247,7 +287,9 @@ godot_project/
 │   │                          # "Decyzje projektowe"
 │   ├── diplomacy_manager.gd  # DiplomacyManager: Pakt o nieagresji (patrz
 │   │                          # "Decyzje projektowe")
-│   └── audio_manager.gd      # AudioManager: efekty, wiatr, muzyka, głośność
+│   ├── audio_manager.gd      # AudioManager: efekty, wiatr, muzyka, głośność
+│   └── online_manager.gd     # OnlineManager: hostowanie, dołączanie, kto ma
+│                              # które miasto, adres i router (UPnP)
 ├── resources/
 │   ├── hex_data.gd              # class_name HexData (Resource)
 │   ├── building.gd               # class_name Building (Resource)
@@ -281,6 +323,11 @@ godot_project/
 │   ├── start_screen.tscn / start_screen.gd  # ekran "Kto gra?" - które miasta
 │   │                              # prowadzą ludzie, a które komputer,
 │   │                              # "Wstecz" wraca do main_menu.tscn
+│   ├── online_screen.tscn / online_screen.gd  # "Gra online": załóż / dołącz
+│   ├── online_lobby.tscn / online_lobby.gd    # poczekalnia z wyborem miast
+│   ├── online_session.gd         # OnlineSession: przesyłanie widoku gry gościom
+│   ├── player_actions.gd         # PlayerActions: jedyna droga każdej akcji
+│   │                              # gracza - lokalnego i online
 │   ├── settings_panel.tscn / settings_panel.gd  # okno "Ustawienia" (menu i gra)
 │   ├── computer_player.gd        # ComputerPlayer: cała tura gracza komputerowego
 │   ├── tutorial.gd               # Tutorial: dymki pierwszej rundy
@@ -907,6 +954,26 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
 średnio 10 km od prawdziwego miejsca, najdalej 20 km (heks ma ok. 28 km).
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
+
+- **Gra online** (na życzenie: "online grę gdzie będzie się grać oddzielnie i
+  Tury będą decydowane przez osobę która hostuje grę", każde miasto ma inną
+  osobę, "kto pierwszy ten lepszy", a lokalna gra zostaje bez zmian).
+  - **Wszystko liczy host.** Gość wysyła prośbę o akcję, a host wykonuje ją tą
+    samą funkcją, co akcje lokalne (`scenes/player_actions.gd`), po sprawdzeniu
+    argumentów i właściciela. Prośba nie zawiera numeru gracza - host bierze go
+    z połączenia - więc nie da się ruszyć cudzym miastem ani zakończyć rundy.
+  - **Gość dostaje tylko to, co widzi jego miasto** (`online_session.gd`):
+    zasoby, pieniądze i prestiż innych oraz pola pod chmurami w ogóle nie
+    opuszczają komputera hosta. Osiem razy na sekundę host liczy widok każdego
+    gościa i wysyła same różnice.
+  - **WebSocket zamiast ENet z planu**, bo tylko tak do gry może dołączyć wersja
+    w przeglądarce. W strategii turowej różnicy w opóźnieniu nie widać.
+  - **Powrót do miasta** działa dzięki losowemu żetonowi zapisanemu u gościa.
+    Po 15 sekundach ciszy host uznaje połączenie za zerwane i oddaje miasto
+    komputerowi.
+  - **"Wyjdź do menu"** w ustawieniach (nowe, także w grze lokalnej); host musi
+    potwierdzić, bo kończy grę wszystkim. Autoloady czyści
+    `GameSetup.reset_world()`, więc kolejna gra zaczyna od zera.
 
 - **Bonusy za obiekty, dźwięk, samouczek i gracze komputerowi** (na życzenie:
   "Dodaj 7, 8, 9, 5" - numery z listy propozycji - oraz "Gracze komputerowi
@@ -2585,8 +2652,9 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
 - **Dźwięki nie były odsłuchane przez człowieka przed dodaniem** - sprawdzone
   były tylko pomiarami (głośność, przesterowanie, strojenie strun, długość
   pętli). Siła graczy komputerowych też czeka na prawdziwe rozgrywki.
-- Hotseat gra na pełnych 6 graczach — multiplayer SIECIOWY (Faza 10) czeka
-  tylko na warstwę sieciową (ENet).
+- **Gra online była sprawdzana na jednym komputerze** (kilka uruchomionych gier
+  naraz i Chromium). Prawdziwy internet, otwieranie portu na routerze i tunele
+  czekają na próbę ze znajomymi.
 - **Ludzik przeciwnika widoczny tylko na odkrytym polu** (update - wcześniej
   widoczny zawsze, niezależnie od mgły). `game_map_controller._update_unit_visibility()`
   ustawia `Node2D.visible` każdego CUDZEGO ludzika wg fog_state aktywnego
@@ -2606,6 +2674,5 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
   PN) różnicuje karę prestiżową; czy surowce wymagają przetworzenia w
   budynkach przemysłowych zanim zasilą Kartę Miasta; dokładne wartości stałych
   wzoru regeneracji lasu; ostateczny warunek zwycięstwa (Faza 11).
-- **Jeszcze nie zaimplementowane**: multiplayer sieciowy (Faza 10 — ENet,
-  klient-serwer, lobby 6 graczy), warunek zwycięstwa i polish końcowy
+- **Jeszcze nie zaimplementowane**: warunek zwycięstwa i polish końcowy
   (Faza 11).

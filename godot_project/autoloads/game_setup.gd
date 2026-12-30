@@ -11,3 +11,21 @@ extends Node
 ## miasta. Pusta lista = sami ludzie (np. przy uruchomieniu main.tscn wprost w
 ## edytorze, z pominięciem ekranu startowego).
 var computer_player_ids: Array[int] = []
+
+## Gra online (autoloads/online_manager.gd): miasto osoby przy TYM komputerze.
+var own_player_id = -1
+
+## Ekran wczytywania otwarty z ekranu online: wybrany zapis ma trafić do
+## poczekalni, a nie od razu do gry na jednym komputerze.
+var hosting_from_save = false
+
+
+## Przywraca wszystkim autoloadom stan sprzed gry. Potrzebne, odkąd z gry można
+## wyjść do menu i zacząć następną bez zamykania programu.
+func reset_world() -> void:
+	MapData.load_map()
+	GameManager.players.clear()
+	TurnManager.reset()
+	MarketManager.reset()
+	RandomEventManager.load_save_state({})
+	DiplomacyManager.load_save_state({})

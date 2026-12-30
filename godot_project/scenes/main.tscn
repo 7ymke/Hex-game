@@ -666,6 +666,13 @@ icon = ExtResource("33")
 [node name="PlayerSelector" type="OptionButton" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
 tooltip_text = "Aktywny gracz"
 
+[node name="OnlineStatus" type="Label" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
+visible = false
+mouse_filter = 1
+theme_type_variation = &"Small"
+horizontal_alignment = 1
+autowrap_mode = 2
+
 [node name="EndRoundButton" type="Button" parent="UI/Root/Sidebar/Margin/SidebarVBox"]
 theme_type_variation = &"BigGreenButton"
 text = "Zakończ rundę"

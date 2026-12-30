@@ -21,6 +21,12 @@ var player_order: Array[int] = []
 var current_player_index: int = 0
 
 
+func reset() -> void:
+	round_number = 1
+	player_order = []
+	current_player_index = 0
+
+
 func setup_player_order(ids: Array[int]) -> void:
 	player_order = ids
 	current_player_index = 0

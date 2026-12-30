@@ -153,12 +153,17 @@ func accept_proposal(accepter_id: int, proposer_id: int) -> Dictionary:
 ## może to zrobić zarówno adresat (odmowa), jak i sam proponujący
 ## (anulowanie własnej, jeszcze nierozpatrzonej prośby); `_pact_key()` jest
 ## symetryczny względem kolejności argumentów, więc obie strony wołają to
-## samo tą samą parą id.
+## samo tą samą parą id. O odmowie dowiaduje się proponujący.
 func cancel_proposal(canceller_id: int, other_id: int) -> Dictionary:
 	var key = _pact_key(canceller_id, other_id)
 	if not _pending_proposals.has(key):
 		return {"success": false, "reason": "no_pending_proposal"}
+	var refused = _pending_proposals[key]["proposer_id"] == other_id
 	_pending_proposals.erase(key)
+	if refused:
+		RandomEventManager.log_notification(
+			"💔 %s odrzuca Twoją propozycję paktu." % GameManager.get_player(canceller_id).player_name, other_id
+		)
 	return {"success": true}
 
 
@@ -195,6 +200,17 @@ func get_save_state() -> Dictionary:
 		"pacts": _pacts.duplicate(true),
 		"pending_proposals": _pending_proposals.duplicate(true),
 	}
+
+
+## Tylko umowy dotyczące `player_id` - tyle wolno wiedzieć graczowi online
+## (scenes/online_session.gd). Ten sam kształt co get_save_state().
+func get_state_for(player_id: int) -> Dictionary:
+	var state = get_save_state()
+	for group in state.values():
+		for key: String in group.keys():
+			if not str(player_id) in key.split(":"):
+				group.erase(key)
+	return state
 
 
 ## Wczytanie stanu (autoloads/save_manager.gd) - odwrotność get_save_state().

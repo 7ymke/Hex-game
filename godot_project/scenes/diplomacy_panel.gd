@@ -14,20 +14,18 @@ extends CanvasLayer
 ## - **dostałeś prośbę** → "Akceptuj" (DOPIERO TERAZ pakt zaczyna
 ##   obowiązywać) / "Odrzuć".
 ## - **aktywny pakt** → "Zerwij pakt" (kara prestiżowa naliczana przez
-##   `DiplomacyManager.break_pact()`, nie tutaj - patrz `pact_broken` niżej).
+##   `DiplomacyManager.break_pact()`, nie tutaj).
 ##
 ## Ten sam wzorzec co NotificationsPanel/SkillTreePanel/MarketPanel:
 ## samodzielny CanvasLayer pod korzeniem sceny, z wyśrodkowanym `Background`.
 
 signal closed
 
-## Emitowane WYŁĄCZNIE po zerwaniu aktywnego paktu - jedyna akcja w tym
-## panelu, która faktycznie zmienia liczby widoczne w pasku górnym
-## (prestiż). Ten sam wzorzec co `MarketPanel.traded`/
-## `SkillTreePanel.skill_unlocked` - `game_map_controller.gd` nasłuchuje i
-## odświeża `_update_stats_labels()`, żeby licznik prestiżu zaktualizował
-## się OD RAZU, a nie dopiero przy następnej okazji.
-signal pact_broken
+## Kliknięty przycisk: "propose_pact" / "accept_pact" / "cancel_pact" /
+## "break_pact" i gracz, którego dotyczy. Wykonuje to
+## game_map_controller._request(), który potem odświeża też pasek górny
+## (zerwanie paktu kosztuje prestiż).
+signal pact_action_requested(action: String, other_player_id: int)
 
 @onready var background: PanelContainer = $Background
 @onready var close_button: Button = $Background/VBox/HeaderRow/CloseButton
@@ -99,20 +97,20 @@ func _build_row(other: PlayerData) -> Control:
 			row.theme_type_variation = &"InsetDone"
 			status_label.text = "Pakt obowiązuje do rundy %d" % relationship["expires_round"]
 			box.add_child(_make_button(
-				"Zerwij pakt", &"RedButton", _on_break_pressed.bind(other.player_id),
+				"Zerwij pakt", &"RedButton", _request.bind("break_pact", other.player_id),
 				"Zerwanie przed czasem: -%d prestiżu." % GameBalance.NON_AGGRESSION_PACT_BREAK_PENALTY
 			))
 		"sent":
 			status_label.text = "Prośba wysłana, czeka na odpowiedź"
-			box.add_child(_make_button("Anuluj prośbę", &"Button", _on_cancel_pressed.bind(other.player_id)))
+			box.add_child(_make_button("Anuluj prośbę", &"Button", _request.bind("cancel_pact", other.player_id)))
 		"received":
 			status_label.text = "Proponuje Ci pakt o nieagresji"
-			box.add_child(_make_button("Akceptuj", &"GreenButton", _on_accept_pressed.bind(other.player_id)))
-			box.add_child(_make_button("Odrzuć", &"RedButton", _on_cancel_pressed.bind(other.player_id)))
+			box.add_child(_make_button("Akceptuj", &"GreenButton", _request.bind("accept_pact", other.player_id)))
+			box.add_child(_make_button("Odrzuć", &"RedButton", _request.bind("cancel_pact", other.player_id)))
 		_:
 			status_label.text = "Brak paktu"
 			box.add_child(_make_button(
-				"Zaproponuj pakt", &"Button", _on_propose_pressed.bind(other.player_id),
+				"Zaproponuj pakt", &"Button", _request.bind("propose_pact", other.player_id),
 				"Trwa %d rund od akceptacji, bez kosztu wysłania." % GameBalance.NON_AGGRESSION_PACT_DURATION_ROUNDS
 			))
 
@@ -129,22 +127,10 @@ func _make_button(text: String, variation: StringName, callback: Callable, toolt
 	return button
 
 
-func _on_propose_pressed(other_player_id: int) -> void:
-	DiplomacyManager.send_proposal(_viewing_player_id, other_player_id)
-	_refresh()
+func _request(action: String, other_player_id: int) -> void:
+	pact_action_requested.emit(action, other_player_id)
 
 
-func _on_accept_pressed(other_player_id: int) -> void:
-	DiplomacyManager.accept_proposal(_viewing_player_id, other_player_id)
-	_refresh()
-
-
-func _on_cancel_pressed(other_player_id: int) -> void:
-	DiplomacyManager.cancel_proposal(_viewing_player_id, other_player_id)
-	_refresh()
-
-
-func _on_break_pressed(other_player_id: int) -> void:
-	DiplomacyManager.break_pact(_viewing_player_id, other_player_id)
-	pact_broken.emit()
-	_refresh()
+func refresh() -> void:
+	if visible:
+		_refresh()
