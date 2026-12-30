@@ -111,6 +111,16 @@ func _process(delta: float) -> void:
 		_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
+## Maska mgły (1 = zakryte) i obszar mapy, który obejmuje - dla światła
+## słonecznego, które nad mgłą wygląda inaczej (ui/sunlight.gdshader).
+func mask_texture() -> Texture2D:
+	return _viewport.get_texture()
+
+
+func mask_area() -> Rect2:
+	return _mask_rect
+
+
 ## Jak bardzo punkt mapy jest wolny od mgły: 1 = czysto, 0 = pod chmurami.
 ## Liczy to samo co maska (te same plamy odkrytych pól), tylko dla jednego
 ## punktu i bez strzępienia szumem - do efektów, które mają się nie pokazywać

@@ -440,7 +440,7 @@ godot_project/
 │   ├── menu_background.gd       # tło ekranów przed grą
 │   ├── tile_atlas.gd            # GENEROWANY przez tools/art/pack.py
 │   ├── *.gdshader               # podłoże mapy, kołysanie drzew, mgła wojny,
-│   │                             # cienie chmur
+│   │                             # cienie chmur i promienie słońca
 │   └── ambient_weather_view.gd  # class_name AmbientWeatherView - ręcznie
 │                                 # rysowane cząsteczki (śnieg/żar/liście)
 ├── assets/
@@ -1022,6 +1022,21 @@ brzegu, a w grze tuż przy nim, żeby dało się do niej dopłynąć.
 - granice państw: Natural Earth (domena publiczna).
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
+
+- **Promienie słońca** (na życzenie: "dodać efekty tak jakby było światło
+  słoneczne? takie promienie"). Złote snopy światła wpadają między chmury i powoli
+  przesuwają się nad mapą.
+  - **Jedna warstwa na cienie chmur i promienie** (`ui/sunlight.gdshader`, dawniej
+    `cloud_shadows.gdshader`): alfa przyciemnia, kolor dodaje światło
+    (`blend_premul_alpha`), więc nie doszła kolejna pełnoekranowa warstwa.
+  - **Kierunek z północnego zachodu**, bo tak padają cienie zapieczone w modelach.
+    Słońce "wisi" daleko za rogiem planszy (`SUN_DISTANCE`), stąd lekki wachlarz.
+    Promienie są przypięte do mapy, a nie do kamery, tak jak liście i wiatr.
+  - **Pora roku zmienia światło** (`HexMapView.SUNLIGHT`): latem najmocniejsze,
+    jesienią pomarańczowe, zimą blade.
+  - **Nad mgłą wojny zostaje tylko słaba, prawie biała poświata.** Ostre snopy
+    wyglądały na jasnych chmurach jak deszcz. Podpisy, pionki i panele są nad
+    światłem, więc zostają czytelne.
 
 - **Mapa z prawdziwymi krainami i najważniejszymi kopalniami** (na życzenie:
   "trzeba ulepszyć mapę" z linkami do regionów geograficznych i listy parków

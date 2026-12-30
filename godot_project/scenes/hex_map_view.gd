@@ -21,6 +21,7 @@ extends Node2D
 ##   their contents are only rebuilt when the game state changes,
 ## - `SheepView` (child): the sheep wandering on the pastures,
 ## - `FogOfWarView` (child): the drifting mist over everything unexplored,
+## - sunlight (child, ui/sunlight.gdshader): cloud shadows and sunbeams,
 ## - `HexMapOverlay` (child, scenes/hex_map_overlay.gd): selection, hover,
 ##   routes, fire, labels - animated, redrawn every frame.
 
@@ -80,6 +81,18 @@ const UNEXPLORED_COLOR = Color(0.70, 0.74, 0.78)
 const SEEN_TINT = Color(0.60, 0.63, 0.70)
 const FIRE_TINT = Color(1.0, 0.68, 0.55)
 
+## Sunbeams: from the north-west, the way the shadows baked into the models
+## fall. The sun hangs far outside the board, so the beams fan out only a little.
+const SUN_DIRECTION = Vector2(0.55, 0.83)
+const SUN_DISTANCE = 3200.0
+## r, g, b = color of the beams, a = their strength.
+const SUNLIGHT = {
+	GameBalance.Season.SPRING: Color(1.0, 0.90, 0.62, 0.40),
+	GameBalance.Season.SUMMER: Color(1.0, 0.86, 0.53, 0.45),
+	GameBalance.Season.AUTUMN: Color(1.0, 0.76, 0.44, 0.42),
+	GameBalance.Season.WINTER: Color(1.0, 0.88, 0.66, 0.34),
+}
+
 ## Territory borders: drawn only where two territories meet, slightly inside
 ## the hex edge, so neighboring players' lines run side by side.
 const BORDER_INSET = 0.075
@@ -102,6 +115,7 @@ var _terrain: TerrainView
 var _props: TerrainProps
 var _props_layer: Node2D
 var _borders_layer: Node2D
+var _sunlight: ShaderMaterial
 
 
 ## The mist layer - also asked by the weather where it may draw particles.
@@ -133,19 +147,20 @@ func _ready() -> void:
 	_borders_layer.draw.connect(_draw_territories)
 	add_child(_borders_layer)
 
-	_add_cloud_shadows()
-
 	fog_view = FogOfWarView.new()
 	fog_view.map_view = self
 	add_child(fog_view)
+	_add_sunlight()
 
 	_overlay = HexMapOverlay.new()
 	_overlay.map_view = self
 	add_child(_overlay)
 
 
-## Slow, soft cloud shadows drifting over the tiles (ui/cloud_shadows.gdshader).
-func _add_cloud_shadows() -> void:
+## Soft cloud shadows drifting over the tiles and the sunbeams falling between
+## them (ui/sunlight.gdshader). The beams also cross the mist, so that they come
+## from somewhere instead of starting at its edge.
+func _add_sunlight() -> void:
 	var noise = FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.frequency = 0.012
@@ -157,16 +172,25 @@ func _add_cloud_shadows() -> void:
 	texture.generate_mipmaps = true
 	texture.noise = noise
 
-	var material_ = ShaderMaterial.new()
-	material_.shader = preload("res://ui/cloud_shadows.gdshader")
-	material_.set_shader_parameter("noise", texture)
+	var area = Rect2(BOARD_POSITION, BOARD_TEXTURE.get_size() * BOARD_SCALE)
+	var toward = SUN_DIRECTION.normalized()
+	_sunlight = ShaderMaterial.new()
+	_sunlight.shader = preload("res://ui/sunlight.gdshader")
+	_sunlight.set_shader_parameter("noise", texture)
+	_sunlight.set_shader_parameter("position", area.position)
+	_sunlight.set_shader_parameter("size", area.size)
+	_sunlight.set_shader_parameter("mask", fog_view.mask_texture())
+	_sunlight.set_shader_parameter("mask_position", fog_view.mask_area().position)
+	_sunlight.set_shader_parameter("mask_size", fog_view.mask_area().size)
+	_sunlight.set_shader_parameter("sun_direction", toward)
+	_sunlight.set_shader_parameter("sun_position", area.get_center() - toward * SUN_DISTANCE)
 
-	var clouds = ColorRect.new()
-	clouds.position = BOARD_POSITION
-	clouds.size = BOARD_TEXTURE.get_size() * BOARD_SCALE
-	clouds.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	clouds.material = material_
-	add_child(clouds)
+	var layer = ColorRect.new()
+	layer.position = area.position
+	layer.size = area.size
+	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.material = _sunlight
+	add_child(layer)
 
 
 func center_of(hex_id: String) -> Vector2:
@@ -237,8 +261,12 @@ func _draw() -> void:
 	_props_layer.queue_redraw()
 	_borders_layer.queue_redraw()
 	# In autumn, when the leaves are flying, it blows a little harder.
-	var is_autumn = TurnManager.get_current_season() == GameBalance.Season.AUTUMN
+	var season = TurnManager.get_current_season()
+	var is_autumn = season == GameBalance.Season.AUTUMN
 	_props_layer.material.set_shader_parameter("strength", 1.3 if is_autumn else 1.0)
+	var light: Color = SUNLIGHT[season]
+	_sunlight.set_shader_parameter("ray_color", Vector3(light.r, light.g, light.b))
+	_sunlight.set_shader_parameter("ray_strength", light.a)
 
 
 ## The white streaks of wind currently crossing the map (called every frame by
