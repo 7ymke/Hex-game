@@ -16,6 +16,15 @@ extends Node
 ## przechodzi przez zwykłe tunele HTTP (np. cloudflared), gdy routera nie da
 ## się przestawić.
 ##
+## Host może prowadzić grę na dwa sposoby:
+## - na SWOIM KOMPUTERZE (host_game()) - gra trwa, dopóki ma ją włączoną,
+## - na OSOBNYM SERWERZE (serve(), scripts/game_server.gd) - program bez okna i
+##   bez gracza trzyma grę cały czas, a host jest jednym z klientów. Każdy gra,
+##   kiedy chce, i ma swoje miasto także wtedy, gdy go nie ma. W obu przypadkach
+##   rundę zmienia tylko host.
+## "Host" w komentarzach poniżej to program, który liczy grę (tryb HOST);
+## osoba, która nią rządzi, to `person["host"]` i is_in_charge().
+##
 ## Miasta w poczekalni: kto pierwszy, ten lepszy. Rozstrzyga kolejność, w
 ## jakiej kliknięcia dotarły do hosta (`_seat()`). Jedna osoba = jedno miasto,
 ## a wolnymi gra komputer.
@@ -29,12 +38,15 @@ signal feedback_received(text: String, sound: String)
 signal seat_changed(player_id: int)
 ## Host: gracz prosi o wykonanie akcji (obsługuje scenes/online_session.gd).
 signal action_received(peer: int, action: String, args: Dictionary)
+## Serwer: polecenia osoby, która rządzi grą.
+signal round_end_requested
+signal new_game_requested
 
 enum Mode { OFF, HOST, CLIENT }
 
 ## Podbij przy każdej zmianie zasad, mapy albo protokołu - różne wersje gry nie
 ## mogą grać razem.
-const GAME_VERSION = 1
+const GAME_VERSION = 2
 const DEFAULT_PORT = 24680
 const PORT_ATTEMPTS = 10
 const JOIN_TIMEOUT_SEC = 12.0
@@ -43,6 +55,7 @@ const SILENCE_LIMIT_SEC = 15.0
 const NICK_MAX_LENGTH = 14
 const MAX_STATE_BYTES = 8 * 1024 * 1024
 const HOST_PEER = 1
+const NOBODY = 0  # `peer` gracza, którego miasto na serwerze czeka na jego powrót
 
 const NICK_KEY = "online_nick"
 const ADDRESS_KEY = "online_address"
@@ -55,10 +68,13 @@ const ONLINE_SCENE = "res://scenes/online_screen.tscn"
 var mode: Mode = Mode.OFF
 var in_game = false
 var port = DEFAULT_PORT
+## Gra toczy się na osobnym serwerze (wie o tym i serwer, i każdy klient).
+var on_server = false
 
-## Osoby w grze, w kolejności dołączania (host zawsze pierwszy):
-## [{"peer": int, "nick": String, "player_id": int (-1 = nie wybrał miasta),
-## "ready": bool}]. Host trzyma oryginał, pozostali dostają kopię.
+## Osoby w grze, w kolejności dołączania:
+## [{"peer": int (NOBODY = teraz nieobecny), "nick": String,
+## "player_id": int (-1 = nie wybrał miasta), "host": bool}]. Host trzyma
+## oryginał, w którym jest też "token", pozostali dostają kopię bez niego.
 var people: Array[Dictionary] = []
 
 ## Powód powrotu na ekran online (np. "Host zakończył grę"), do pokazania tam.
@@ -71,7 +87,8 @@ var upnp_status = ""
 ## Tylko host: numery klientów, które wczytały już mapę i czekają na stan gry.
 var loaded_peers: Array[int] = []
 
-var _tokens: Dictionary = {}  # peer -> token gracza
+## Klient: jest już w poczekalni.
+var _in_lobby = false
 var _city_of_token: Dictionary = {}  # token -> player_id, żeby po zerwaniu połączenia wrócić do swojego miasta
 var _last_heard: Dictionary = {}  # peer -> czas (s) ostatniej wiadomości
 var _ping_left = 0.0
@@ -85,6 +102,8 @@ func _ready() -> void:
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
 	multiplayer.connection_failed.connect(_on_connection_failed)
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	if GameServer.is_requested():
+		add_child(GameServer.new())
 
 
 func _exit_tree() -> void:
@@ -105,25 +124,47 @@ func is_client() -> bool:
 	return mode == Mode.CLIENT
 
 
+## Program bez okna i bez gracza (scripts/game_server.gd).
+func is_server() -> bool:
+	return mode == Mode.HOST and on_server
+
+
+## Czy osoba przy tym komputerze zaczyna grę i zmienia rundy.
+func is_in_charge() -> bool:
+	return me().get("host", false)
+
+
 ## --- Zakładanie i dołączanie --------------------------------------------------
 
 ## Zwraca "" albo powód, dla którego nie udało się założyć gry.
 func host_game(nick: String) -> String:
 	leave()
-	var peer = _new_peer()
-	var error = FAILED
-	for i in range(PORT_ATTEMPTS):
-		port = DEFAULT_PORT + i
-		error = peer.create_server(port)
-		if error == OK:
-			break
-	if error != OK:
+	if not _listen(DEFAULT_PORT, PORT_ATTEMPTS):
 		return "Nie udało się otworzyć portu %d na tym komputerze." % DEFAULT_PORT
-
-	_use_peer(peer, Mode.HOST)
-	people = [_new_person(HOST_PEER, _clean_nick(nick))]
+	people = [_new_person(HOST_PEER, _clean_nick(nick), "", true)]
 	_open_router_port()
 	return ""
+
+
+## Osobny serwer: to samo, ale bez osoby przy tym komputerze. Hostem zostaje
+## pierwszy, kto dołączy.
+func serve(server_port: int) -> bool:
+	leave()
+	if not _listen(server_port, 1):
+		return false
+	on_server = true
+	_open_router_port()
+	return true
+
+
+func _listen(first_port: int, attempts: int) -> bool:
+	var peer = _new_peer()
+	for i in range(attempts):
+		port = first_port + i
+		if peer.create_server(port) == OK:
+			_use_peer(peer, Mode.HOST)
+			return true
+	return false
 
 
 ## Sukces lub porażka przychodzi później: zmianą sceny na poczekalnię albo
@@ -168,11 +209,12 @@ func leave() -> void:
 		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	mode = Mode.OFF
 	in_game = false
+	on_server = false
+	_in_lobby = false
 	people = []
 	public_address = ""
 	upnp_status = ""
 	loaded_peers.clear()
-	_tokens.clear()
 	_city_of_token.clear()
 	_last_heard.clear()
 	_join_left = 0.0
@@ -194,8 +236,8 @@ func _use_peer(peer: MultiplayerPeer, new_mode: Mode) -> void:
 
 ## --- Osoby i miasta -----------------------------------------------------------
 
-func _new_person(peer: int, nick: String) -> Dictionary:
-	return {"peer": peer, "nick": nick, "player_id": -1, "ready": false}
+func _new_person(peer: int, nick: String, token: String, is_in_charge: bool) -> Dictionary:
+	return {"peer": peer, "nick": nick, "token": token, "player_id": -1, "host": is_in_charge}
 
 
 func _clean_nick(nick: String) -> String:
@@ -232,7 +274,16 @@ func me() -> Dictionary:
 
 
 func host_nick() -> String:
-	return people[0]["nick"] if not people.is_empty() else "Host"
+	for person in people:
+		if person["host"]:
+			return person["nick"]
+	return "Host"
+
+
+## Tylko host: czy ktoś przy swoim komputerze patrzy teraz na mapę tego miasta.
+func is_watched(player_id: int) -> bool:
+	var peer: int = person_in_city(player_id).get("peer", NOBODY)
+	return loaded_peers.has(peer) or (peer == HOST_PEER and not on_server)
 
 
 ## Prośba o miasto (klik w poczekalni); ponowny klik własnego miasta je zwalnia.
@@ -262,33 +313,85 @@ func _seat(peer: int, player_id: int) -> void:
 
 
 func _enter_running_game(person: Dictionary) -> void:
-	_city_of_token[_tokens[person["peer"]]] = person["player_id"]
+	_city_of_token[person["token"]] = person["player_id"]
 	seat_changed.emit(person["player_id"])
 	_start.rpc_id(person["peer"], person["player_id"])
 
 
 func _broadcast_lobby() -> void:
+	var public_people = people.duplicate(true)
+	for person in public_people:
+		person.erase("token")
 	for person in people:
-		if person["peer"] != HOST_PEER:
-			_lobby.rpc_id(person["peer"], people, in_game)
+		if _is_remote(person):
+			_lobby.rpc_id(person["peer"], public_people, in_game, on_server)
 	lobby_changed.emit()
 
 
-## Tylko host: kto nie zdążył wybrać, dostaje pierwsze wolne miasto, a resztą
-## gra komputer.
+func _is_remote(person: Dictionary) -> bool:
+	return person["peer"] != HOST_PEER and person["peer"] != NOBODY
+
+
+## Kto nie zdążył wybrać, dostaje pierwsze wolne miasto, a resztą gra komputer.
 func start_game() -> void:
+	if mode == Mode.CLIENT:
+		_command.rpc_id(HOST_PEER, "start", 0)
+		return
 	for person in people:
 		for setup in PlayerSetup.LIST:
 			if person["player_id"] == -1 and person_in_city(setup["id"]).is_empty():
 				person["player_id"] = setup["id"]
 	in_game = true
-	GameSetup.own_player_id = person_by_peer(HOST_PEER)["player_id"]
+	GameSetup.own_player_id = me().get("player_id", -1)
 	for person in people:
-		if person["peer"] != HOST_PEER:
-			_city_of_token[_tokens[person["peer"]]] = person["player_id"]
+		if _is_remote(person):
+			_city_of_token[person["token"]] = person["player_id"]
 			_start.rpc_id(person["peer"], person["player_id"])
 	_broadcast_lobby()
 	get_tree().change_scene_to_file(GAME_SCENE)
+
+
+## --- Polecenia hosta gry na serwerze --------------------------------------------
+
+## "end_round" z numerem kończonej rundy (żeby podwójny klik nie skończył
+## dwóch), "release" z numerem miasta, "new_game".
+func send_command(command: String, value: int = 0) -> void:
+	_command.rpc_id(HOST_PEER, command, value)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _command(command: String, value: int) -> void:
+	if not is_server() or not person_by_peer(multiplayer.get_remote_sender_id()).get("host", false):
+		return
+	if command == "start" and not in_game:
+		start_game()
+	elif command == "end_round" and in_game and value == TurnManager.round_number:
+		round_end_requested.emit()
+	elif command == "release" and in_game:
+		_release_city(value)
+	elif command == "new_game" and in_game:
+		new_game_requested.emit()
+
+
+## Oddaje miasto nieobecnego gracza komputerowi. Potem może je przejąć ktoś inny
+## albo ten sam gracz z innego komputera, na którym serwer go nie rozpoznaje.
+func _release_city(player_id: int) -> void:
+	var person = person_in_city(player_id)
+	if person.is_empty() or person["host"]:
+		return
+	person["player_id"] = -1
+	loaded_peers.erase(person["peer"])
+	if person["peer"] == NOBODY:
+		people.erase(person)
+	seat_changed.emit(player_id)
+	_broadcast_lobby()
+
+
+## Serwer: koniec obecnej gry, wszyscy wracają do poczekalni ze swoimi miastami.
+func back_to_lobby() -> void:
+	in_game = false
+	loaded_peers.clear()
+	_broadcast_lobby()
 
 
 ## --- Rozgrywka ----------------------------------------------------------------
@@ -299,7 +402,7 @@ func send_action(action: String, args: Dictionary) -> void:
 
 func send_feedback(player_id: int, text: String, sound: String = "") -> void:
 	var person = person_in_city(player_id)
-	if not person.is_empty() and person["peer"] != HOST_PEER:
+	if not person.is_empty() and _is_remote(person):
 		_feedback.rpc_id(person["peer"], text, sound)
 
 
@@ -313,20 +416,6 @@ func report_loaded() -> void:
 	_loaded.rpc_id(HOST_PEER)
 
 
-## "Jestem gotowy" - tylko podpowiedź dla hosta, rundę i tak kończy on.
-func set_ready(peer: int, value: bool) -> void:
-	var person = person_by_peer(peer)
-	if not person.is_empty() and person["ready"] != value:
-		person["ready"] = value
-		_broadcast_lobby()
-
-
-func clear_ready() -> void:
-	for person in people:
-		person["ready"] = false
-	_broadcast_lobby()
-
-
 ## --- Wiadomości: klient -> host -----------------------------------------------
 ## Każda pochodzi z cudzego komputera, więc host niczego w niej nie zakłada.
 
@@ -338,21 +427,41 @@ func _hello(version: int, nick: String, token: String) -> void:
 	if version != GAME_VERSION:
 		_reject(peer, "Host ma inną wersję gry. Pobierzcie tę samą.")
 		return
+	token = token.left(64)
+	_last_heard[peer] = _now()
+	if on_server and _resume(peer, token):
+		return
 	if people.size() >= PlayerSetup.LIST.size():
 		_reject(peer, "Wszystkie miasta są już zajęte.")
 		return
-	var person = _new_person(peer, _unique_nick(_clean_nick(nick)))
-	people.append(person)
-	_tokens[peer] = token.left(64)
-	_last_heard[peer] = _now()
+	var is_first_on_server = on_server and not people.any(func(person): return person["host"])
+	people.append(_new_person(peer, _unique_nick(_clean_nick(nick)), token, is_first_on_server))
 	# Powrót po zerwaniu połączenia: od razu do swojego miasta.
 	if not _return_to_own_city(peer):
 		_broadcast_lobby()
 
 
+## Serwer: miejsce nieobecnego gracza cały czas na niego czeka. Nowe połączenie
+## zastępuje poprzednie, gdyby tamto jeszcze wisiało (np. druga karta).
+func _resume(peer: int, token: String) -> bool:
+	for person in people:
+		if token == "" or person["token"] != token:
+			continue
+		var old_peer: int = person["peer"]
+		person["peer"] = peer
+		if old_peer != NOBODY:
+			loaded_peers.erase(old_peer)
+			_reject(old_peer, "Ta gra została otwarta w innym oknie.")
+		if in_game and person["player_id"] != -1:
+			_start.rpc_id(peer, person["player_id"])
+		_broadcast_lobby()
+		return true
+	return false
+
+
 func _return_to_own_city(peer: int) -> bool:
-	var old_city: int = _city_of_token.get(_tokens.get(peer, ""), -1)
-	if not in_game or old_city == -1 or not person_in_city(old_city).is_empty():
+	var old_city: int = _city_of_token.get(person_by_peer(peer).get("token", ""), -1)
+	if on_server or not in_game or old_city == -1 or not person_in_city(old_city).is_empty():
 		return false
 	_seat(peer, old_city)
 	return true
@@ -393,12 +502,13 @@ func _rejected(reason: String) -> void:
 
 
 @rpc("authority", "call_remote", "reliable")
-func _lobby(new_people: Array, game_running: bool) -> void:
-	var first = people.is_empty()
+func _lobby(new_people: Array, game_running: bool, dedicated: bool) -> void:
 	people.assign(new_people)
 	in_game = game_running
+	on_server = dedicated
 	_join_left = 0.0
-	if first and me()["player_id"] == -1:
+	if not _in_lobby and (not in_game or me()["player_id"] == -1):
+		_in_lobby = true
 		get_tree().change_scene_to_file(LOBBY_SCENE)
 	lobby_changed.emit()
 
@@ -407,6 +517,7 @@ func _lobby(new_people: Array, game_running: bool) -> void:
 func _start(player_id: int) -> void:
 	_join_left = 0.0
 	in_game = true
+	_in_lobby = false
 	GameSetup.own_player_id = player_id
 	get_tree().change_scene_to_file(GAME_SCENE)
 
@@ -443,7 +554,7 @@ func _process(delta: float) -> void:
 	if _join_left > 0.0:
 		_join_left -= delta
 		if _join_left <= 0.0:
-			_fail_join("Host nie odpowiada. Sprawdź adres i czy jego gra jest włączona.")
+			_fail_join("Nikt nie odpowiada. Sprawdź adres i czy gra hosta albo serwer jest włączony.")
 			return
 	_ping_left -= delta
 	if _ping_left > 0.0:
@@ -475,14 +586,17 @@ func _own_token() -> String:
 
 
 func _on_connection_failed() -> void:
-	_fail_join("Nie udało się połączyć. Sprawdź adres i czy gra hosta jest włączona.")
+	_fail_join("Nie udało się połączyć. Sprawdź adres i czy gra hosta albo serwer jest włączony.")
 
 
 func _on_server_disconnected() -> void:
 	if people.is_empty():
 		_on_connection_failed()
 		return
-	_fail_join("Utracono połączenie z hostem. Jeśli gra trwa dalej, dołącz ponownie, a wrócisz do swojego miasta.")
+	_fail_join(
+		"Utracono połączenie z serwerem. Dołącz ponownie, a wrócisz do swojego miasta." if on_server
+		else "Utracono połączenie z hostem. Jeśli gra trwa dalej, dołącz ponownie, a wrócisz do swojego miasta."
+	)
 
 
 ## Przerywa dołączanie albo trwającą grę i wraca na ekran online z wyjaśnieniem.
@@ -501,9 +615,12 @@ func _on_peer_disconnected(peer: int) -> void:
 	if mode != Mode.HOST:
 		return
 	loaded_peers.erase(peer)
-	_tokens.erase(peer)
 	var person = person_by_peer(peer)
 	if person.is_empty():
+		return
+	if on_server and (person["player_id"] != -1 or person["host"]):
+		person["peer"] = NOBODY  # miasto zostaje jego
+		_broadcast_lobby()
 		return
 	people.erase(person)
 	if in_game and person["player_id"] != -1:

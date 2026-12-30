@@ -99,9 +99,9 @@ func _make_steps() -> Array[Dictionary]:
 			"target": func(): return _control_rect(_map.skill_tree_button),
 		},
 		{
-			"title": "Zakończ rundę" if not OnlineManager.is_client() else "Koniec rundy",
-			"text": "Gdy skończą się punkty ruchu, kliknij \"Jestem gotowy\". Rundę kończy host, a wtedy budynki dają surowce i ludzik odpoczywa. Powodzenia!" if OnlineManager.is_client() else "Gdy skończą się punkty ruchu, zakończ rundę. Pozostali zrobią swoje ruchy, budynki dadzą surowce, a ludzik odpocznie. Powodzenia!",
-			"target": func(): return _control_rect(_map.end_round_button),
+			"title": "Zakończ rundę" if not _is_guest() else "Koniec rundy",
+			"text": "Gdy skończą się punkty ruchu, poczekaj na następną rundę - zmienia ją host. Budynki dadzą wtedy surowce, a ludzik odpocznie. Powodzenia!" if _is_guest() else "Gdy skończą się punkty ruchu, zakończ rundę. Pozostali zrobią swoje ruchy, budynki dadzą surowce, a ludzik odpocznie. Powodzenia!",
+			"target": func(): return _control_rect(_map.online_status if _is_guest() else _map.end_round_button),
 			"done": func(): return TurnManager.round_number > 1,
 			"last": true,
 		},
@@ -141,6 +141,11 @@ func _finish() -> void:
 	UserSettings.write(SEEN_KEY, true)
 	set_process(false)
 	queue_free()
+
+
+## Gra online, w której rundę zmienia ktoś inny.
+func _is_guest() -> bool:
+	return OnlineManager.is_online() and not OnlineManager.is_in_charge()
 
 
 ## --- Co wskazujemy ----------------------------------------------------------

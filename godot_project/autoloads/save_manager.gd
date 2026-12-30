@@ -155,13 +155,22 @@ func save_game() -> bool:
 		"diplomacy": DiplomacyManager.get_save_state(),
 	}
 
-	var file = FileAccess.open(_save_path(current_save_id), FileAccess.WRITE)
-	if file == null:
-		push_error("SaveManager: nie udało się otworzyć %s do zapisu." % _save_path(current_save_id))
+	if not write_safely(_save_path(current_save_id), JSON.stringify(data, "\t")):
+		push_error("SaveManager: nie udało się zapisać %s." % _save_path(current_save_id))
 		return false
-	file.store_string(JSON.stringify(data, "\t"))
-	file.close()
 	return true
+
+
+## Zapis obok i podmiana na końcu: przerwany w połowie (zamknięcie programu,
+## restart serwera) zostawia poprzednią wersję pliku, a nie uszkodzoną.
+static func write_safely(path: String, text: String) -> bool:
+	var file = FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(text)
+	var error = file.get_error()
+	file.close()
+	return error == OK and DirAccess.rename_absolute(path + ".tmp", path) == OK
 
 
 ## Zwraca surowy, sparsowany zapis o podanym `save_id` (JSON -> Dictionary,
@@ -303,5 +312,7 @@ func _gather_units() -> Array:
 			"movement_points_max": unit.movement_points_max,
 			"movement_points_current": unit.movement_points_current,
 			"auto_annex": unit.auto_annex,
+			"route_destination": unit.route_destination,
+			"queued_route": unit.queued_route,
 		})
 	return out

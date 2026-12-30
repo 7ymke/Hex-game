@@ -167,7 +167,7 @@ const PLAYER_SETUP = PlayerSetup.LIST
 @onready var harvest_value_label: Label = $UI/Root/Sidebar/Margin/SidebarVBox/HarvestBlock/HarvestVBox/HTitleRow/HarvestValueLabel
 @onready var harvest_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/HarvestBlock/HarvestVBox/HarvestButton
 @onready var player_selector: OptionButton = $UI/Root/Sidebar/Margin/SidebarVBox/PlayerSelector
-## Gra online: kto jeszcze gra, a kto jest gotowy na koniec rundy.
+## Gra online: kto jest teraz w grze i kto zmienia rundę.
 @onready var online_status: Label = $UI/Root/Sidebar/Margin/SidebarVBox/OnlineStatus
 @onready var end_round_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/EndRoundButton
 
@@ -286,11 +286,13 @@ func _ready() -> void:
 	settings_button.pressed.connect(settings_panel.open)
 	settings_panel.tutorial_requested.connect(_start_tutorial)
 	settings_panel.leave_requested.connect(_on_leave_requested)
+	settings_panel.new_game_requested.connect(func(): OnlineManager.send_command("new_game"))
 	player_selector.item_selected.connect(_on_player_selected)
 	end_round_button.pressed.connect(_on_end_round_pressed)
 	skill_tree_panel.unlock_requested.connect(func(skill): _request("skill", {"id": skill.skill_id}))
 	market_panel.trade_requested.connect(_on_trade_requested)
 	market_panel.closed.connect(_on_market_closed)
+	diplomacy_panel.release_requested.connect(func(other_id): OnlineManager.send_command("release", other_id))
 	diplomacy_panel.pact_action_requested.connect(func(action, other_id): _request(action, {"player": other_id}))
 	RandomEventManager.notification_added.connect(_on_notification_added)
 
@@ -313,6 +315,8 @@ func _ready() -> void:
 		# W grze online przy tym komputerze siedzi tylko jedna osoba.
 		if p.player_id == GameSetup.own_player_id if OnlineManager.is_online() else not p.is_computer:
 			player_ids.append(p.player_id)
+	if OnlineManager.is_server():
+		player_ids = [players[0].player_id]  # nikt tu nie siedzi, ale ekran musi być czyjś
 	TurnManager.setup_player_order(player_ids)
 
 	# Wczytana gra: setup_player_order() powyżej zawsze aktywuje
@@ -337,7 +341,7 @@ func _ready() -> void:
 	AudioManager.set_wind(true)
 	if OnlineManager.is_host():
 		add_child(online_session)
-	if TurnManager.round_number == 1 and save_data.is_empty() and not UserSettings.read(Tutorial.SEEN_KEY, false):
+	if TurnManager.round_number == 1 and save_data.is_empty() and not OnlineManager.is_server() and not UserSettings.read(Tutorial.SEEN_KEY, false):
 		_start_tutorial()
 
 
@@ -462,6 +466,8 @@ func _load_saved_game(data: Dictionary) -> void:
 		unit.movement_points_max = int(saved_unit.get("movement_points_max", GameBalance.UNIT_MOVEMENT_POINTS_MAX))
 		unit.movement_points_current = int(saved_unit.get("movement_points_current", unit.movement_points_max))
 		unit.auto_annex = saved_unit.get("auto_annex", false)
+		unit.route_destination = saved_unit.get("route_destination", "")
+		unit.queued_route.assign(saved_unit.get("queued_route", []))
 
 		if not player_units.has(player_id):
 			player_units[player_id] = []
@@ -932,7 +938,7 @@ func advance_queued_route(unit: Unit) -> void:
 
 		unit.spend_movement_points(move_cost)
 
-		var seen = unit.visible or not _is_hidden_from_viewer(next_hex)
+		var seen = not OnlineManager.is_server() and (unit.visible or not _is_hidden_from_viewer(next_hex))
 		unit.move_speed_px_per_sec = _move_speed_for(unit.player_id, seen or _is_seen_by_guests(next_hex))
 		if seen:
 			AudioManager.play("step")
@@ -983,7 +989,7 @@ func advance_queued_route(unit: Unit) -> void:
 func tell(player_id: int, text: String) -> void:
 	if GameManager.get_player(player_id).is_computer:
 		return
-	if OnlineManager.is_online() and player_id != active_player.player_id:
+	if OnlineManager.is_server() or (OnlineManager.is_online() and player_id != active_player.player_id):
 		OnlineManager.send_feedback(player_id, text)
 	else:
 		info_label.text = text
@@ -1004,7 +1010,7 @@ func _is_hidden_from_viewer(hex: HexData) -> bool:
 ## Gra online: ruch, którego nie widzi host, może widzieć ktoś inny.
 func _is_seen_by_guests(hex: HexData) -> bool:
 	return OnlineManager.is_online() and players.any(
-		func(player): return not player.is_computer and hex.get_fog_state(player.player_id) != HexData.FogState.UNEXPLORED
+		func(player): return OnlineManager.is_watched(player.player_id) and hex.get_fog_state(player.player_id) != HexData.FogState.UNEXPLORED
 	)
 
 
@@ -1400,6 +1406,8 @@ func _update_info_badge() -> void:
 ## kliknięciu Zakończ rundę lub zmianie gracza powinno wyskakiwać okienko
 ## jeśli jakiś event cie dotyczy").
 func _maybe_popup_notifications() -> void:
+	if OnlineManager.is_server():
+		return  # nikt ich tu nie przeczyta, a zostałyby oznaczone jako przeczytane
 	_update_info_badge()
 	if RandomEventManager.get_unread_count_for_player(active_player.player_id) > 0:
 		AudioManager.play("notify")
@@ -1580,38 +1588,39 @@ func _on_player_selected(index: int) -> void:
 ## First every computer player makes its moves, then the round is resolved
 ## for everybody at once.
 ##
-## Online only the host ends rounds. For everyone else the same button says
-## "I'm ready", so the host knows when nobody is still moving.
+## Online only the host ends rounds, and nobody has to report being done first.
+## When the game lives on a separate server, the host's click travels there.
 func _on_end_round_pressed() -> void:
 	if OnlineManager.is_client():
-		_request("ready", {"on": not OnlineManager.me()["ready"]})
-		return
+		OnlineManager.send_command("end_round", TurnManager.round_number)
+	else:
+		end_round()
+
+
+func end_round() -> void:
 	if _round_in_progress:
 		return
-	_round_in_progress = true
-	end_round_button.disabled = true
+	set_resolving_round(true)
 	player_selector.disabled = true
 	await _play_computer_turns()
 	AudioManager.play("round_end")
 	TurnManager.end_round()  # does NOT change which player is in control
-	if OnlineManager.is_host():
-		OnlineManager.clear_ready()
-	end_round_button.disabled = false
 	player_selector.disabled = false
-	_round_in_progress = false
+	set_resolving_round(false)
 
 
 func is_resolving_round() -> bool:
 	return _round_in_progress
 
 
-## --- Gość w grze online (wołane przez scenes/online_session.gd) ---
-
 func set_resolving_round(value: bool) -> void:
 	_round_in_progress = value
-	if value:
-		info_label.text = "%s kończy rundę. Ruszają się komputery..." % OnlineManager.host_nick()
+	end_round_button.disabled = value
+	if value and OnlineManager.is_client():
+		info_label.text = "Runda się kończy. Ruszają się komputery..."
 
+
+## --- Gość w grze online (wołane przez scenes/online_session.gd) ---
 
 ## Odpowiednik _on_round_ended() po stronie gościa: runda jest już rozliczona,
 ## zostaje ją pokazać.
@@ -1622,12 +1631,10 @@ func show_new_round() -> void:
 	_maybe_popup_notifications()
 
 
-func show_online_status(text: String, is_ready: bool) -> void:
+func show_online_status(text: String) -> void:
 	online_status.visible = true
 	online_status.text = text
-	if OnlineManager.is_client():
-		end_round_button.text = "Czekasz na resztę" if is_ready else "Jestem gotowy"
-		end_round_button.theme_type_variation = &"BigButton" if is_ready else &"BigGreenButton"
+	end_round_button.visible = OnlineManager.is_in_charge()
 
 
 func _new_round_text() -> String:

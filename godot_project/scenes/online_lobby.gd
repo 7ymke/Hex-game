@@ -1,7 +1,8 @@
 extends Control
 ## Poczekalnia gry online: karty miast, które bierze ten, kto pierwszy kliknie
 ## (o kolejności rozstrzyga host - OnlineManager._seat()), lista osób, a u
-## hosta także adres do wysłania znajomym i przycisk startu.
+## hosta także adres do wysłania znajomym i przycisk startu. Host jest przy
+## tym komputerze albo łączy się z osobnym serwerem jak wszyscy.
 ##
 ## Służy też do dołączania do TRWAJĄCEJ gry: wolne są wtedy miasta, którymi
 ## gra komputer, a wybór od razu przenosi na mapę.
@@ -32,7 +33,6 @@ func _ready() -> void:
 	copy_button.pressed.connect(_on_copy_pressed)
 	OnlineManager.lobby_changed.connect(_refresh)
 	OnlineManager.address_changed.connect(_refresh_address)
-	address_box.visible = OnlineManager.is_host()
 	_refresh()
 	_refresh_address()
 
@@ -61,11 +61,18 @@ func _refresh() -> void:
 
 	var names: Array[String] = []
 	for person in OnlineManager.people:
-		names.append(person["nick"] + ("" if person["player_id"] != -1 else " (wybiera)"))
+		var note = ""
+		if person["peer"] == OnlineManager.NOBODY:
+			note = " (wróci później)"
+		elif person["player_id"] == -1:
+			note = " (wybiera)"
+		names.append(person["nick"] + note)
 	people_label.text = "W grze: " + ", ".join(names)
 
-	start_button.disabled = not OnlineManager.is_host()
-	if OnlineManager.is_host():
+	var is_starting = OnlineManager.is_in_charge() and not OnlineManager.in_game
+	start_button.disabled = not is_starting
+	address_box.visible = is_starting
+	if is_starting:
 		title_label.text = "Twoja gra online"
 		var undecided = OnlineManager.people.filter(func(person): return person["player_id"] == -1).size()
 		start_button.text = "Rozpocznij grę"
@@ -77,9 +84,15 @@ func _refresh() -> void:
 	else:
 		title_label.text = "Gra online"
 		start_button.text = "Grę rozpocznie %s" % OnlineManager.host_nick()
+	if OnlineManager.on_server and not OnlineManager.in_game:
+		subtitle_label.text = "Kliknij wolne miasto, żeby je zająć. Serwer je zapamięta, więc możesz wyjść i wrócić później."
 
 
 func _refresh_address() -> void:
+	if OnlineManager.on_server:
+		address_label.text = UserSettings.read(OnlineManager.ADDRESS_KEY, "")
+		address_note.text = "To adres Waszego serwera. Wyślij go znajomym."
+		return
 	if not OnlineManager.is_host():
 		return
 	var local = OnlineManager.local_addresses()

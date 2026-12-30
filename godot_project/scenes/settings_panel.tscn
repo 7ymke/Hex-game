@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://csettingspan01"]
+[gd_scene load_steps=10 format=3 uid="uid://csettingspan01"]
 
 [ext_resource type="Script" path="res://scenes/settings_panel.gd" id="1"]
 [ext_resource type="Theme" path="res://theme/ui_theme.tres" id="2"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/ui/sound.svg" id="6"]
 [ext_resource type="Texture2D" path="res://assets/icons/ui/help.svg" id="7"]
 [ext_resource type="Texture2D" path="res://assets/icons/ui/exit.svg" id="8"]
+[ext_resource type="Texture2D" path="res://assets/icons/ui/play.svg" id="9"]
 
 [node name="SettingsPanel" type="CanvasLayer"]
 layer = 16
@@ -113,6 +114,11 @@ horizontal_alignment = 2
 [node name="TutorialButton" type="Button" parent="Background/VBox"]
 text = "Pokaż samouczek"
 icon = ExtResource("7")
+
+[node name="NewGameButton" type="Button" parent="Background/VBox"]
+visible = false
+text = "Zacznij nową grę na serwerze"
+icon = ExtResource("9")
 
 [node name="LeaveButton" type="Button" parent="Background/VBox"]
 theme_type_variation = &"RedButton"

@@ -27,6 +27,9 @@ signal closed
 ## (zerwanie paktu kosztuje prestiż).
 signal pact_action_requested(action: String, other_player_id: int)
 
+## Tylko host gry na serwerze: oddaj miasto nieobecnego gracza komputerowi.
+signal release_requested(player_id: int)
+
 @onready var background: PanelContainer = $Background
 @onready var close_button: Button = $Background/VBox/HeaderRow/CloseButton
 @onready var player_list: VBoxContainer = $Background/VBox/ScrollContainer/PlayerList
@@ -114,7 +117,24 @@ func _build_row(other: PlayerData) -> Control:
 				"Trwa %d rund od akceptacji, bez kosztu wysłania." % GameBalance.NON_AGGRESSION_PACT_DURATION_ROUNDS
 			))
 
+	if OnlineManager.on_server and OnlineManager.is_in_charge() and not other.is_computer:
+		box.add_child(_make_release_button(other))
 	return row
+
+
+## Gdy ktoś przestał grać albo zmienił komputer i serwer go nie poznaje. Dwa
+## kliknięcia, bo to odbiera miasto człowiekowi.
+func _make_release_button(other: PlayerData) -> Button:
+	var button = _make_button(
+		"Zwolnij miasto", &"RedButton", Callable(),
+		"Miastem zagra komputer, a każdy, kto dołączy, będzie mógł je przejąć. Przydaje się, gdy ktoś przestał grać albo zmienił komputer."
+	)
+	button.pressed.connect(func():
+		if button.text == "Na pewno?":
+			release_requested.emit(other.player_id)
+		button.text = "Na pewno?"
+	)
+	return button
 
 
 func _make_button(text: String, variation: StringName, callback: Callable, tooltip: String = "") -> Button:
@@ -123,7 +143,8 @@ func _make_button(text: String, variation: StringName, callback: Callable, toolt
 	button.theme_type_variation = variation
 	button.tooltip_text = tooltip
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	button.pressed.connect(callback)
+	if callback.is_valid():
+		button.pressed.connect(callback)
 	return button
 
 

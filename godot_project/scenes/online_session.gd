@@ -37,6 +37,7 @@ func _ready() -> void:
 	if OnlineManager.is_host():
 		OnlineManager.action_received.connect(_on_action_received)
 		OnlineManager.seat_changed.connect(_on_seat_changed)
+		OnlineManager.round_end_requested.connect(_map.end_round)
 	else:
 		OnlineManager.state_received.connect(_on_state_received)
 		OnlineManager.feedback_received.connect(_on_feedback_received)
@@ -120,9 +121,6 @@ func _collect_units(viewer_id: int) -> Array:
 
 func _on_action_received(peer: int, action: String, args: Dictionary) -> void:
 	var player_id: int = OnlineManager.person_by_peer(peer)["player_id"]
-	if action == "ready":
-		OnlineManager.set_ready(peer, args.get("on") == true)
-		return
 	var result = _map.perform_for(player_id, action, args)
 	_sync(peer)  # od razu, żeby gracz nie czekał na skutek własnego kliknięcia
 	if result["text"] != "" or result["sound"] != "":
@@ -130,7 +128,8 @@ func _on_action_received(peer: int, action: String, args: Dictionary) -> void:
 
 
 ## Ktoś wszedł do gry, wrócił albo wypadł: miasto przejmuje człowiek albo
-## (do czasu jego powrotu) komputer.
+## (do czasu jego powrotu) komputer. Na serwerze nieobecność niczego nie
+## zmienia, więc dzieje się to tylko przy wejściu i gdy host zwolni miasto.
 func _on_seat_changed(player_id: int) -> void:
 	var player = GameManager.get_player(player_id)
 	var person = OnlineManager.person_in_city(player_id)
@@ -140,7 +139,7 @@ func _on_seat_changed(player_id: int) -> void:
 	player.is_computer = person.is_empty()
 	player.player_name = PlayerSetup.display_name(_map.setup_of(player_id), true) if person.is_empty() else person["nick"]
 	RandomEventManager.log_notification(
-		"%s traci połączenie. Miastem %s gra teraz komputer." % [old_name, player.starting_city] if person.is_empty()
+		"%s opuszcza grę. Miastem %s gra teraz komputer." % [old_name, player.starting_city] if person.is_empty()
 		else "%s dołącza do gry i prowadzi %s." % [person["nick"], player.starting_city]
 	)
 	_map.refresh_after_action()
@@ -268,22 +267,15 @@ func _move(unit: Unit, hex_id: String) -> void:
 
 ## --- Pasek boczny -------------------------------------------------------------
 
-## Kto jest gotowy (host) albo na kogo czekamy (pozostali).
+## Kto jest teraz w grze, a u pozostałych także kto zmienia rundę.
 func _refresh_status() -> void:
 	if OnlineManager.people.is_empty():
 		return
-	var waiting: Array[String] = []
-	var guests = 0
+	var others: Array[String] = []
 	for person in OnlineManager.people:
-		if person["peer"] != OnlineManager.HOST_PEER and person["player_id"] != -1:
-			guests += 1
-			if not person["ready"]:
-				waiting.append(person["nick"])
-	if OnlineManager.is_client():
-		_map.show_online_status("Rundę kończy %s." % OnlineManager.host_nick(), OnlineManager.me().get("ready", false))
-	elif guests == 0:
-		_map.show_online_status("Nikt jeszcze nie dołączył.", false)
-	elif waiting.is_empty():
-		_map.show_online_status("Wszyscy są gotowi.", false)
-	else:
-		_map.show_online_status("Jeszcze grają: %s" % ", ".join(waiting), false)
+		if person["peer"] != OnlineManager.NOBODY and person["player_id"] != -1 and person != OnlineManager.me():
+			others.append(person["nick"])
+	var text = "Teraz grają też: %s." % ", ".join(others) if not others.is_empty() else "Nikogo innego teraz nie ma."
+	if not OnlineManager.is_in_charge():
+		text = "Rundę zmienia %s.\n%s" % [OnlineManager.host_nick(), text]
+	_map.show_online_status(text)

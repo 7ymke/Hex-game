@@ -54,11 +54,10 @@ func reset() -> void:
 
 
 ## Zapis stanu (autoloads/save_manager.gd) - tylko to, co faktycznie
-## definiuje rynek między rundami (historia cen + tło AR(1)). Presja z
-## BIEŻĄCEJ rundy (_q_buy_this_round/_q_sell_this_round) i dzienny limit
-## handlu per gracz (_player_trade_log) celowo NIE są zapisywane - to stan
-## czysto rundowy, zerowany i tak co rundę w process_round_end(), więc po
-## wczytaniu poprawnie zaczyna się od zera, tak jak na początku każdej rundy.
+## definiuje rynek między rundami (historia cen + tło AR(1)), oraz handel z
+## BIEŻĄCEJ rundy (`trades`). Zapis powstaje też w środku rundy (wyjście do
+## menu, osobny serwer), a bez tego wczytanie gry zerowałoby limity handlu.
+## Łączna presja (_q_buy/_q_sell_this_round) to po prostu suma `trades`.
 ## Klucze (HexData.ResourceType, int) zamienione na String - JSON nie ma
 ## kluczy innych niż String.
 func get_save_state() -> Dictionary:
@@ -71,7 +70,12 @@ func get_save_state() -> Dictionary:
 	var eta_d_out = {}
 	for resource in _eta_d:
 		eta_d_out[str(resource)] = _eta_d[resource]
-	return {"price_history": history_out, "eta_s": eta_s_out, "eta_d": eta_d_out}
+	var trades_out = {}
+	for player_id in _player_trade_log:
+		trades_out[str(player_id)] = {}
+		for resource in _player_trade_log[player_id]:
+			trades_out[str(player_id)][str(resource)] = _player_trade_log[player_id][resource]
+	return {"price_history": history_out, "eta_s": eta_s_out, "eta_d": eta_d_out, "trades": trades_out}
 
 
 ## Wczytanie stanu (autoloads/save_manager.gd) - odwrotność get_save_state().
@@ -89,6 +93,14 @@ func load_save_state(data: Dictionary) -> void:
 	_eta_d.clear()
 	for resource_str in data.get("eta_d", {}):
 		_eta_d[int(resource_str)] = data["eta_d"][resource_str]
+	for player_id_str in data.get("trades", {}):
+		_player_trade_log[int(player_id_str)] = {}
+		for resource_str in data["trades"][player_id_str]:
+			var resource = int(resource_str)
+			var traded: Dictionary = data["trades"][player_id_str][resource_str]
+			_player_trade_log[int(player_id_str)][resource] = traded
+			_q_buy_this_round[resource] += traded.get(DIRECTION_BUY, 0.0)
+			_q_sell_this_round[resource] += traded.get(DIRECTION_SELL, 0.0)
 
 
 ## The current mid price (P_mid) - the "fair value" the formula computes.

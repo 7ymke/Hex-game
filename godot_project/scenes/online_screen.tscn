@@ -73,7 +73,7 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(400, 66)
 theme_type_variation = &"Small"
 theme_override_font_sizes/font_size = 15
-text = "Gra działa na Twoim komputerze i to Ty kończysz rundy. Znajomi dołączają po adresie, który zobaczysz w następnym kroku."
+text = "Gra działa na Twoim komputerze i trwa, dopóki jej nie zamkniesz. Rundy zmieniasz Ty. Adres dla znajomych zobaczysz w następnym kroku."
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -105,7 +105,7 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(400, 66)
 theme_type_variation = &"Small"
 theme_override_font_sizes/font_size = 15
-text = "Wpisz albo wklej adres, który podał Ci host."
+text = "Wpisz adres od hosta albo adres Waszego serwera. Na nowym serwerze hostem zostaje ten, kto wejdzie pierwszy."
 horizontal_alignment = 1
 autowrap_mode = 2
 

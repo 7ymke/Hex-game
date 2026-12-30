@@ -225,8 +225,12 @@ sypać błędami parsera. Trzymaj się tej konwencji w nowym kodzie.
 
 ## Gra online
 
-Każdy potrzebuje tej samej wersji gry. Jedna osoba ją zakłada (host), reszta
-dołącza. Gra działa na komputerze hosta, więc musi on być włączony.
+Każdy potrzebuje tej samej wersji gry. Rundę zawsze zmienia host, bez czekania
+na czyjąkolwiek gotowość. Są dwa sposoby:
+
+- **u hosta** - gra trwa, dopóki host ma ją włączoną (kroki niżej),
+- **na osobnym serwerze** - gra trwa cały czas i każdy wchodzi, kiedy chce,
+  także gdy hosta nie ma (patrz "Osobny serwer").
 
 1. **Host**: "Gra online" → "Nowa gra" (albo "Wczytaj zapis"). W poczekalni
    jest adres z przyciskiem "Kopiuj" - wyślij go znajomym.
@@ -234,8 +238,7 @@ dołącza. Gra działa na komputerze hosta, więc musi on być włączony.
 3. Każdy klika wolne miasto. Kto pierwszy, ten lepszy; do startu można zmienić
    na inne wolne. Miastami, których nikt nie wziął, gra komputer.
 4. Host klika "Rozpocznij grę". Wszyscy grają jednocześnie, każdy widzi tylko
-   swoją mapę. Goście mają przycisk "Jestem gotowy", a rundę kończy **tylko
-   host** - może to zrobić także, zanim wszyscy będą gotowi.
+   swoją mapę. "Zakończ rundę" ma **tylko host** i klika, kiedy chce.
 
 Kto straci połączenie, dołącza ponownie tym samym adresem i wraca do swojego
 miasta; do tego czasu gra nim komputer. Spóźniony gracz może wejść w trakcie
@@ -255,10 +258,51 @@ o otwarcie tego portu (UPnP) i zamyka go po wyjściu. Jeśli poczekalnia napisze
 
 Zapora systemu może przy pierwszym hostowaniu zapytać o zgodę na połączenia.
 
+### Osobny serwer
+
+Ten sam program uruchomiony bez okna na komputerze, który działa cały czas.
+Pierwsza osoba, która dołączy, zostaje hostem - więc wejdź na niego przed
+wysłaniem adresu znajomym. Wszyscy, także host, łączą się przez "Gra online" →
+"Dołącz do gry".
+
+- Miasto nieobecnego gracza **zostaje jego** - nie gra nim komputer. Można
+  wyjść, wrócić za dwa dni i grać dalej, a zaplanowana trasa ludzika idzie w tym
+  czasie co rundę.
+- Host zmienia rundę, gdy wejdzie. Dopóki tego nie zrobi, trwa ta sama runda.
+- Host może zwolnić miasto kogoś, kto przestał grać (okno dyplomacji), i zacząć
+  na serwerze nową grę (ustawienia).
+- Serwer poznaje graczy po komputerze lub przeglądarce. Kto je zmieni, wejdzie
+  do swojego miasta po zwolnieniu go przez hosta. Gdy zmieni je host, uruchom
+  serwer raz z opcją `--new-host`: hostem zostanie następna osoba, która wejdzie.
+- Gra zapisuje się 2 sekundy po ruchu, więc restart serwera nic nie psuje.
+
+**Uruchomienie w Dockerze** (własny serwer VPS albo komputer z Linuksem), w
+głównym folderze repozytorium:
+
+```
+docker build -t polska-serwer .
+docker run -d --name polska --restart unless-stopped --init \
+    -p 24680:24680 -v polska-dane:/data polska-serwer
+docker logs polska
+```
+
+**Bez Dockera**, np. na starym komputerze w domu:
+`godot --headless --path godot_project -- --server` (najpierw raz otwórz projekt
+w edytorze) albo wyeksportowana gra: `Polska.exe --headless -- --server`. Port
+zmienia `--port=N`. Do domu trzeba wpuścić graczy z internetu tak samo, jak u
+hosta (patrz "Połączenie przez internet").
+
+**Hosting, który buduje z `Dockerfile`** potrzebuje: 512 MB pamięci (serwer
+zużywa ok. 200 MB), trwałego dysku podpiętego pod `/data` i portu 24680 (albo
+zmiennej `PORT`). Bez trwałego dysku gra zniknie przy każdym restarcie, więc
+darmowe plany, które dysku nie dają, się nie nadają. Jeśli hosting daje adres
+`https://...`, wpisujcie w grze właśnie jego.
+
 **Eksport.** `export_presets.cfg` ma gotowe "Windows" i "Web" (Project →
 Export; Godot poprosi o pobranie szablonów 4.2.2). W przeglądarce można grać
-lokalnie i **dołączać** do gry online, ale nie da się jej założyć, bo strona nie
-może przyjmować połączeń. Strona pod `https://` połączy się tylko z adresem
+lokalnie i **dołączać** do gry online, ale nie da się jej założyć u siebie, bo
+strona nie może przyjmować połączeń. Z osobnym serwerem wystarczy przeglądarka
+każdemu, także hostowi. Strona pod `https://` połączy się tylko z adresem
 `https://`/`wss://`, czyli host potrzebuje wtedy tunelu. Serwer strony musi
 wysyłać nagłówki `Cross-Origin-Opener-Policy: same-origin` i
 `Cross-Origin-Embedder-Policy: require-corp` (na itch.io to opcja
@@ -299,6 +343,8 @@ godot_project/
 │   │                              # drzewka umiejętności
 │   └── city_buildings_data.gd    # statyczne dane Karty Miasta per miasto startowe
 ├── scripts/
+│   ├── game_server.gd           # GameServer: osobny serwer gry online
+│   │                              # (`-- --server`, ../Dockerfile)
 │   ├── game_balance.gd          # WSZYSTKIE stałe balansu w jednym miejscu -
 │   │                              # tu tweakuj prędkość ludzika, MP, wygląd
 │   │                              # zaznaczenia...
@@ -954,6 +1000,22 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
 średnio 10 km od prawdziwego miejsca, najdalej 20 km (heks ma ok. 28 km).
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
+
+- **Osobny serwer i koniec gotowości** (na życzenie: "Chcę aby można było grać
+  nawet jak host w tej chwili nie hostuje (wtedy na osobnym serwerze) i nie ma
+  gotowości, lecz host po prostu zmienia rundę").
+  - **Serwer to ta sama gra** z opcją `--server` (`scripts/game_server.gd`), a nie
+    osobny program - zasady nie mogą się więc rozjechać. Host jest na nim zwykłym
+    klientem z dodatkowymi poleceniami (`OnlineManager._command()`), które serwer
+    przyjmuje tylko od niego.
+  - **Nieobecny gracz zachowuje miasto** (`peer = NOBODY`), bo przy grze na raty
+    nieobecność jest czymś normalnym. U hosta na jego komputerze bez zmian: po
+    zerwaniu połączenia miasto przejmuje komputer.
+  - **Koniec rundy ma numer.** Podwójny klik hosta nie zakończy dwóch rund.
+  - **Zapis jest teraz pełny także w środku rundy** (zaplanowane trasy, zużyty
+    limit handlu) i podmieniany w całości, więc nagłe wyłączenie nie uszkodzi
+    pliku. Dotyczy to też gry lokalnej: wcześniej wyjście i wczytanie zerowało
+    limit handlu.
 
 - **Gra online** (na życzenie: "online grę gdzie będzie się grać oddzielnie i
   Tury będą decydowane przez osobę która hostuje grę", każde miasto ma inną
@@ -2653,8 +2715,8 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
   były tylko pomiarami (głośność, przesterowanie, strojenie strun, długość
   pętli). Siła graczy komputerowych też czeka na prawdziwe rozgrywki.
 - **Gra online była sprawdzana na jednym komputerze** (kilka uruchomionych gier
-  naraz i Chromium). Prawdziwy internet, otwieranie portu na routerze i tunele
-  czekają na próbę ze znajomymi.
+  naraz, Chromium, serwer w Dockerze). Prawdziwy internet, otwieranie portu na
+  routerze, tunele i konkretne hostingi czekają na próbę.
 - **Ludzik przeciwnika widoczny tylko na odkrytym polu** (update - wcześniej
   widoczny zawsze, niezależnie od mgły). `game_map_controller._update_unit_visibility()`
   ustawia `Node2D.visible` każdego CUDZEGO ludzika wg fog_state aktywnego

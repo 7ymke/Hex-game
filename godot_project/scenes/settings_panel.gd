@@ -6,6 +6,8 @@ extends CanvasLayer
 
 signal tutorial_requested
 signal leave_requested
+## Tylko host gry na osobnym serwerze.
+signal new_game_requested
 
 ## Szerokość panelu bocznego, o którą okno przesuwa się w lewo, żeby stać na
 ## środku mapy tak jak pozostałe okna gry (0 = środek ekranu).
@@ -16,6 +18,7 @@ signal leave_requested
 @onready var background: PanelContainer = $Background
 @onready var close_button: Button = $Background/VBox/HeaderRow/CloseButton
 @onready var tutorial_button: Button = $Background/VBox/TutorialButton
+@onready var new_game_button: Button = $Background/VBox/NewGameButton
 @onready var leave_button: Button = $Background/VBox/LeaveButton
 @onready var sliders: Dictionary = {
 	AudioManager.MUSIC_BUS: $Background/VBox/MusicRow/Box/Slider,
@@ -28,6 +31,7 @@ signal leave_requested
 
 
 var _leave_confirmed = false
+var _new_game_confirmed = false
 
 
 func _ready() -> void:
@@ -39,6 +43,7 @@ func _ready() -> void:
 	tutorial_button.pressed.connect(_on_tutorial_pressed)
 	leave_button.visible = show_tutorial_button
 	leave_button.pressed.connect(_on_leave_pressed)
+	new_game_button.pressed.connect(_on_new_game_pressed)
 
 	var grabber = HexShape.make_texture(Vector2i(26, 23), Palette.CREAM, Palette.BORDER, 2.5)
 	for bus in sliders:
@@ -55,6 +60,9 @@ func open() -> void:
 	visible = true
 	_leave_confirmed = false
 	leave_button.text = "Wyjdź do menu"
+	_new_game_confirmed = false
+	new_game_button.text = "Zacznij nową grę na serwerze"
+	new_game_button.visible = show_tutorial_button and OnlineManager.on_server and OnlineManager.is_in_charge()
 	PanelMotion.pop_in(background)
 
 
@@ -77,6 +85,16 @@ func _show_value(value: float, bus: String) -> void:
 func _on_tutorial_pressed() -> void:
 	visible = false
 	tutorial_requested.emit()
+
+
+## Obecna gra przepada dla wszystkich, więc też trzeba kliknąć drugi raz.
+func _on_new_game_pressed() -> void:
+	if not _new_game_confirmed:
+		_new_game_confirmed = true
+		new_game_button.text = "Na pewno? Obecna gra się skończy"
+		return
+	visible = false
+	new_game_requested.emit()
 
 
 ## Host zamyka grę wszystkim, więc musi kliknąć drugi raz.

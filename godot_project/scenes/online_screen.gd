@@ -32,7 +32,7 @@ func _ready() -> void:
 		# Przeglądarka nie pozwala stronie przyjmować połączeń.
 		host_button.disabled = true
 		host_saved_button.disabled = true
-		message_label.text = "W przeglądarce można dołączyć do gry, ale nie da się jej założyć."
+		message_label.text = "W przeglądarce można dołączyć do hosta albo do serwera, ale nie da się założyć gry u siebie."
 	GameSetup.hosting_from_save = false
 
 
