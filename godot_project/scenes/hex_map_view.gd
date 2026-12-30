@@ -20,8 +20,8 @@ extends Node2D
 ##   the wind (ui/tree_sway.gdshader); `_borders_layer`: territory borders -
 ##   their contents are only rebuilt when the game state changes,
 ## - `SheepView` (child): the sheep wandering on the pastures,
-## - `FogOfWarView` (child): the drifting mist over everything unexplored,
 ## - sunlight (child, ui/sunlight.gdshader): cloud shadows and sunbeams,
+## - `FogOfWarView` (child): the drifting mist over everything unexplored,
 ## - `HexMapOverlay` (child, scenes/hex_map_overlay.gd): selection, hover,
 ##   routes, fire, labels - animated, redrawn every frame.
 
@@ -87,10 +87,10 @@ const SUN_DIRECTION = Vector2(0.55, 0.83)
 const SUN_DISTANCE = 3200.0
 ## r, g, b = color of the beams, a = their strength.
 const SUNLIGHT = {
-	GameBalance.Season.SPRING: Color(1.0, 0.90, 0.62, 0.40),
-	GameBalance.Season.SUMMER: Color(1.0, 0.86, 0.53, 0.45),
-	GameBalance.Season.AUTUMN: Color(1.0, 0.76, 0.44, 0.42),
-	GameBalance.Season.WINTER: Color(1.0, 0.88, 0.66, 0.34),
+	GameBalance.Season.SPRING: Color(1.0, 0.90, 0.62, 0.22),
+	GameBalance.Season.SUMMER: Color(1.0, 0.86, 0.53, 0.26),
+	GameBalance.Season.AUTUMN: Color(1.0, 0.76, 0.44, 0.25),
+	GameBalance.Season.WINTER: Color(1.0, 0.88, 0.66, 0.18),
 }
 
 ## Territory borders: drawn only where two territories meet, slightly inside
@@ -147,19 +147,19 @@ func _ready() -> void:
 	_borders_layer.draw.connect(_draw_territories)
 	add_child(_borders_layer)
 
+	_add_sunlight()
+
 	fog_view = FogOfWarView.new()
 	fog_view.map_view = self
 	add_child(fog_view)
-	_add_sunlight()
 
 	_overlay = HexMapOverlay.new()
 	_overlay.map_view = self
 	add_child(_overlay)
 
 
-## Soft cloud shadows drifting over the tiles and the sunbeams falling between
-## them (ui/sunlight.gdshader). The beams also cross the mist, so that they come
-## from somewhere instead of starting at its edge.
+## Soft cloud shadows drifting over the tiles and the faint sunbeams falling
+## through the few gaps between them (ui/sunlight.gdshader).
 func _add_sunlight() -> void:
 	var noise = FastNoiseLite.new()
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
@@ -177,13 +177,9 @@ func _add_sunlight() -> void:
 	_sunlight = ShaderMaterial.new()
 	_sunlight.shader = preload("res://ui/sunlight.gdshader")
 	_sunlight.set_shader_parameter("noise", texture)
-	_sunlight.set_shader_parameter("position", area.position)
 	_sunlight.set_shader_parameter("size", area.size)
-	_sunlight.set_shader_parameter("mask", fog_view.mask_texture())
-	_sunlight.set_shader_parameter("mask_position", fog_view.mask_area().position)
-	_sunlight.set_shader_parameter("mask_size", fog_view.mask_area().size)
 	_sunlight.set_shader_parameter("sun_direction", toward)
-	_sunlight.set_shader_parameter("sun_position", area.get_center() - toward * SUN_DISTANCE)
+	_sunlight.set_shader_parameter("sun_position", area.size / 2.0 - toward * SUN_DISTANCE)
 
 	var layer = ColorRect.new()
 	layer.position = area.position

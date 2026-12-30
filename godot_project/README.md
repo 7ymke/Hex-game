@@ -1024,19 +1024,20 @@ brzegu, a w grze tuż przy nim, żeby dało się do niej dopłynąć.
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
 
 - **Promienie słońca** (na życzenie: "dodać efekty tak jakby było światło
-  słoneczne? takie promienie"). Złote snopy światła wpadają między chmury i powoli
-  przesuwają się nad mapą.
+  słoneczne? takie promienie", potem "owiele lżejsze i aby nie były wszędzie" oraz
+  "nie trzeba aby były widoczne, chodzi aby nadawały lekki klimat"). Ledwo
+  zauważalne, ciepłe smugi światła w kilku miejscach mapy.
+  - **Tylko w prześwitach chmur**: ten sam szum, który rysuje cienie chmur, mówi,
+    gdzie jest najjaśniej, i tylko tam świecą promienie. Wędrują więc razem z
+    cieniami, a większość mapy jest od nich wolna.
   - **Jedna warstwa na cienie chmur i promienie** (`ui/sunlight.gdshader`, dawniej
     `cloud_shadows.gdshader`): alfa przyciemnia, kolor dodaje światło
-    (`blend_premul_alpha`), więc nie doszła kolejna pełnoekranowa warstwa.
+    (`blend_premul_alpha`). Leży pod mgłą wojny, podpisami i pionkami.
   - **Kierunek z północnego zachodu**, bo tak padają cienie zapieczone w modelach.
     Słońce "wisi" daleko za rogiem planszy (`SUN_DISTANCE`), stąd lekki wachlarz.
     Promienie są przypięte do mapy, a nie do kamery, tak jak liście i wiatr.
-  - **Pora roku zmienia światło** (`HexMapView.SUNLIGHT`): latem najmocniejsze,
-    jesienią pomarańczowe, zimą blade.
-  - **Nad mgłą wojny zostaje tylko słaba, prawie biała poświata.** Ostre snopy
-    wyglądały na jasnych chmurach jak deszcz. Podpisy, pionki i panele są nad
-    światłem, więc zostają czytelne.
+  - **Barwa i siła zależą od pory roku** (`HexMapView.SUNLIGHT`, ostatnia liczba to
+    siła - tam najłatwiej zmienić, jak bardzo je widać).
 
 - **Mapa z prawdziwymi krainami i najważniejszymi kopalniami** (na życzenie:
   "trzeba ulepszyć mapę" z linkami do regionów geograficznych i listy parków
