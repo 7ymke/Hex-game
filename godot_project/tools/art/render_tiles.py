@@ -1,4 +1,5 @@
 """Użycie: python render_tiles.py KATALOG_WYJŚCIOWY [regex] [i/n]  (wymaga `pip install bpy`)"""
+import json
 import os
 import re
 import sys
@@ -27,7 +28,11 @@ for i, n in enumerate(names):
     season, fn = tiles.catalogue()[n]
     hexlib.clear()
     hexlib.set_season(season)
+    hexlib.PLANTED = [] if n.startswith(tiles.PLANTED_MODELS) else None
     fn()
+    if hexlib.PLANTED is not None:
+        with open(os.path.join(out, n + ".json"), "w") as f:
+            json.dump(tiles.planted_trees(hexlib.PLANTED), f)
     # Drobiazgi zajmują sam środek komórki - reszty nie ma po co liczyć.
     small = n.startswith(SMALL)
     sc.render.use_border = small

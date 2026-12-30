@@ -1,6 +1,7 @@
 """Składa wyrenderowane PNG w zasoby gry: atlas kafelków + pionek.
 Użycie: python pack.py KATALOG_KAFELKÓW KATALOG_PIONKA KATALOG_PROJEKTU"""
 import glob
+import json
 import os
 import sys
 
@@ -34,6 +35,11 @@ if sprites:
         atlas.paste(im, (px, py))
     os.makedirs(project + "/assets/map", exist_ok=True)
     atlas.save(project + "/assets/map/tiles.webp", quality=90, method=5, alpha_quality=95)
+    # Układ drzew jest ten sam o każdej porze roku, wystarczy jeden komplet.
+    trees = []
+    for f in sorted(glob.glob(os.path.join(tiles_dir, "*_summer.json"))):
+        rows = ",\n".join("\t\t" + json.dumps(t) for t in json.load(open(f)))
+        trees.append('\t"%s": [\n%s,\n\t],' % (os.path.basename(f)[:-len("_summer.json")], rows))
     with open(project + "/ui/tile_atlas.gd", "w") as out:
         out.write('''class_name TileAtlas
 extends RefCounted
@@ -45,6 +51,14 @@ const PX_PER_RADIUS = 128.0
 
 ## nazwa -> [x, y, szerokość, wysokość, środek heksa względem wycinka (x, y)]
 const INDEX = {
+%s
+}
+
+
+## Drzewa stojące w parkach i miastach: [obrazek, x, y, skala], położenie
+## względem środka heksa w jego promieniach. Nie są częścią obrazka modelu,
+## żeby mogły kołysać się na wietrze.
+const TREES = {
 %s
 }
 
@@ -61,7 +75,7 @@ static func region(tile_name: String) -> Rect2:
 static func origin(tile_name: String) -> Vector2:
 	var i = INDEX[tile_name]
 	return Vector2(i[4], i[5])
-''' % "\n".join(lines[n] for n in sorted(lines)))
+''' % ("\n".join(lines[n] for n in sorted(lines)), "\n".join(trees)))
     print("atlas", atlas.size, len(sprites))
 
 os.makedirs(project + "/assets/icons", exist_ok=True)

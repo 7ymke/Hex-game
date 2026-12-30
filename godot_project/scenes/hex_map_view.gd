@@ -16,8 +16,10 @@ extends Node2D
 ##
 ## Drawing is split into layers by how often they change:
 ## - `TerrainView` (child, below): the ground,
-## - this node: rivers, models, territory borders - only redrawn when the
-##   game state changes,
+## - this node: rivers; `_props_layer`: trees, mountains, buildings, swaying in
+##   the wind (ui/tree_sway.gdshader); `_borders_layer`: territory borders -
+##   their contents are only rebuilt when the game state changes,
+## - `SheepView` (child): the sheep wandering on the pastures,
 ## - `FogOfWarView` (child): the drifting mist over everything unexplored,
 ## - `HexMapOverlay` (child, scenes/hex_map_overlay.gd): selection, hover,
 ##   routes, fire, labels - animated, redrawn every frame.
@@ -120,6 +122,8 @@ var _river_lines: Array[PackedVector2Array] = []
 var _border_corners: Array[Vector2] = []
 var _terrain: TerrainView
 var _props: TerrainProps
+var _props_layer: Node2D
+var _borders_layer: Node2D
 
 
 ## The mist layer - also asked by the weather where it may draw particles.
@@ -141,6 +145,15 @@ func _ready() -> void:
 	_terrain = TerrainView.new(self)
 	add_child(_terrain)
 	_props = TerrainProps.new(self, _river_lines)
+	_props_layer = Node2D.new()
+	_props_layer.material = ShaderMaterial.new()
+	_props_layer.material.shader = preload("res://ui/tree_sway.gdshader")
+	_props_layer.draw.connect(func(): _props.draw(_props_layer.get_canvas_item()))
+	add_child(_props_layer)
+	add_child(SheepView.new(self, _props))
+	_borders_layer = Node2D.new()
+	_borders_layer.draw.connect(_draw_territories)
+	add_child(_borders_layer)
 
 	_add_cloud_shadows()
 
@@ -237,8 +250,18 @@ func _draw() -> void:
 	_terrain.refresh()
 	_draw_territory_fill()
 	_draw_rivers()
-	_props.draw(get_canvas_item())
-	_draw_territories()
+	_props_layer.queue_redraw()
+	_borders_layer.queue_redraw()
+	# In autumn, when the leaves are flying, it blows a little harder.
+	var is_autumn = TurnManager.get_current_season() == GameBalance.Season.AUTUMN
+	_props_layer.material.set_shader_parameter("strength", 1.3 if is_autumn else 1.0)
+
+
+## The white streaks of wind currently crossing the map (called every frame by
+## ui/ambient_weather_view.gd): x, y = map position, z = strength 0..1. Trees
+## under a streak bend further.
+func set_wind_gusts(gusts: PackedVector3Array) -> void:
+	_props_layer.material.set_shader_parameter("gusts", gusts)
 
 
 func tint_for(hex: HexData, fog: HexData.FogState) -> Color:
@@ -310,10 +333,10 @@ func _draw_territories() -> void:
 		var center: Vector2 = _centers[hex.hex_id]
 		var lines = _border_lines(hex, owner_id, center)
 		for line in lines:
-			draw_polyline(line, Color(0.08, 0.05, 0.03, 0.55), BORDER_SHADOW_WIDTH, true)
+			_borders_layer.draw_polyline(line, Color(0.08, 0.05, 0.03, 0.55), BORDER_SHADOW_WIDTH, true)
 		for line in lines:
-			draw_polyline(line, player.color, BORDER_WIDTH, true)
-			draw_polyline(line, player.color.lightened(0.45), 1.4, true)
+			_borders_layer.draw_polyline(line, player.color, BORDER_WIDTH, true)
+			_borders_layer.draw_polyline(line, player.color.lightened(0.45), 1.4, true)
 
 
 func hex_outline(center: Vector2, radius: float) -> PackedVector2Array:

@@ -24,6 +24,11 @@ def hexlib_season():
     return hexlib._season
 
 
+# Wielkości kolejnych wariantów drzew - także po to, żeby drzewa parków i miast
+# (planted_trees) miały po podstawieniu wariantu właściwy rozmiar.
+TREE_SIZES = dict(pine=(1.15, 1.35, 1.0, 1.25), leaf=(1.25, 1.05, 1.4), blossom=(.8, .7), bush=(1.3, 1.0))
+
+
 def prop(kind, v):
     """Pojedyncze obiekty, z których gra sama układa lasy, miedze, sady
     i pasma gór (scenes/terrain_props.gd) - dzięki temu przechodzą przez
@@ -31,13 +36,13 @@ def prop(kind, v):
     shadow_plane()
     rng = random.Random(v * 13 + 5)
     if kind == "pine":
-        pine(0, 0, (1.15, 1.35, 1.0, 1.25)[v], v + 3)
+        pine(0, 0, TREE_SIZES[kind][v], v + 3)
     elif kind == "leaf":
-        tree(0, 0, (1.25, 1.05, 1.4)[v], v + 11)
+        tree(0, 0, TREE_SIZES[kind][v], v + 11)
     elif kind == "blossom":
-        tree(0, 0, (.8, .7)[v], v + 21, "leaf2")
+        tree(0, 0, TREE_SIZES[kind][v], v + 21, "leaf2")
     elif kind == "bush":
-        bush(0, 0, (1.3, 1.0)[v], v + 4)
+        bush(0, 0, TREE_SIZES[kind][v], v + 4)
     elif kind == "stump":
         cyl(0, 0, 0, .035, .03, .05, mat("wood", snow=False), 8)
     elif kind == "log":
@@ -45,10 +50,6 @@ def prop(kind, v):
         beam((-.10, -.07, .03), (.15, -.03, .03), .05, mat("wood"))
     elif kind == "hay":
         cyl(0, 0, 0, .055, .055, .075, mat("hay", nscale=22), 12, bevel=.006)
-    elif kind == "sheep":
-        for i, (x, y) in enumerate(((0, 0), (.13, -.09), (-.12, -.1))[:3 - v]):
-            blob(x, y, .05, .045, mat("sheep", noise=.05), .8, .1, i)
-            blob(x - .045, y - .01, .062, .02, mat("dark"), 1, .0, i)
     elif kind == "pond":
         pond(0, 0, (.24, .3, .2)[v], (.16, .15, .13)[v], 4 + v)
         for i in range(6):
@@ -62,6 +63,27 @@ def prop(kind, v):
         massif((.62, .58, .66, .42, .40)[v], (.92, .78, 1.05, .46, .40)[v], v + 1, snowline=(.62, .66, .58, 1.0, 1.0)[v])
     elif kind == "hill":
         massif((.50, .42)[v], (.34, .27)[v], v + 31, "grass", "grass", 1.0, .35)
+
+
+def sheep(side, grazing, only_shadow=False):
+    """Jedna owca bokiem (side: -1 patrzy w lewo, 1 w prawo). Sylwetka i cień to
+    osobne obrazki, bo w skoku owca odrywa się od cienia (scenes/sheep_view.gd)."""
+    dark = mat("dark", snow=False)
+    wool = mat("sheep", noise=.07, nscale=26)
+    for lx, ly in ((-.036, -.018), (.036, -.018), (-.030, .020), (.030, .020)):
+        cyl(lx, ly, 0, .0085, .0095, .045, dark, 6)
+    blob(-.022 * side, 0, .070, .046, wool, .92, .07, 1, 3)
+    blob(.024 * side, .002, .073, .048, wool, .92, .07, 2, 3)
+    hx, hz = (.074 * side, .036) if grazing else (.076 * side, .092)
+    blob(hx, -.004, hz, .024, dark, 1.15, .03, 3, 2, True)
+    blob(hx - .016 * side, -.002, hz + .018, .020, wool, .8, .06, 4)
+    for ey in (-.024, .018):
+        blob(hx - .010 * side, ey, hz + .006, .010, dark, .7, 0, 5, 1, True)
+    if only_shadow:
+        shadow = [o for o in bpy.data.objects if o.type == "MESH"]
+        shadow_plane()
+        for o in shadow:
+            o.visible_camera = False
 
 
 def protected(v):
@@ -502,7 +524,18 @@ def with_ground(fn):
 
 
 CITIES = ("wroclaw", "szczecin", "warszawa", "krakow", "gdansk", "poznan")
-PROPS = dict(pine=4, leaf=3, blossom=2, bush=2, stump=1, log=1, hay=1, sheep=2, pond=3, hill=2)
+PLANTED_MODELS = ("protected", "park_", "city_")
+PROPS = dict(pine=4, leaf=3, blossom=2, bush=2, stump=1, log=1, hay=1, pond=3, hill=2)
+
+
+def planted_trees(planted):
+    """Drzewa zapisane przez hexlib.PLANTED jako [sprite, x, y, skala] w układzie
+    gry (y w dół). Wariant dobierany po kolei, skala wyrównuje jego wielkość."""
+    out = []
+    for i, (kind, x, y, s) in enumerate(planted):
+        v = (i * 7 + 3) % len(TREE_SIZES[kind])
+        out.append(["%s%d" % (kind, v), round(x, 3), round(-y, 3), round(s / TREE_SIZES[kind][v], 3)])
+    return out
 
 
 def catalogue():
@@ -529,6 +562,10 @@ def catalogue():
                 c["ind_%s_%s_%s" % (k, "ok" if ok else "bad", s)] = (s, lambda k=k, ok=ok: (shadow_plane(), industry(k, ok)))
         for k in ("castle", "church", "town", "monument", "mine_heritage"):
             c["mark_%s_%s" % (k, s)] = (s, lambda k=k: (shadow_plane(), landmark(k)))
+    for side, sign in (("left", -1), ("right", 1)):
+        c["sheep_stand_" + side] = ("summer", lambda sign=sign: sheep(sign, False))
+        c["sheep_graze_" + side] = ("summer", lambda sign=sign: sheep(sign, True))
+    c["sheep_shadow"] = ("summer", lambda: sheep(1, False, True))
     c["boat0_summer"] = ("summer", lambda: prop("boat", 0))
     for n in CITIES:  # karty miast na ekranie startowym - z własną podstawą
         c["card_%s" % n] = ("summer", lambda n=n: with_ground(lambda: city(n)))

@@ -8,11 +8,14 @@ extends Control
 ## rysowania w tym projekcie - hex_shape.gd/hex_map_view.gd/
 ## skill_graph_view.gd/price_chart_view.gd - żaden z nich nie używa
 ## wbudowanego CPUParticles2D/GPUParticles2D silnika, więc ten plik też
-## nie) - `_process()` porusza każdą cząsteczkę i zawija ją na drugą stronę
-## ekranu, gdy wyjdzie poza widoczny obszar, `_draw()` rysuje bieżące
-## pozycje jako małe koła. Screen-space (zwykły `Control`, nie coś
-## parentowane pod kamerą mapy) - gęstość efektu jest więc stała
-## niezależnie od aktualnego przybliżenia/przesunięcia widoku.
+## nie) - `_process()` porusza każdą cząsteczkę, a `_draw()` rysuje te, które
+## widać.
+##
+## Położenia, prędkości i rozmiary są w pikselach MAPY ("liście powinny
+## renderować się względem mapy a nie kamery"): cząsteczki są rozsiane nad całą
+## mapą i przy przesuwaniu czy przybliżaniu kamery zostają nad swoim miejscem,
+## tak jak smugi wiatru. Która wyleci poza mapę, wraca po drugiej stronie -
+## tam i tak jest mgła, więc przeskoku nie widać.
 ##
 ## Priorytet trybu (`_pick_mode()`, wołane z `refresh()` - NIE co klatkę,
 ## tylko przy tych samych zdarzeniach, przy których faktycznie może się
@@ -44,7 +47,9 @@ extends Control
 
 enum Mode { NONE, SNOW, EMBER, LEAVES }
 
-const COUNTS = {Mode.NONE: 0, Mode.SNOW: 130, Mode.EMBER: 45, Mode.LEAVES: 26}
+## Ile cząsteczek przypada na całą mapę (na ekranie widać naraz część).
+const COUNTS = {Mode.NONE: 0, Mode.SNOW: 600, Mode.EMBER: 170, Mode.LEAVES: 160}
+const MAP_MARGIN = 80.0
 const LEAF_COLORS = [Color(0.85, 0.45, 0.13), Color(0.92, 0.66, 0.18), Color(0.70, 0.27, 0.12)]
 
 ## Średnia przerwa między kolejnymi smugami wiatru, w sekundach (jesienią,
@@ -56,12 +61,14 @@ const GUST_STEP = 9.0             # odstęp punktów toru, w pikselach ekranu
 const GUST_VISIBLE_POINTS = 26    # długość widocznej smugi, w punktach toru
 const GUST_LOOP_POINTS = 27       # ile punktów toru zajmuje zawijas
 const GUST_ALPHA = 0.8
+const GUSTS_ON_TREES = 6          # jak rozmiar tablicy w ui/tree_sway.gdshader
 
 ## Mapa, nad którą pada - ustawiana przez game_map_controller.gd.
 var map_view: HexMapView
 
 var _mode: Mode = Mode.NONE
-var _positions: PackedVector2Array = []
+var _map_area: Rect2
+var _positions: PackedVector2Array = []   # piksele mapy
 var _velocities: PackedVector2Array = []
 var _depths: PackedFloat32Array = []   # 0 = daleko, 1 = blisko
 var _phases: PackedFloat32Array = []   # indywidualne przesunięcie kołysania/migotania
@@ -97,6 +104,8 @@ func refresh() -> void:
 	if new_mode == _mode:
 		return
 	_mode = new_mode
+	if not _map_area.has_area():
+		_map_area = _measure_map()
 	_reset_particles()
 
 
@@ -111,33 +120,40 @@ func _pick_mode() -> Mode:
 	return Mode.NONE
 
 
+func _measure_map() -> Rect2:
+	var area = Rect2(HexGridUtils.offset_to_pixel(0, 0, GameBalance.HEX_SIZE), Vector2.ZERO)
+	for hex: HexData in MapData.hexes.values():
+		area = area.expand(HexGridUtils.offset_to_pixel(hex.axial_q, hex.axial_r, GameBalance.HEX_SIZE))
+	return area.grow(MAP_MARGIN)
+
+
 func _reset_particles() -> void:
 	var count = COUNTS[_mode]
 	for array in [_positions, _velocities, _depths, _phases]:
 		array.resize(count)
-	var viewport_size = get_viewport_rect().size
 	for i in range(count):
 		var depth = randf()
 		_depths[i] = depth
 		_phases[i] = randf() * TAU
-		_positions[i] = Vector2(randf(), randf()) * viewport_size
+		_positions[i] = _map_area.position + Vector2(randf(), randf()) * _map_area.size
 		match _mode:
 			Mode.SNOW:
-				_velocities[i] = Vector2(12.0, 38.0) * lerpf(0.6, 1.8, depth)
+				_velocities[i] = Vector2(10.0, 33.0) * lerpf(0.6, 1.8, depth)
 			Mode.EMBER:
-				_velocities[i] = Vector2(9.0, -34.0) * lerpf(0.6, 1.8, depth)
+				_velocities[i] = Vector2(8.0, -29.0) * lerpf(0.6, 1.8, depth)
 			Mode.LEAVES:
-				_velocities[i] = Vector2(34.0, 30.0) * lerpf(0.7, 1.5, depth)
+				_velocities[i] = Vector2(29.0, 26.0) * lerpf(0.7, 1.5, depth)
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	_process_gusts(delta)
-	var viewport_size = get_viewport_rect().size
 	for i in range(_positions.size()):
-		var sway = sin(_time * 1.3 + _phases[i]) * lerpf(8.0, 22.0, _depths[i])
-		_positions[i] += (_velocities[i] + Vector2(sway, 0.0)) * delta
-		_wrap_particle(i, viewport_size)
+		var sway = sin(_time * 1.3 + _phases[i]) * lerpf(7.0, 19.0, _depths[i])
+		var moved = _positions[i] + (_velocities[i] + Vector2(sway, 0.0)) * delta
+		_positions[i] = Vector2(
+			wrapf(moved.x, _map_area.position.x, _map_area.end.x), wrapf(moved.y, _map_area.position.y, _map_area.end.y)
+		)
 	# Co klatkę, także w trybie NONE - inaczej ostatnio narysowane cząsteczki
 	# zostałyby na ekranie na stałe.
 	queue_redraw()
@@ -151,6 +167,19 @@ func _process_gusts(delta: float) -> void:
 	if _next_gust <= 0.0:
 		_next_gust = (GUST_INTERVAL_AUTUMN if _mode == Mode.LEAVES else GUST_INTERVAL) * randf_range(0.5, 1.5)
 		_spawn_gust()
+	map_view.set_wind_gusts(_gusts_on_trees())
+
+
+## Gdzie i jak mocno wieją teraz smugi - drzewa pod nimi mocniej się gną.
+func _gusts_on_trees() -> PackedVector3Array:
+	var result = PackedVector3Array()
+	for gust in _gusts.slice(-GUSTS_ON_TREES):
+		var path: PackedVector2Array = gust["path"]
+		var along = (gust["head"] - GUST_VISIBLE_POINTS * 0.4) / (path.size() - 1)
+		var at = path[clampi(roundi(along * (path.size() - 1)), 0, path.size() - 1)]
+		result.append(Vector3(at.x, at.y, sin(PI * clampf(along, 0.0, 1.0))))
+	result.resize(GUSTS_ON_TREES)
+	return result
 
 
 ## Nowa smuga, której środek toru wypada nad odkrytym terenem. Gdy kilka
@@ -187,38 +216,28 @@ func _make_gust_path() -> PackedVector2Array:
 	return path
 
 
-## Zawija cząsteczkę na przeciwną krawędź ekranu, gdy wyjdzie poza widoczny
-## obszar - w pionie tylko w kierunku, w którym ten tryb faktycznie się
-## porusza (śnieg opada -> zawija u dołu, żar unosi się -> zawija u góry).
-func _wrap_particle(i: int, viewport_size: Vector2) -> void:
-	var pos = _positions[i]
-	if pos.x < 0.0:
-		pos.x = viewport_size.x
-	elif pos.x > viewport_size.x:
-		pos.x = 0.0
-	if _mode != Mode.EMBER and pos.y > viewport_size.y:
-		pos.y = 0.0
-	elif _mode == Mode.EMBER and pos.y < 0.0:
-		pos.y = viewport_size.y
-	_positions[i] = pos
-
-
 func _draw() -> void:
-	var screen_to_map = map_view.get_global_transform_with_canvas().affine_inverse()
+	var map_to_screen = map_view.get_global_transform_with_canvas()
+	var screen_to_map = map_to_screen.affine_inverse()
+	var zoom = map_to_screen.get_scale().x
+	var visible_map = (screen_to_map * get_viewport_rect()).grow(12.0)
 	for i in range(_positions.size()):
-		var clearness = map_view.fog_view.clearness_at(screen_to_map * _positions[i])
+		if not visible_map.has_point(_positions[i]):
+			continue
+		var clearness = map_view.fog_view.clearness_at(_positions[i])
 		if clearness <= 0.0:
 			continue
 		var depth = _depths[i]
+		var center = map_to_screen * _positions[i]
 		match _mode:
 			Mode.SNOW:
-				_draw_dot(_positions[i], lerpf(2.0, 6.5, depth * depth), Color(1, 1, 1, lerpf(0.45, 0.95, depth) * clearness))
+				_draw_dot(center, lerpf(1.7, 5.4, depth * depth) * zoom, Color(1, 1, 1, lerpf(0.45, 0.95, depth) * clearness))
 			Mode.EMBER:
 				var flicker = 0.65 + 0.35 * sin(_time * 5.0 + _phases[i] * 3.0)
-				_draw_dot(_positions[i], lerpf(5.0, 13.0, depth), Color(1.0, 0.45, 0.10, 0.28 * flicker * clearness))
-				_draw_dot(_positions[i], lerpf(1.6, 4.0, depth), Color(1.0, 0.85, 0.45, flicker * clearness))
+				_draw_dot(center, lerpf(4.2, 11.0, depth) * zoom, Color(1.0, 0.45, 0.10, 0.28 * flicker * clearness))
+				_draw_dot(center, lerpf(1.4, 3.4, depth) * zoom, Color(1.0, 0.85, 0.45, flicker * clearness))
 			Mode.LEAVES:
-				_draw_leaf(i, lerpf(5.0, 10.0, depth), clearness)
+				_draw_leaf(i, center, lerpf(3.8, 7.6, depth) * zoom, clearness)
 	draw_set_transform(Vector2.ZERO)
 	for gust in _gusts:
 		_draw_gust(gust, screen_to_map)
@@ -247,11 +266,11 @@ func _draw_dot(center: Vector2, radius: float, color: Color) -> void:
 
 
 ## Liść to romb z ogonkiem; zmienna szerokość udaje obracanie się w locie.
-func _draw_leaf(i: int, length: float, alpha: float) -> void:
+func _draw_leaf(i: int, center: Vector2, length: float, alpha: float) -> void:
 	var spin = _time * 1.6 + _phases[i]
-	draw_set_transform(_positions[i], spin * 0.5, Vector2(1.0, 0.35 + 0.65 * absf(sin(spin))))
+	draw_set_transform(center, spin * 0.5, Vector2(1.0, 0.35 + 0.65 * absf(sin(spin))))
 	var color = Color(LEAF_COLORS[i % LEAF_COLORS.size()], alpha)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(-length, 0), Vector2(-length * 0.2, -length * 0.55), Vector2(length, 0), Vector2(-length * 0.2, length * 0.55),
 	]), color)
-	draw_line(Vector2(-length * 1.45, 0), Vector2(length * 0.7, 0), color.darkened(0.4), 1.2)
+	draw_line(Vector2(-length * 1.45, 0), Vector2(length * 0.7, 0), color.darkened(0.4), length * 0.14)

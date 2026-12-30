@@ -390,6 +390,7 @@ godot_project/
 │   │                              # (+ ui/terrain.gdshader), barwy pór roku
 │   ├── terrain_props.gd         # TerrainProps: drzewa, góry, miasta, budynki
 │   │                              # rozsiane przez granice heksów
+│   ├── sheep_view.gd            # SheepView: owce skaczące po pastwiskach
 │   ├── hex_map_overlay.gd       # HexMapOverlay: to, co się rusza albo leży NA
 │   │                              # kafelkach - zaznaczenie, trasa, ogień,
 │   │                              # nazwy, znaczniki surowca/naprawy
@@ -438,7 +439,8 @@ godot_project/
 │   ├── panel_motion.gd          # wspólna animacja otwierania okien
 │   ├── menu_background.gd       # tło ekranów przed grą
 │   ├── tile_atlas.gd            # GENEROWANY przez tools/art/pack.py
-│   ├── *.gdshader               # podłoże mapy, mgła wojny, cienie chmur
+│   ├── *.gdshader               # podłoże mapy, kołysanie drzew, mgła wojny,
+│   │                             # cienie chmur
 │   └── ambient_weather_view.gd  # class_name AmbientWeatherView - ręcznie
 │                                 # rysowane cząsteczki (śnieg/żar/liście)
 ├── assets/
@@ -1004,6 +1006,27 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
 
+- **Owce skaczą, drzewa kołyszą się na wietrze, liście trzymają się mapy** (na
+  życzenie: "owce mogą się powoli poruszać (robiąc małe skoki) a drzewa mogą
+  lekko reagować na wiatr" i "liście powinny renderować się względem mapy a nie
+  kamery").
+  - **Drzewa gnie shader** (`ui/tree_sway.gdshader`), więc cała mapa to dalej
+    jedno polecenie rysowania, a czas klatki praktycznie się nie zmienił. Każdy
+    wierzchołek niesie w kanale alfa, jak daleko może się odchylić: czubek drzewa
+    najdalej, podstawa pnia, góry i budynki wcale.
+  - **Biała smuga wiatru mocniej ugina drzewa, nad którymi leci**, a jesienią
+    wieje trochę mocniej niż w innych porach roku.
+  - **Drzewa parków i miast nie są już częścią obrazka modelu**, bo nie mogłyby
+    się ruszać osobno. `render_tiles.py` zapisuje ich położenie, a gra stawia je
+    sama (`TileAtlas.TREES`).
+  - **Owce** (`scenes/sheep_view.gd`) skubią trawę i co kilka sekund robią parę
+    małych skoków. Nie wychodzą ze swojego pola, omijają rzekę, budynek, ludzika i
+    miejsca pod drzewami, a zimą ich nie ma. To tylko ozdoba: nie ma jej w zapisie
+    ani w grze online i ma własny generator losowy, żeby nie ruszać losowań gry.
+  - **Liście, śnieg i iskry są rozsiane nad całą mapą**, a nie nad ekranem. Przy
+    przesuwaniu i przybliżaniu kamery zostają nad swoim miejscem i rosną razem z
+    mapą.
+
 - **Tereny łączą się w jeden krajobraz** (na życzenie: "Czy możesz zrobić aby
   tereny się łączyły (tak jak w civ 6)").
   - **Nie ma już kafelków z własną krawędzią.** Podłoże całej mapy to jeden
@@ -1404,7 +1427,9 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
   śnieg; (3) inaczej brak efektu - reszta pór roku nie ma swojego
   odpowiednika w życzeniu ("ogień, śnieg" to jedyne dwa podane przykłady),
   więc celowo nie wymyślono trzeciego/czwartego efektu bez wyraźnej
-  prośby. Ekran, nie mapa - zwykły `Control` w osobnym `CanvasLayer`
+  prośby. (Zmienione później: cząsteczki są teraz rozmieszczone na mapie, a
+  nie na ekranie - patrz najnowsza decyzja na górze.) Pierwotnie: ekran, nie
+  mapa - zwykły `Control` w osobnym `CanvasLayer`
   (`AmbientWeatherLayer`, `layer = 2` - jednoznacznie NAD mapą i zwykłym
   UI, POD modalnymi panelami typu Rynek/Drzewko Umiejętności), więc gęstość
   cząsteczek jest stała niezależnie od aktualnego przybliżenia/przesunięcia

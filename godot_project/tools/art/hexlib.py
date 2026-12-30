@@ -297,7 +297,15 @@ def slab(top="grass", side="earth", **kw):
 
 # --- przyroda ---------------------------------------------------------------
 
+# Gdy to lista, drzewa i krzewy nie są modelowane, tylko zapisywane: (rodzaj, x,
+# y, wielkość). Tak powstają parki i miasta - gra sama stawia w nich drzewa
+# (TileAtlas.TREES), bo tylko osobne drzewa mogą kołysać się na wietrze.
+PLANTED = None
+
 def pine(x, y, s=1.0, seed=0, z=0.0):
+    if PLANTED is not None:
+        PLANTED.append(("pine", x, y, s))
+        return
     rng = random.Random(seed)
     a = rng.random() * 3
     cyl(x, y, z, 0.022 * s, 0.018 * s, 0.09 * s, mat("trunk", snow=False), 6)
@@ -306,6 +314,9 @@ def pine(x, y, s=1.0, seed=0, z=0.0):
 
 
 def tree(x, y, s=1.0, seed=0, kind="leaf", z=0.0):
+    if PLANTED is not None:
+        PLANTED.append(("leaf" if kind == "leaf" else "blossom", x, y, s))
+        return
     rng = random.Random(seed)
     cyl(x, y, z, 0.022 * s, 0.016 * s, 0.12 * s, mat("trunk", snow=False), 6)
     m = mat(kind, noise=0.2, nscale=12)
@@ -314,6 +325,9 @@ def tree(x, y, s=1.0, seed=0, kind="leaf", z=0.0):
 
 
 def bush(x, y, s=1.0, seed=0, kind="leaf"):
+    if PLANTED is not None:
+        PLANTED.append(("bush", x, y, s))
+        return
     blob(x, y, 0.03 * s, 0.06 * s, mat(kind, noise=0.2, nscale=12), 0.8, 0.14, seed)
 
 

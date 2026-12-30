@@ -8,7 +8,9 @@ extends RefCounted
 ##
 ## Układ zależy tylko od (stałej) mapy, więc liczony jest raz. Przy każdym
 ## odświeżeniu draw() wybiera to, co widać, i układa w jedną listę
-## trójkątów - cała mapa to jedno polecenie rysowania.
+## trójkątów - cała mapa to jedno polecenie rysowania. Drzewa kołysze potem
+## ui/tree_sway.gdshader, a po pastwiskach (`pastures`) chodzą owce z
+## scenes/sheep_view.gd.
 
 ## Jeden obiekt. `extra` to drugie pole, które też musi być odkryte (szczyt na
 ## wspólnej krawędzi); `rank` 0..1 - w lesie im wyższy, tym wcześniej drzewo
@@ -39,8 +41,17 @@ const DIRECTIONS = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1
 const HILLS = [Vector2(-0.38, -0.28), Vector2(0.30, -0.36), Vector2(-0.02, 0.02), Vector2(0.55, 0.06), Vector2(-0.55, 0.20)]
 const PEAKS = [Vector2(-0.30, -0.20), Vector2(0.34, -0.14), Vector2(0.02, 0.24), Vector2(-0.62, 0.20), Vector2(0.60, 0.30)]
 
+## O jaką część swojej wysokości wiatr może odchylić czubek (reszta stoi).
+const FLEXIBILITY = {"leaf": 0.13, "pine": 0.10, "blossom": 0.12, "bush": 0.07}
+const SWAY_RANGE = 64.0        # jak w ui/tree_sway.gdshader
+const SWAY_PHASES = 64
+
+## Miejsca dla stad owiec: {"hex": HexData, "center": Vector2 (piksele mapy)}.
+var pastures: Array[Dictionary] = []
+
 var _map_view: HexMapView
 var _props: Array[Prop] = []
+var _props_by_hex: Dictionary = {}     # hex_id -> Array[Prop]
 var _river: Dictionary = {}
 
 
@@ -114,16 +125,16 @@ func _populate(hex: HexData) -> void:
 		HexData.TerrainType.WATER:
 			_add("boat0", center + Vector2(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.2, 0.2)), hex).seasons = SPRING | SUMMER | AUTUMN
 		HexData.TerrainType.CITY:
-			_add("city_" + HexMapView.CITY_TILE.get(_map_view.city_name_of(hex.hex_id), "wroclaw"), center, hex)
+			_add_model("city_" + HexMapView.CITY_TILE.get(_map_view.city_name_of(hex.hex_id), "wroclaw"), center, hex)
 		HexData.TerrainType.PROTECTED_AREA:
 			if hex.kind == "park_peak":
 				_add_mountains(hex, center, rng, true)
 			elif hex.kind == "park_hills":
 				_add_hills(hex, center, rng)
 			elif TileAtlas.has("%s_summer" % hex.kind):
-				_add(hex.kind, center, hex)
+				_add_model(hex.kind, center, hex)
 			else:
-				_add("protected%d" % HexMapView.PROTECTED_TILE.get(hex.kind, 0), center, hex)
+				_add_model("protected%d" % HexMapView.PROTECTED_TILE.get(hex.kind, 0), center, hex)
 
 	var building = _add("", center - Vector2(0, 0.12), hex)
 	building.building = true
@@ -136,7 +147,17 @@ func _add(sprite: String, u: Vector2, hex: HexData, size: float = 1.0) -> Prop:
 	prop.hex = hex
 	prop.size = size
 	_props.append(prop)
+	if not _props_by_hex.has(hex.hex_id):
+		_props_by_hex[hex.hex_id] = []
+	_props_by_hex[hex.hex_id].append(prop)
 	return prop
+
+
+## Miasto albo park razem z drzewami, które w nim rosną.
+func _add_model(sprite: String, center: Vector2, hex: HexData) -> void:
+	_add(sprite, center, hex)
+	for tree in TileAtlas.TREES.get(sprite, []):
+		_add(tree[0], center + Vector2(tree[1], tree[2]), hex, tree[3])
 
 
 func _is_river(u: Vector2) -> bool:
@@ -239,9 +260,7 @@ func _add_farmland(hex: HexData, center: Vector2, rng: RandomNumberGenerator) ->
 			var bale = _add("hay0", spot + Vector2(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.22, 0.22)), hex)
 			bale.seasons = SUMMER | AUTUMN
 	elif roll < 0.36:
-		for i in range(2):
-			var flock = _add("sheep%d" % i, spot + Vector2(0.30 * i - 0.15, 0.16 * i - 0.08), hex)
-			flock.seasons = SPRING | SUMMER | AUTUMN
+		pastures.append({"hex": hex, "center": spot * HexMapView.HEX_SCALE})
 	elif roll < 0.41:
 		var tilt = rng.randf_range(-0.5, 0.5)
 		for row in range(3):
@@ -257,6 +276,35 @@ func _add_farmland(hex: HexData, center: Vector2, rng: RandomNumberGenerator) ->
 
 static func _near_building(offset: Vector2) -> bool:
 	return offset.distance_to(Vector2(-0.32, -0.2)) < 0.45
+
+
+## Czy owca może stanąć w tym punkcie mapy. Owce rysują się nad wszystkimi
+## obiektami, więc nie mogą wejść w miejsce, które coś stojącego bliżej
+## (niżej na ekranie) powinno zasłaniać.
+func is_pasture(point: Vector2, hex: HexData) -> bool:
+	var u = point / HexMapView.HEX_SCALE
+	var offset = u - _map_view.center_of(hex.hex_id) / HexMapView.HEX_SCALE
+	if _hex_at(u) != hex or offset.length() < 0.30 or _near_building(offset) or _is_river(u):
+		return false
+	var ground = _hex_at(_warp(u))
+	if ground == null or TerrainView.ground_of(ground) != TerrainView.Ground.FIELDS:
+		return false
+	for near in [hex] + MapData.get_neighbors(hex.hex_id):
+		for prop in _props_by_hex.get(near.hex_id, []):
+			if prop.position.distance_to(point) < 5.0:
+				return false
+			if prop.position.y > point.y and _covers(prop, point):
+				return false
+	return true
+
+
+func _covers(prop: Prop, point: Vector2) -> bool:
+	if prop.building:
+		var center = _map_view.center_of(prop.hex.hex_id)
+		return Rect2(center - Vector2(36, 34), Vector2(54, 38)).has_point(point)
+	var sprite = prop.sprite if TileAtlas.has(prop.sprite) else prop.sprite + "_summer"
+	var k = HexMapView.TILE_SCALE * prop.size
+	return Rect2(prop.position - TileAtlas.origin(sprite) * k, TileAtlas.region(sprite).size * k).has_point(point)
 
 
 # --- Rysowanie ----------------------------------------------------------------
@@ -320,8 +368,16 @@ func draw(canvas_item: RID) -> void:
 		uvs.append(uv + uv_size)
 		uvs.append(uv + Vector2(0, uv_size.y))
 		var tint: Color = tints[prop.extra if prop.extra != null else prop.hex]
-		for i in range(4):
-			colors.append(tint)
+		# Alfa niesie ruch na wietrze: linia podstawy pnia stoi, czubek odchyla
+		# się najdalej, a to, co pod nią (cień), minimalnie w drugą stronę.
+		var bend = FLEXIBILITY.get(sprite.left(sprite.find("_") - 1), 0.0) / SWAY_RANGE
+		var phase = int(prop.position.x * 7.0 + prop.position.y * 3.0) & (SWAY_PHASES - 1)
+		var above = phase + 0.5 + bend * (origin.y - top_left.y)
+		var below = phase + 0.5 + bend * (origin.y - top_left.y - extent.y)
+		colors.append(Color(tint, above))
+		colors.append(Color(tint, above))
+		colors.append(Color(tint, below))
+		colors.append(Color(tint, below))
 		for i in [0, 1, 2, 0, 2, 3]:
 			indices.append(first + i)
 	if not points.is_empty():
