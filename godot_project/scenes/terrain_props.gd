@@ -62,6 +62,15 @@ func _init(map_view: HexMapView, river_lines: Array[PackedVector2Array]) -> void
 			for x in range(-9, 10, 6):
 				for y in range(-9, 16, 6):
 					_river[_river_cell(point + Vector2(x, y))] = true
+	# Jeziora omija się tak samo jak rzeki: nic nie rośnie na wodzie ani na
+	# samym brzegu.
+	for hex in map_view.hexes_in_draw_order():
+		var center = map_view.center_of(hex.hex_id)
+		for x in range(-48, 49, 6):
+			for y in range(-42, 43, 6):
+				var cell = _river_cell(center + Vector2(x, y))
+				if TerrainView.is_lake(Vector2(cell) * 6.0 + Vector2(3, 3), 4.0):
+					_river[cell] = true
 	for hex in map_view.hexes_in_draw_order():
 		_populate(hex)
 	_props.sort_custom(func(a, b): return a.position.y < b.position.y)
@@ -121,14 +130,18 @@ func _populate(hex: HexData) -> void:
 		HexData.TerrainType.FOREST:
 			_add_forest(hex, center)
 		HexData.TerrainType.MOUNTAIN:
-			_add_mountains(hex, center, rng, false)
+			_add_ridges(hex, center, rng, false)
 		HexData.TerrainType.WATER:
 			_add("boat0", center + Vector2(rng.randf_range(-0.3, 0.3), rng.randf_range(-0.2, 0.2)), hex).seasons = SPRING | SUMMER | AUTUMN
+		HexData.TerrainType.SEA:
+			_add("boat0", center + Vector2(0.45, 0.35), hex).seasons = SPRING | SUMMER | AUTUMN
 		HexData.TerrainType.CITY:
 			_add_model("city_" + HexMapView.CITY_TILE.get(_map_view.city_name_of(hex.hex_id), "wroclaw"), center, hex)
 		HexData.TerrainType.PROTECTED_AREA:
-			if hex.kind == "park_peak":
-				_add_mountains(hex, center, rng, true)
+			if hex.kind == "park_peak" and not TerrainView.is_alpine(hex):
+				_add_ridges(hex, center, rng, true)
+			elif hex.kind == "park_peak":
+				_add_mountains(hex, center, rng)
 			elif hex.kind == "park_hills":
 				_add_hills(hex, center, rng)
 			elif TileAtlas.has("%s_summer" % hex.kind):
@@ -198,15 +211,30 @@ func _add_forest(hex: HexData, center: Vector2) -> void:
 			tree.rank = r.a
 
 
-func _add_mountains(hex: HexData, center: Vector2, rng: RandomNumberGenerator, is_park: bool) -> void:
+## Tatry: ostre, ośnieżone szczyty i staw między nimi.
+func _add_mountains(hex: HexData, center: Vector2, rng: RandomNumberGenerator) -> void:
 	for i in range(PEAKS.size()):
 		var at = center + PEAKS[i] + Vector2(rng.randf_range(-0.08, 0.08), rng.randf_range(-0.06, 0.06))
-		var variant = [2, 0, 3, 4, 3][i] if is_park else [rng.randi() % 3, rng.randi() % 2, 3, 4, 3 + rng.randi() % 2][i]
-		if is_park and i == 2:
+		if i == 2:
 			_add("pond0", at + Vector2(0, 0.10), hex)
 			continue
-		_add("peak%d" % variant, at, hex, rng.randf_range(0.92, 1.1)).two_season = true
-	# Szczyt na wspólnej krawędzi z sąsiednią górą - z heksów robi się pasmo.
+		_add("peak%d" % [2, 0, 3, 4, 3][i], at, hex, rng.randf_range(0.92, 1.1)).two_season = true
+	_add_mountain_edges(hex, center, 5)
+
+
+## Sudety i Beskidy: zalesione kopuły, w parkach z łysym szczytem pośrodku.
+func _add_ridges(hex: HexData, center: Vector2, rng: RandomNumberGenerator, is_park: bool) -> void:
+	for i in range(PEAKS.size()):
+		var at = center + PEAKS[i] + Vector2(rng.randf_range(-0.08, 0.08), rng.randf_range(-0.06, 0.06))
+		var variant = [2, 0, 3, 4, 3][i] if is_park else [2, 1 + rng.randi() % 2, 3, 4, 3 + rng.randi() % 2][i]
+		_add("ridge%d" % variant, at, hex, rng.randf_range(0.92, 1.08))
+	_add_mountain_edges(hex, center, 3)
+
+
+## Szczyt na wspólnej krawędzi z sąsiednią górą - z heksów robi się pasmo - i
+## świerki u podnóża od strony dolin.
+func _add_mountain_edges(hex: HexData, center: Vector2, pines: int) -> void:
+	var rng = RandomNumberGenerator.new()
 	var axial = HexGridUtils.offset_to_axial(hex.axial_q, hex.axial_r)
 	for i in range(6):
 		var coord = HexGridUtils.axial_to_offset(axial.x + DIRECTIONS[i].x, axial.y + DIRECTIONS[i].y)
@@ -215,13 +243,13 @@ func _add_mountains(hex: HexData, center: Vector2, rng: RandomNumberGenerator, i
 			continue
 		rng.seed = hash(hex.hex_id) + i + 1  # niezależnie od poprzednich sąsiadów
 		var toward = Vector2(1.5 * DIRECTIONS[i].x, SQRT3 * (DIRECTIONS[i].y + 0.5 * DIRECTIONS[i].x)) * 0.5
-		if TerrainView.ground_of(other) == TerrainView.Ground.ROCK:
+		if TerrainView.is_mountain(other):
 			if i < 3:
-				var peak = _add("peak%d" % (rng.randi() % 4), center + toward + Vector2(rng.randf_range(-0.1, 0.1), rng.randf_range(-0.12, 0.02)), hex, rng.randf_range(0.85, 1.05))
-				peak.two_season = true
-				peak.extra = other
+				var at = center + toward + Vector2(rng.randf_range(-0.1, 0.1), rng.randf_range(-0.12, 0.02))
+				var ridge = _add("ridge%d" % (2 + rng.randi() % 3), at, hex, rng.randf_range(0.9, 1.08))
+				ridge.extra = other
 			continue
-		for k in range(5 if is_park else 3):
+		for k in range(pines):
 			var u = center + toward * rng.randf_range(0.78, 1.02) + toward.orthogonal() * rng.randf_range(-0.6, 0.6)
 			if not _is_river(u) and _hex_at(_warp(u)) == hex:
 				_add("pine%d" % (rng.randi() % 4), u, hex, rng.randf_range(0.7, 0.95))
@@ -236,7 +264,46 @@ func _add_hills(hex: HexData, center: Vector2, rng: RandomNumberGenerator) -> vo
 			_add_tree(u, hex, 0.8, 1.0)
 
 
+## Wzgórza na polach krain pagórkowatych i ostańce Jury. Stoją z tyłu pola, za
+## budynkiem i ludzikiem, i nigdy na rzece ani w jeziorze.
+func _add_landscape(hex: HexData, center: Vector2) -> void:
+	var rng = RandomNumberGenerator.new()
+	rng.seed = hash(hex.hex_id) + 77
+	match hex.landscape:
+		HexData.Landscape.LIMESTONE:
+			for i in range(3):
+				_add_if_dry("crag%d" % i, center + Vector2([-0.05, 0.52, 0.30][i], [-0.62, -0.30, 0.55][i]) + Vector2(rng.randf_range(-0.08, 0.08), rng.randf_range(-0.05, 0.05)), hex, rng.randf_range(1.5, 1.9))
+		HexData.Landscape.FOOTHILL, HexData.Landscape.MOUNTAIN:
+			_add_hill(center + Vector2(rng.randf_range(0.25, 0.45), rng.randf_range(-0.55, -0.42)), hex, rng, 1.0)
+			_add_hill(center + Vector2(rng.randf_range(-0.2, 0.0), rng.randf_range(-0.72, -0.62)), hex, rng, 0.85)
+			if hex.landscape == HexData.Landscape.MOUNTAIN:
+				_add_if_dry("ridge%d" % (3 + rng.randi() % 2), center + Vector2(rng.randf_range(0.40, 0.55), rng.randf_range(0.02, 0.15)), hex, 0.85)
+		HexData.Landscape.UPLAND:
+			if rng.randf() < 0.55:
+				_add_hill(center + Vector2(rng.randf_range(0.10, 0.45), rng.randf_range(-0.62, -0.42)), hex, rng, 0.85)
+
+
+func _add_if_dry(sprite: String, u: Vector2, hex: HexData, size: float) -> bool:
+	for offset in [Vector2.ZERO, Vector2(0.22, 0), Vector2(-0.22, 0), Vector2(0, 0.14), Vector2(0, -0.14)]:
+		if _is_river(u + offset):
+			return false
+	_add(sprite, u, hex, size)
+	return true
+
+
+func _add_hill(u: Vector2, hex: HexData, rng: RandomNumberGenerator, size: float) -> void:
+	if not _add_if_dry("hill%d" % (rng.randi() % 2), u, hex, size * rng.randf_range(0.9, 1.1)):
+		return
+	for i in range(5):
+		var at = u + Vector2(rng.randf_range(-0.38, 0.38), rng.randf_range(0.10, 0.22))
+		if _hex_at(_warp(at)) == hex and not _is_river(at):
+			_add_tree(at, hex, 0.7, 0.9)
+
+
 func _add_farmland(hex: HexData, center: Vector2, rng: RandomNumberGenerator) -> void:
+	if hex.kind == "" or hex.landscape == HexData.Landscape.LIMESTONE:
+		_add_landscape(hex, center)
+
 	# Drzewa i krzewy wzdłuż polnych dróg między wsiami.
 	for i in range(7):
 		var u = _on_village_edge(center + Vector2(rng.randf_range(-0.8, 0.8), rng.randf_range(-0.8, 0.8)))

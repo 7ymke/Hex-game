@@ -1,0 +1,437 @@
+# Regiony geograficzne Polski wg zpe.gov.pl ("Geograficzne regiony Polski",
+# Wydawnictwo Edukacyjne Wiking, CC BY-SA 3.0): [makroregion | krajobraz], a pod
+# nim mezoregiony z położeniem ich napisu na mapie mezoregionów (piksele).
+# Krajobraz decyduje, co rysuje gra: coast, lakeland, lowland, upland,
+# limestone, foothill, mountain. Czyta to tools/trace_regions.py.
+
+[Pobrzeże Szczecińskie | coast]
+Uznam i Wolin 148 300
+Wybrzeże Trzebiatowskie 215 262
+Równina Gryficka 268 296
+Równina Goleniowska 190 352
+Równina Wkrzańska 135 350
+Dolina Dolnej Odry 171 393
+Równina Nowogardzka 228 385
+Wzniesienia Szczecińskie 143 420
+Wzgórza Bukowe 169 437
+Równina Wełtyńska 156 464
+Równina Pyrzycko-Stargardzka 211 463
+
+[Pobrzeże Koszalińskie | coast]
+Równina Białogardzka 376 266
+Równina Słupska 461 215
+Wybrzeże Słowińskie 533 135
+Wysoczyzna Damnicka 546 170
+Wysoczyzna Żarnowiecka 639 126
+Dolina Redy-Łeby 637 158
+
+[Pobrzeże Gdańskie | coast]
+Mierzeja Helska 748 146
+Pobrzeże Kaszubskie 712 157
+Żuławy Wiślane 787 259
+Mierzeja Wiślana 822 212
+Wysoczyzna Elbląska 850 247
+Wybrzeże Staropruskie 885 215
+Równina Warmińska 892 270
+
+[Nizina Staropruska | lowland]
+Wzniesienia Górowskie 950 227
+Równina Ornecka 949 264
+Nizina Sępopolska 1062 234
+
+[Pojezierze Zachodniopomorskie | lakeland]
+Pojezierze Myśliborskie 180 515
+Pojezierze Choszczeńskie 265 497
+Pojezierze Ińskie 270 430
+Wysoczyzna Łobeska 324 340
+Pojezierze Drawskie 391 363
+Pojezierze Bytowskie 508 277
+Wysoczyzna Polanowska 557 221
+
+[Pojezierze Wschodniopomorskie | lakeland]
+Pojezierze Kaszubskie 664 212
+Pojezierze Starogardzkie 708 288
+
+[Pojezierze Południowopomorskie | lakeland]
+Pojezierze Gorzowskie 201 559
+Pojezierze Dobiegniewskie 301 529
+Równina Drawska 335 478
+Pojezierze Wałeckie 407 474
+Równina Wałecka 412 418
+Pojezierze Szczecineckie 461 400
+Dolina Gwdy 468 468
+Równina Charzykowska 536 314
+Pojezierze Krajeńskie 557 424
+Bory Tucholskie 650 342
+Dolina Brdy 627 442
+Wysoczyzna Świecka 666 426
+
+[Dolina Dolnej Wisły | lowland]
+Dolina Kwidzyńska 757 366
+Dolina Grudziądzka 735 424
+Dolina Fordońska 679 470
+
+[Pojezierze Iławskie | lakeland]
+Pojezierze Iławskie 835 350
+
+[Pojezierze Chełmińsko-Dobrzyńskie | lakeland]
+Pojezierze Chełmińskie 753 468
+Dolina Drwęcy 797 495
+Pojezierze Brodnickie 827 440
+Garb Lubawski 910 412
+Równina Urszulewska 880 498
+Pojezierze Dobrzyńskie 824 573
+
+[Pradolina Toruńsko-Eberswaldzka | lowland]
+Kotlina Freienwaldzka 125 575
+Kotlina Gorzowska 322 582
+Dolina Środkowej Noteci 498 510
+Kotlina Toruńska 687 528
+Kotlina Płocka 822 640
+
+[Pojezierze Lubuskie | lakeland]
+Lubuski Przełom Odry 150 690
+Równina Torzymska 205 711
+Pojezierze Łagowskie 251 677
+Bruzda Zbąszyńska 300 655
+
+[Pojezierze Wielkopolskie | lakeland]
+Pojezierze Poznańskie 402 663
+Poznański Przełom Warty 480 660
+Pojezierze Chodzieskie 517 551
+Pojezierze Gnieźnieńskie 595 615
+Równina Wrzesińska 563 687
+Równina Inowrocławska 712 584
+Pojezierze Kujawskie 741 655
+
+[Pradolina Warciańsko-Odrzańska | lowland]
+Dolina Środkowej Odry 206 738
+Kotlina Kargowska 317 753
+Dolina Środkowej Obry 394 738
+Kotlina Śremska 521 737
+
+[Wzniesienia Zielonogórskie | lowland]
+Wzniesienia Gubińskie 165 784
+Dolina Dolnego Bobru 204 766
+Wysoczyzna Czerwieńska 246 762
+Wał Zielonogórski 265 784
+
+[Pojezierze Leszczyńskie | lakeland]
+Pojezierze Sławskie 359 789
+Pojezierze Krzywińskie 456 776
+Równina Kościańska 452 746
+Wał Żerkowski 534 759
+
+[Pojezierze Mazurskie | lakeland]
+Pojezierze Olsztyńskie 988 333
+Pojezierze Mrągowskie 1089 330
+Równina Mazurska 1105 393
+Kraina Wielkich Jezior 1163 301
+Kraina Węgorapy 1179 221
+Wzgórza Szeskie 1229 239
+Pojezierze Ełckie 1268 319
+
+[Pojezierze Litewskie | lakeland]
+Puszcza Romincka 1254 198
+Pojezierze Zachodniosuwalskie 1277 243
+Pojezierze Wschodniosuwalskie 1355 216
+Równina Augustowska 1366 295
+
+[Obniżenie Dolnołużyckie | lowland]
+Kotlina Zasiecka 160 813
+
+[Wzniesienia Łużyckie | lowland]
+Wał Mużakowski 163 850
+
+[Nizina Śląsko-Łużycka | lowland]
+Bory Dolnośląskie 239 895
+Równina Szprotawska 295 858
+Wysoczyzna Lubińska 344 904
+Równina Chojnowska 314 938
+Równina Legnicka 365 940
+
+[Obniżenie Milicko-Głogowskie | lowland]
+Obniżenie Nowosolskie 243 800
+Pradolina Głogowska 367 838
+Kotlina Żmigrodzka 480 881
+Kotlina Milicka 573 887
+
+[Wał Trzebnicki | upland]
+Wzniesienia Żarskie 199 839
+Wzgórza Dalkowskie 279 832
+Obniżenie Ścinawskie 398 887
+Wzgórza Trzebnickie 487 923
+Wzgórza Twardogórskie 561 917
+Wzgórza Ostrzeszowskie 616 907
+
+[Nizina Południowowielkopolska | lowland]
+Wysoczyzna Leszczyńska 430 821
+Wysoczyzna Kaliska 575 818
+Dolina Konińska 632 722
+Wysoczyzna Kłodawska 776 716
+Wysoczyzna Rychwalska 633 757
+Wysoczyzna Turecka 705 767
+Kotlina Kolska 765 770
+Kotlina Grabowska 657 873
+Kotlina Sieradzka 738 855
+Wysoczyzna Łaska 793 836
+Wysoczyzna Złoczewska 720 891
+Kotlina Szczercowska 774 929
+Wysoczyzna Wieruszowska 660 951
+
+[Nizina Śląska | lowland]
+Równina Wrocławska 476 1005
+Równina Oleśnicka 567 971
+Pradolina Wrocławska 548 1018
+Dolina Nysy Kłodzkiej 554 1074
+Równina Niemodlińska 584 1104
+Równina Opolska 672 1086
+Płaskowyż Głubczycki 629 1196
+Kotlina Raciborska 677 1162
+Wysoczyzna Rościsławska 427 923
+
+[Nizina Północnomazowiecka | lowland]
+Wzniesienia Mławskie 985 484
+Równina Raciąska 927 545
+Wysoczyzna Płońska 942 625
+Wysoczyzna Ciechanowska 1049 564
+Równina Kurpiowska 1116 465
+Dolina Dolnej Narwi 1115 577
+Międzyrzecze Łomżyńskie 1172 536
+
+[Nizina Środkowomazowiecka | lowland]
+Równina Kutnowska 879 708
+Równina Łowicko-Błońska 951 751
+Kotlina Warszawska 1013 680
+Równina Warszawska 1076 758
+Równina Kozienicka 1119 867
+Dolina Środkowej Wisły 1127 809
+Równina Garwolińska 1157 763
+Równina Wołomińska 1129 680
+Dolina Dolnego Bugu 1152 623
+
+[Wzniesienia Południowomazowieckie | lowland]
+Wysoczyzna Bełchatowska 847 922
+Równina Piotrkowska 897 887
+Wzniesienia Łódzkie 904 815
+Wysoczyzna Rawska 1015 809
+Dolina Białobrzeska 1009 857
+Równina Radomska 1093 914
+Równina Bełska 1475 1130
+
+[Nizina Południowopodlaska | lowland]
+Wysoczyzna Kałuszyńska 1182 697
+Wysoczyzna Siedlecka 1262 681
+Obniżenie Węgrowskie 1206 728
+Wysoczyzna Żelechowska 1203 818
+Równina Łukowska 1270 774
+Pradolina Wieprza 1255 850
+Wysoczyzna Lubartowska 1270 884
+
+[Nizina Północnopodlaska | lowland]
+Kotlina Biebrzańska 1305 380
+Wysoczyzna Kolneńska 1226 434
+Wzgórza Sokolskie 1414 404
+Wysoczyzna Białostocka 1390 475
+Wysoczyzna Wysokomazowiecka 1273 529
+Dolina Górnej Narwi 1381 534
+Równina Bielska 1398 577
+Wysoczyzna Drohiczyńska 1339 629
+
+[Polesie Zachodnie | lowland]
+Zaklęsłość Łomaska 1366 766
+Polesie Brzeskie 1443 745
+Równina Kodeńska 1423 783
+Równina Parczewska 1346 817
+Zaklęsłość Sosnowicka 1354 859
+Garb Włodawski 1416 851
+Równina Łęczyńsko-Włodawska 1401 885
+
+[Polesie Wołyńskie | lowland]
+Obniżenie Dorohuckie 1375 942
+Pagóry Chełmskie 1429 952
+Obniżenie Dubieńskie 1487 960
+
+[Pogórze Zachodniosudeckie | foothill]
+Obniżenie Żytawsko-Zgorzeleckie 175 1003
+Pogórze Izerskie 234 969
+Pogórze Kaczawskie 304 975
+Pogórze Wałbrzyskie 363 1024
+
+[Sudety Zachodnie | mountain]
+Góry Izerskie 243 1012
+Góry Kaczawskie 304 1002
+Kotlina Jeleniogórska 293 1022
+Karkonosze 283 1040
+Rudawy Janowickie 318 1040
+
+[Przedgórze Sudeckie | foothill]
+Wzgórza Strzegomskie 385 992
+Równina Świdnicka 408 1018
+Masyw Ślęży 443 1040
+Wzgórza Niemczańsko-Strzelińskie 464 1076
+Obniżenie Otmuchowskie 470 1113
+Przedgórze Paczkowskie 497 1144
+Obniżenie Przedsudeckie 407 1051
+
+[Sudety Środkowe | mountain]
+Brama Lubawska 330 1049
+Góry Wałbrzyskie 364 1049
+Góry Sowie 396 1063
+Góry Kamienne 355 1063
+Obniżenie Noworudzkie 401 1082
+Obniżenie Ścinawki 379 1098
+Góry Bardzkie 431 1110
+Góry Stołowe 380 1122
+Pogórze Orlickie 383 1133
+Góry Orlickie 388 1147
+Góry Bystrzyckie 400 1165
+Kotlina Kłodzka 428 1177
+
+[Sudety Wschodnie | mountain]
+Góry Opawskie 575 1200
+Góry Złote 445 1140
+Masyw Śnieżnika 447 1172
+
+[Wyżyna Śląska | upland]
+Chełm 680 1135
+Garb Tarnogórski 808 1141
+Wyżyna Katowicka 763 1171
+Płaskowyż Rybnicki 711 1238
+Pagóry Jaworznickie 803 1199
+
+[Wyżyna Woźnicko-Wieluńska | upland]
+Obniżenie Krzepickie 729 992
+Próg Woźnicki 687 1028
+Próg Herbski 740 1030
+Wyżyna Wieluńska 775 1014
+Obniżenie Liswarty 730 1056
+Obniżenie Górnej Warty 804 1080
+
+[Wyżyna Krakowsko-Częstochowska | limestone]
+Wyżyna Częstochowska 862 1108
+Wyżyna Olkuska 885 1177
+Rów Krzeszowski 878 1203
+Garb Tenczyński 864 1219
+
+[Wyżyna Przedborska | upland]
+Wzgórza Radomszczańskie 868 977
+Niecka Włoszczowska 873 1018
+Próg Lelowski 871 1074
+Pasmo Przedborsko-Małogoskie 948 1034
+Wzgórza Łopuszańskie 950 1001
+Wzgórza Opoczyńskie 958 936
+
+[Niecka Nidziańska | upland]
+Płaskowyż Jędrzejowski 949 1087
+Garb Wodzisławski 970 1125
+Wyżyna Miechowska 940 1156
+Dolina Nidy 1004 1107
+Płaskowyż Proszowicki 1000 1178
+Garb Pińczowski 1045 1120
+Niecka Solecka 1049 1146
+Niecka Połaniecka 1095 1108
+
+[Wyżyna Kielecka | upland]
+Garb Gielniowski 1019 945
+Płaskowyż Suchedniowski 1022 982
+Przedgórze Iłżeckie 1100 982
+Góry Świętokrzyskie 1046 1031
+Wyżyna Sandomierska 1150 1045
+Pogórze Szydłowskie 1041 1073
+
+[Wyżyna Lubelska | upland]
+Płaskowyż Nałęczowski 1258 923
+Kotlina Chodelska 1224 957
+Równina Bełżycka 1270 953
+Płaskowyż Świdnicki 1328 945
+Małopolski Przełom Wisły 1190 989
+Wzniesienia Urzędowskie 1239 1011
+Wyniosłość Giełczewska 1344 992
+Działy Grabowieckie 1430 1010
+Padół Zamojski 1392 1042
+
+[Roztocze | upland]
+Roztocze Zachodnie 1309 1041
+Roztocze Środkowe 1405 1095
+Roztocze Wschodnie 1437 1147
+
+[Wyżyna Wołyńska | upland]
+Grzęda Horodelska 1512 1013
+Kotlina Hrubieszowska 1495 1051
+Grzęda Sokalska 1491 1091
+
+
+[Kotlina Ostrawska | lowland]
+Wysoczyzna Kończycka 722 1262
+Wysoczyzna Kończycka 770 1234
+
+[Kotlina Oświęcimska | lowland]
+Dolina Górnej Wisły 757 1267
+Podgórze Wilamowickie 820 1256
+
+[Brama Krakowska | limestone]
+Rów Skawiński 909 1246
+Obniżenie Cholerzyńskie 896 1226
+Pomost Krakowski 914 1230
+
+[Kotlina Sandomierska | lowland]
+Podgórze Bocheńskie 1029 1229
+Płaskowyż Tarnowski 1106 1202
+Nizina Nadwiślańska 1107 1150
+Dolina Dolnej Wisłoki 1157 1190
+Równina Tarnobrzeska 1210 1111
+Płaskowyż Kolbuszowski 1230 1174
+Dolina Podkarpacka 1247 1204
+Podgórze Rzeszowskie 1304 1228
+Równina Biłgorajska 1303 1092
+Dolina Dolnego Sanu 1300 1161
+Płaskowyż Tarnogrodzki 1370 1174
+
+[Pogórze Zachodniobeskidzkie | foothill]
+Pogórze Śląskie 738 1300
+Pogórze Wielickie 888 1273
+Pogórze Wiśnickie 994 1270
+
+[Beskidy Zachodnie | mountain]
+Beskid Śląski 775 1333
+Kotlina Żywiecka 803 1307
+Beskid Żywiecki 842 1348
+Beskid Mały 833 1290
+Beskid Makowski 873 1305
+Kotlina Rabczańska 905 1323
+Gorce 962 1344
+Beskid Wyspowy 980 1304
+Kotlina Sądecka 1022 1333
+Beskid Sądecki 1047 1367
+
+[Pogórze Środkowobeskidzkie | foothill]
+Pogórze Rożnowskie 1053 1287
+Pogórze Ciężkowickie 1115 1269
+Obniżenie Gorlickie 1117 1298
+Pogórze Strzyżowskie 1168 1245
+Pogórze Jasielskie 1164 1312
+Kotlina Jasielsko-Krośnieńska 1211 1298
+Pogórze Dynowskie 1242 1265
+Pogórze Przemyskie 1305 1294
+Pogórze Bukowskie 1251 1342
+
+[Beskidy Środkowe | mountain]
+Beskid Niski 1148 1346
+
+[Obniżenie Orawsko-Podhalańskie | foothill]
+Kotlina Orawsko-Nowotarska 922 1364
+Pogórze Spisko-Gubałowskie 940 1381
+Pieniny 994 1376
+Rów Podtatrzański 929 1400
+
+[Tatry | mountain]
+Tatry Zachodnie 904 1424
+Tatry Wschodnie 940 1412
+
+[Płaskowyż Sańsko-Dniestrzański | foothill]
+Płaskowyż Chyrowski 1348 1296
+
+[Beskidy Lesiste | mountain]
+Góry Sanocko-Turczańskie 1319 1355
+Bieszczady Zachodnie 1305 1410

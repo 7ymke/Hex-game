@@ -18,15 +18,23 @@ const ROUTE_SPEED = 22.0
 const DETAIL_ZOOM = 0.95
 const BADGE_ZOOM = 0.7
 const NAME_ZOOM = 0.8
+## Below this zoom object names are gone and the names of the geographic
+## regions (macroregions) fade in instead, like on a school map.
+const REGION_ZOOM = 0.78
+const REGION_FULL_ZOOM = 0.62
+const REGION_MIN_HEXES = 3
+const REGION_FONT_SIZE = 12.5
 
 const FLAMES_PER_HEX = 9
 
 const ICON_WRENCH = preload("res://assets/icons/ui/wrench.svg")
 const LABEL_FONT = preload("res://theme/font_bold.tres")
 const CITY_FONT = preload("res://theme/font_heading.tres")
+const REGION_FONT = LABEL_FONT
 
 var map_view: HexMapView
 var _time: float = 0.0
+var _regions: Array[Dictionary] = []     # {"lines", "center", "size"}, largest first
 
 
 func _ready() -> void:
@@ -63,6 +71,7 @@ func _draw() -> void:
 	_draw_selection()
 	_draw_route(map_view.queued_route_hex_ids, QUEUED_ROUTE_COLOR)
 	_draw_route(map_view.preview_route_hex_ids, PREVIEW_ROUTE_COLOR)
+	_draw_region_names(zoom)
 	_draw_city_names(zoom)
 
 
@@ -99,14 +108,77 @@ func _draw_hex_id(hex_id: String, center: Vector2) -> void:
 
 ## Name of the real place on this hex, broken into short lines.
 func _draw_object_name(hex: HexData, center: Vector2) -> void:
-	var lines: Array[String] = [""]
-	for word in hex.label_raw.get_slice(" (", 0).split(" "):
-		if lines[-1] != "" and (lines[-1] + " " + word).length() > 15:
-			lines.append("")
-		lines[-1] = (lines[-1] + " " + word).strip_edges()
+	var lines = _broken_into_lines(hex.label_raw.get_slice(" (", 0), 15)
 	for i in range(lines.size()):
 		var y = 29.0 - 8.5 * (lines.size() - 1 - i)
 		_draw_text(LABEL_FONT, lines[i], center + Vector2(0, y), 8, Palette.CREAM, 3)
+
+
+## Breaks after spaces and after hyphens ("Lubiatów-Międzychód-Grotów").
+static func _broken_into_lines(text: String, max_length: int) -> Array[String]:
+	var lines: Array[String] = [""]
+	for word in text.replace("-", "- ").split(" "):
+		var gap = "" if lines[-1] == "" or lines[-1].ends_with("-") else " "
+		if lines[-1] != "" and (lines[-1] + gap + word).length() > max_length:
+			lines.append(word)
+		else:
+			lines[-1] += gap + word
+	return lines
+
+
+## Where to write the names of the regions: in the middle of the part the
+## viewing player has explored, so a label never tells how far a region reaches
+## under the clouds. Called by HexMapView whenever the map changes.
+func update_regions() -> void:
+	var explored = {}
+	for hex: HexData in MapData.hexes.values():
+		var name = MapData.macroregion_of(hex)
+		if name != "" and hex.get_fog_state(map_view.viewing_player_id) != HexData.FogState.UNEXPLORED:
+			if not explored.has(name):
+				explored[name] = []
+			explored[name].append(map_view.center_of(hex.hex_id))
+	_regions.clear()
+	for name in explored:
+		var centers: Array = explored[name]
+		if centers.size() < REGION_MIN_HEXES:
+			continue
+		var middle = Vector2.ZERO
+		for center in centers:
+			middle += center / centers.size()
+		var nearest: Vector2 = centers[0]
+		for center in centers:
+			if center.distance_squared_to(middle) < nearest.distance_squared_to(middle):
+				nearest = center
+		_regions.append({
+			"lines": _broken_into_lines(name, 15), "center": nearest.lerp(middle, 0.5), "size": centers.size()
+		})
+	_regions.sort_custom(func(a, b): return a["size"] > b["size"])
+
+
+## The same size on the screen at every zoom. Where two names would overlap,
+## only the larger region keeps its label; zooming in makes room for the rest.
+func _draw_region_names(zoom: float) -> void:
+	var alpha = 1.0 - smoothstep(REGION_FULL_ZOOM, REGION_ZOOM, zoom)
+	if alpha <= 0.0:
+		return
+	var font_size = int(round(REGION_FONT_SIZE / zoom))
+	var line_height = font_size * 1.05
+	var taken: Array[Rect2] = []
+	for hex_id in map_view.city_hex_ids():
+		var plate = map_view.center_of(hex_id)
+		taken.append(Rect2(plate - Vector2(50, 34), Vector2(100, 96)))
+	for region in _regions:
+		var lines: Array[String] = region["lines"]
+		var extent = Vector2(0, line_height * lines.size())
+		for line in lines:
+			extent.x = maxf(extent.x, REGION_FONT.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+		var rect = Rect2(region["center"] - extent / 2.0, extent)
+		if taken.any(func(other): return other.intersects(rect)):
+			continue
+		taken.append(rect.grow(font_size * 0.25))
+		for i in range(lines.size()):
+			var baseline = Vector2(region["center"].x, rect.position.y + line_height * (i + 0.8))
+			_draw_text(REGION_FONT, lines[i], baseline, font_size, Color(1.0, 0.95, 0.80, alpha), 3)
 
 
 ## Centered text rendered at 4x size and scaled back down, so it stays sharp
@@ -118,7 +190,7 @@ func _draw_text(font: Font, text: String, baseline: Vector2, font_size: int, col
 	if outline > 0:
 		draw_string_outline(
 			font, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size * k, outline * k,
-			Color(0.10, 0.06, 0.03, 0.8)
+			Color(0.10, 0.06, 0.03, 0.8 * color.a)
 		)
 	draw_string(font, Vector2.ZERO, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size * k, color)
 	draw_set_transform(Vector2.ZERO)

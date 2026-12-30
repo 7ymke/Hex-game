@@ -1685,6 +1685,7 @@ func _show_hex_info(title: String, body: String) -> void:
 ## (no "building: none", resource level only for forests, which use it).
 static func _describe_annexed_hex(hex: HexData) -> String:
 	var lines: Array[String] = ["Teren: %s" % HexData.TERRAIN_DISPLAY_NAMES[hex.terrain_type]]
+	lines.append("Kraina: %s" % MapData.describe_region(hex))
 	lines.append("Właściciel: %s" % _describe_owner(hex))
 	if hex.building != null:
 		lines.append("Budynek: %s" % _describe_building(hex))
@@ -1725,6 +1726,7 @@ func _refresh_action_panel() -> void:
 			_show_hex_info("Nieodkryte pole (%s)" % hex.hex_id, "Wyślij tu ludzika, żeby rozwiać mgłę.")
 		HexData.FogState.SEEN:
 			var seen_text = "Koszt ruchu: %d" % hex.get_movement_cost() if hex.is_passable() else "Nie da się tu wejść."
+			seen_text += "\nKraina: %s" % MapData.describe_region(hex)
 			# Park narodowy widać z daleka, więc wiadomo też, co daje.
 			if hex.bonus == HexData.Bonus.PARK:
 				seen_text += "\nBonus: %s" % hex.describe_bonus()

@@ -10,6 +10,7 @@ enum TerrainType {
 	PROTECTED_AREA,
 	CITY,
 	WATER,
+	SEA,
 }
 
 enum ResourceType {
@@ -43,6 +44,33 @@ enum Bonus {
 	HERITAGE,
 }
 
+## Krajobraz krainy, w której leży pole (pole "landscape" w map_data.json, z
+## podziału na regiony z zpe.gov.pl). Decyduje wyłącznie o wyglądzie: jeziora i
+## wzgórza na polach, plaże, ostańce, kształt gór. Numery zna też
+## ui/terrain.gdshader.
+enum Landscape {
+	NONE,
+	COAST,
+	LAKELAND,
+	LOWLAND,
+	UPLAND,
+	LIMESTONE,
+	FOOTHILL,
+	MOUNTAIN,
+	SEA,
+}
+
+const LANDSCAPE_FROM_STRING = {
+	"coast": Landscape.COAST,
+	"lakeland": Landscape.LAKELAND,
+	"lowland": Landscape.LOWLAND,
+	"upland": Landscape.UPLAND,
+	"limestone": Landscape.LIMESTONE,
+	"foothill": Landscape.FOOTHILL,
+	"mountain": Landscape.MOUNTAIN,
+	"sea": Landscape.SEA,
+}
+
 const BONUS_FROM_STRING = {
 	"park": Bonus.PARK,
 	"port": Bonus.PORT,
@@ -58,6 +86,7 @@ const TERRAIN_FROM_STRING = {
 	"protected_area": TerrainType.PROTECTED_AREA,
 	"city": TerrainType.CITY,
 	"water": TerrainType.WATER,
+	"sea": TerrainType.SEA,
 }
 
 const RESOURCE_FROM_STRING = {
@@ -93,6 +122,7 @@ const TERRAIN_DISPLAY_NAMES = {
 	TerrainType.PROTECTED_AREA: "obszar chroniony",
 	TerrainType.CITY: "miasto",
 	TerrainType.WATER: "jezioro",
+	TerrainType.SEA: "morze",
 }
 
 
@@ -119,6 +149,7 @@ const MOVEMENT_COST = {
 	TerrainType.PROTECTED_AREA: 1,
 	TerrainType.CITY: 1,
 	TerrainType.WATER: -1,  # -1 = niedostępne dla ruchu lądowego
+	TerrainType.SEA: 2,  # pole z platformą wiertniczą - dopływa się kutrem
 }
 
 @export var hex_id: String = ""
@@ -135,6 +166,11 @@ const MOVEMENT_COST = {
 ## "castle"...) albo "" - decyduje wyłącznie o wyglądzie kafelka (co daje, mówi `bonus`), patrz
 ## HexMapView._tile_name()/_building_tile_name().
 @export var kind: String = ""
+
+## Mezoregion, w którym leży pole ("Żuławy Wiślane") - patrz
+## MapData.macroregion_of().
+@export var region: String = ""
+@export var landscape: Landscape = Landscape.NONE
 
 ## Bonus dla właściciela - patrz enum Bonus.
 @export var bonus: Bonus = Bonus.NONE
@@ -232,5 +268,7 @@ static func from_dict(d: Dictionary) -> HexData:
 	hex.resource_level = d.get("resource_level", 100.0)
 	hex.label_raw = d.get("label_raw", "")
 	hex.kind = d.get("kind", "")
+	hex.region = d.get("region", "")
+	hex.landscape = LANDSCAPE_FROM_STRING.get(d.get("landscape", ""), Landscape.NONE)
 	hex.bonus = BONUS_FROM_STRING.get(d.get("bonus", ""), Bonus.NONE)
 	return hex

@@ -14,6 +14,16 @@ enum Ground { NONE, FIELDS, FOREST, ROCK, WATER, CITY, MEADOW, SAND, MARSH }
 
 const CELL_MARGIN = 2
 const EDGE_MARGIN = 60.0
+const SEA_CELL = Color(0, 0, 0, 1)
+
+## Prawdziwe jeziora (tools/generate_map.py): odległość od brzegu, 128 = brzeg.
+## Zaimportowane jako Image, bo czyta je też TerrainProps.
+const LAKES: Image = preload("res://assets/map/lakes.png")
+## Światło na zboczach wyżyn i pogórzy, ten sam wycinek mapy co jeziora.
+const RELIEF_TEXTURE = preload("res://assets/map/relief.png")
+const LAKES_ORIGIN = Vector2(-60, -60)
+const LAKES_STEP = 1.5
+const LAKES_RANGE = 12.0
 const RANDOM_SIZE = 64
 
 ## Krajobraz parków narodowych (HexData.kind); reszta parków to łąka.
@@ -71,6 +81,10 @@ func _ready() -> void:
 	size = area.size
 
 	_cells = Image.create(last.x + 1 + 2 * CELL_MARGIN, last.y + 1 + 2 * CELL_MARGIN, false, Image.FORMAT_RGBA8)
+	for cell in MapData.sea_cells:
+		var at = cell + Vector2i(CELL_MARGIN, CELL_MARGIN)
+		if Rect2i(Vector2i.ZERO, _cells.get_size()).has_point(at):
+			_cells.set_pixelv(at, SEA_CELL)
 	_cells_texture = ImageTexture.create_from_image(_cells)
 
 	var noise = FastNoiseLite.new()
@@ -92,6 +106,11 @@ func _ready() -> void:
 		Image.create_from_data(RANDOM_SIZE, RANDOM_SIZE, false, Image.FORMAT_RGBA8, random_bytes())
 	))
 	shader_material.set_shader_parameter("noise", noise_texture)
+	shader_material.set_shader_parameter("lakes", ImageTexture.create_from_image(LAKES))
+	shader_material.set_shader_parameter("relief", RELIEF_TEXTURE)
+	shader_material.set_shader_parameter("lakes_origin", LAKES_ORIGIN)
+	shader_material.set_shader_parameter("lakes_size", Vector2(LAKES.get_size()) * LAKES_STEP)
+	shader_material.set_shader_parameter("lakes_range", LAKES_RANGE)
 	shader_material.set_shader_parameter("world_position", position)
 	shader_material.set_shader_parameter("world_size", size)
 	shader_material.set_shader_parameter("hex_scale", HexMapView.HEX_SCALE)
@@ -111,7 +130,7 @@ func refresh() -> void:
 			visibility = 1.0
 		_cells.set_pixel(
 			hex.axial_q + CELL_MARGIN, hex.axial_r + CELL_MARGIN,
-			Color(ground_of(hex) / 16.0, visibility, 1.0 if hex.is_on_fire else 0.0)
+			Color(ground_of(hex) / 16.0, visibility, 1.0 if hex.is_on_fire else 0.0, hex.landscape / 16.0)
 		)
 	_cells_texture.update(_cells)
 
@@ -137,14 +156,34 @@ static func ground_of(hex: HexData) -> Ground:
 		HexData.TerrainType.FOREST:
 			return Ground.FOREST
 		HexData.TerrainType.MOUNTAIN:
-			return Ground.ROCK
-		HexData.TerrainType.WATER:
+			return Ground.ROCK if is_alpine(hex) else Ground.FOREST
+		HexData.TerrainType.WATER, HexData.TerrainType.SEA:
 			return Ground.WATER
 		HexData.TerrainType.CITY:
 			return Ground.CITY
 		HexData.TerrainType.PROTECTED_AREA:
+			if hex.kind == "park_peak" and not is_alpine(hex):
+				return Ground.FOREST
 			return PARK_GROUND.get(hex.kind, Ground.MEADOW)
 	return Ground.MEADOW
+
+
+## Ostre, skaliste góry są w Polsce tylko w Tatrach; Sudety i Beskidy to
+## zalesione kopuły.
+static func is_alpine(hex: HexData) -> bool:
+	return MapData.macroregion_of(hex) == "Tatry"
+
+
+static func is_mountain(hex: HexData) -> bool:
+	return hex.terrain_type == HexData.TerrainType.MOUNTAIN or hex.kind == "park_peak"
+
+
+## Czy punkt mapy leży w jeziorze (z zapasem `margin` pikseli od brzegu).
+static func is_lake(point: Vector2, margin: float = 0.0) -> bool:
+	var at = Vector2i(((point - LAKES_ORIGIN) / LAKES_STEP).round())
+	if not Rect2i(Vector2i.ZERO, LAKES.get_size()).has_point(at):
+		return false
+	return (LAKES.get_pixelv(at).r8 - 128) / 127.0 * LAKES_RANGE > -margin
 
 
 ## Te same liczby losowe dla shadera i dla TerrainProps: działki rysuje

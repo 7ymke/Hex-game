@@ -9,6 +9,12 @@ const MAP_DATA_PATH = "res://data/map_data.json"
 var hexes: Dictionary = {}          # hex_id(String) -> HexData
 var _by_axial: Dictionary = {}      # Vector2i(q, r) -> hex_id(String), indeks pomocniczy
 
+## Rzeki: [{"name", "width", "points" (x, y, x, y... w pikselach mapy)}].
+var rivers: Array = []
+## Współrzędne (q, r) spoza mapy, w których zaczyna się Bałtyk - plaże.
+var sea_cells: Array[Vector2i] = []
+var _macroregions: Dictionary = {}  # mezoregion(String) -> makroregion(String)
+
 
 func _ready() -> void:
 	load_map()
@@ -38,6 +44,12 @@ func load_map() -> void:
 		_attach_building(hex, hex_dict.get("building"))
 		hexes[hex.hex_id] = hex
 		_by_axial[Vector2i(hex.axial_q, hex.axial_r)] = hex.hex_id
+
+	rivers = parsed.get("rivers", [])
+	_macroregions = parsed.get("macroregions", {})
+	sea_cells.clear()
+	for cell in parsed.get("sea", []):
+		sea_cells.append(Vector2i(int(cell[0]), int(cell[1])))
 
 	print("MapData: wczytano %d heksów z %s" % [hexes.size(), MAP_DATA_PATH])
 
@@ -72,6 +84,17 @@ func _attach_building(hex: HexData, building_dict) -> void:
 	building.required_resources = {}  # brak kosztu naprawy na razie - do ustalenia treściowo
 	hex.building = building
 	hex.building_damaged = true
+
+
+## Makroregion pola ("Pobrzeże Gdańskie") albo "", gdy pole leży na morzu.
+func macroregion_of(hex: HexData) -> String:
+	return _macroregions.get(hex.region, "")
+
+
+## Opis krainy do UI: "Żuławy Wiślane (Pobrzeże Gdańskie)".
+func describe_region(hex: HexData) -> String:
+	var macroregion = macroregion_of(hex)
+	return hex.region if macroregion in ["", hex.region] else "%s (%s)" % [hex.region, macroregion]
 
 
 func get_hex(hex_id: String) -> HexData:

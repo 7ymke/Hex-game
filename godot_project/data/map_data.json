@@ -10,6 +10,8 @@
    "resource": "gas",
    "resource_level": 100.0,
    "label_raw": "Gazoport w Świnoujściu",
+   "region": "Uznam i Wolin",
+   "landscape": "coast",
    "building": {
     "name": "Gazoport w Świnoujściu",
     "produces_resource": "gas"
@@ -27,6 +29,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Zakłady chemiczne Police",
+   "region": "Równina Wkrzańska",
+   "landscape": "coast",
    "building": {
     "name": "Zakłady chemiczne Police",
     "produces_resource": "none"
@@ -43,6 +47,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Elektrownia Dolna Odra",
+   "region": "Równina Wkrzańska",
+   "landscape": "coast",
    "building": {
     "name": "Elektrownia Dolna Odra",
     "produces_resource": "none"
@@ -58,7 +64,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Myśliborskie",
+   "region": "Pojezierze Myśliborskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -74,6 +82,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Woliński Park Narodowy",
+   "region": "Uznam i Wolin",
+   "landscape": "coast",
    "building": null,
    "kind": "park_dunes",
    "bonus": "park"
@@ -88,6 +98,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Goleniowska",
+   "region": "Równina Goleniowska",
+   "landscape": "coast",
    "building": null
   },
   {
@@ -100,6 +112,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "MIASTO BAZA - SZCZECIN",
+   "region": "Dolina Dolnej Odry",
+   "landscape": "coast",
    "building": null,
    "kind": "city"
   },
@@ -112,7 +126,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Wełtyńska",
+   "region": "Równina Wełtyńska",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -127,7 +143,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Myśliborskie",
+   "region": "Pojezierze Myśliborskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -142,9 +160,11 @@
    "terrain": "agricultural",
    "resource": "oil",
    "resource_level": 100.0,
-   "label_raw": "Kopalnia ropy Dębno (BMB)",
+   "label_raw": "KRNiGZ Dębno (złoże BMB)",
+   "region": "Pojezierze Gorzowskie",
+   "landscape": "lakeland",
    "building": {
-    "name": "Kopalnia ropy Dębno (BMB)",
+    "name": "KRNiGZ Dębno (złoże BMB)",
     "produces_resource": "oil"
    },
    "kind": "oil"
@@ -158,7 +178,9 @@
    "terrain": "protected_area",
    "resource": "none",
    "resource_level": 100.0,
-   "label_raw": "Park Narodowy Ujście Warty",
+   "label_raw": "Park Narodowy „Ujście Warty”",
+   "region": "Kotlina Freienwaldzka",
+   "landscape": "lowland",
    "building": null,
    "kind": "park_wetland",
    "bonus": "park"
@@ -173,6 +195,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Rzepińska",
+   "region": "Kotlina Freienwaldzka",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -184,7 +208,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Zasiecka",
+   "region": "Kotlina Zasiecka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -200,6 +226,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Park Mużakowski (UNESCO)",
+   "region": "Kotlina Zasiecka",
+   "landscape": "lowland",
    "building": null,
    "kind": "castle",
    "bonus": "park"
@@ -213,7 +241,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Gryficka",
+   "region": "Równina Gryficka",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -228,7 +258,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Gryficka",
+   "region": "Równina Gryficka",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -244,6 +276,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Goleniowska",
+   "region": "Równina Nowogardzka",
+   "landscape": "coast",
    "building": null
   },
   {
@@ -255,7 +289,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Nowogardzka",
+   "region": "Równina Nowogardzka",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -270,7 +306,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Pyrzycko-Stargardzka",
+   "region": "Równina Pyrzycko-Stargardzka",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -285,7 +323,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Gorzowskie",
+   "region": "Pojezierze Gorzowskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -300,7 +340,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Gorzowskie",
+   "region": "Pojezierze Gorzowskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -315,7 +357,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Łagowskie",
+   "region": "Pojezierze Łagowskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -331,6 +375,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Rzepińska",
+   "region": "Równina Torzymska",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -342,7 +388,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Dolina Środkowej Odry",
+   "region": "Dolina Środkowej Odry",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -358,6 +406,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Zielonogórskie",
+   "region": "Wzniesienia Gubińskie",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -370,6 +420,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Dolnośląskie",
+   "region": "Wzniesienia Żarskie",
+   "landscape": "upland",
    "building": null
   },
   {
@@ -382,6 +434,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Dolnośląskie",
+   "region": "Bory Dolnośląskie",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -394,6 +448,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Dolnośląskie",
+   "region": "Bory Dolnośląskie",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -405,12 +461,14 @@
    "terrain": "agricultural",
    "resource": "coal",
    "resource_level": 100.0,
-   "label_raw": "Kopalnia i elektrownia Turów",
+   "label_raw": "KWB Turów (Bogatynia)",
+   "region": "Pogórze Izerskie",
+   "landscape": "foothill",
    "building": {
-    "name": "Kopalnia i elektrownia Turów",
+    "name": "KWB Turów (Bogatynia)",
     "produces_resource": "coal"
    },
-   "kind": "power_coal"
+   "kind": "lignite"
   },
   {
    "id": "D5",
@@ -421,7 +479,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Gryficka",
+   "region": "Równina Gryficka",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -436,7 +496,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Nowogardzka",
+   "region": "Równina Nowogardzka",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -451,7 +513,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Ińskie",
+   "region": "Pojezierze Ińskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -466,7 +530,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Ińskie",
+   "region": "Pojezierze Ińskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -481,7 +547,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Choszczeńskie",
+   "region": "Pojezierze Choszczeńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -496,7 +564,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Gorzowskie",
+   "region": "Pojezierze Gorzowskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -511,7 +581,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Gorzowska",
+   "region": "Kotlina Gorzowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -526,7 +598,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Łagowskie",
+   "region": "Pojezierze Łagowskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -541,7 +615,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Łagowskie",
+   "region": "Pojezierze Łagowskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -557,6 +633,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Zielonogórskie",
+   "region": "Wysoczyzna Czerwieńska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -569,6 +647,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Dolnośląskie",
+   "region": "Wzgórza Dalkowskie",
+   "landscape": "upland",
    "building": null
   },
   {
@@ -581,6 +661,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Dolnośląskie",
+   "region": "Bory Dolnośląskie",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -593,6 +675,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Zakłady Ceramiczne w Bolesławcu",
+   "region": "Bory Dolnośląskie",
+   "landscape": "lowland",
    "building": {
     "name": "Zakłady Ceramiczne w Bolesławcu",
     "produces_resource": "none"
@@ -608,7 +692,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pogórze Izerskie",
+   "region": "Pogórze Izerskie",
+   "landscape": "foothill",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -624,6 +710,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Karkonoski Park Narodowy",
+   "region": "Góry Izerskie",
+   "landscape": "mountain",
    "building": null,
    "kind": "park_peak",
    "bonus": "park"
@@ -637,7 +725,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Białogardzka",
+   "region": "Równina Białogardzka",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -652,7 +742,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Łobeska",
+   "region": "Wysoczyzna Łobeska",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -667,7 +759,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Łobeska",
+   "region": "Wysoczyzna Łobeska",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -682,7 +776,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Drawska",
+   "region": "Równina Drawska",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -698,6 +794,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Drawieński Park Narodowy",
+   "region": "Równina Drawska",
+   "landscape": "lakeland",
    "building": null,
    "kind": "park_forest",
    "bonus": "park"
@@ -712,6 +810,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Notecka",
+   "region": "Pojezierze Dobiegniewskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -720,11 +820,17 @@
    "r": 9,
    "lat": 52.7317,
    "lon": 15.86316,
-   "terrain": "forest",
-   "resource": "wood",
+   "terrain": "agricultural",
+   "resource": "oil",
    "resource_level": 100.0,
-   "label_raw": "Puszcza Notecka",
-   "building": null
+   "label_raw": "KRNiGZ Lubiatów-Międzychód-Grotów",
+   "region": "Kotlina Gorzowska",
+   "landscape": "lowland",
+   "building": {
+    "name": "KRNiGZ Lubiatów-Międzychód-Grotów",
+    "produces_resource": "oil"
+   },
+   "kind": "oil"
   },
   {
    "id": "E11",
@@ -732,14 +838,13 @@
    "r": 10,
    "lat": 52.5104,
    "lon": 15.86316,
-   "terrain": "agricultural",
-   "resource": "food",
+   "terrain": "forest",
+   "resource": "wood",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
-   "building": {
-    "name": "Gospodarstwo rolne",
-    "produces_resource": "food"
-   }
+   "label_raw": "Puszcza Notecka",
+   "region": "Pojezierze Poznańskie",
+   "landscape": "lakeland",
+   "building": null
   },
   {
    "id": "E12",
@@ -750,7 +855,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Bruzda Zbąszyńska",
+   "region": "Bruzda Zbąszyńska",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -765,7 +872,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Kargowska",
+   "region": "Kotlina Kargowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -781,6 +890,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Zielonogórskie",
+   "region": "Pojezierze Sławskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -790,14 +901,16 @@
    "lat": 51.62522,
    "lon": 15.86316,
    "terrain": "agricultural",
-   "resource": "copper",
+   "resource": "none",
    "resource_level": 100.0,
-   "label_raw": "Huta miedzi Głogów (KGHM)",
+   "label_raw": "Huta miedzi Głogów",
+   "region": "Wzgórza Dalkowskie",
+   "landscape": "upland",
    "building": {
-    "name": "Huta miedzi Głogów (KGHM)",
-    "produces_resource": "copper"
+    "name": "Huta miedzi Głogów",
+    "produces_resource": "none"
    },
-   "kind": "copper"
+   "kind": "factory"
   },
   {
    "id": "E16",
@@ -806,13 +919,16 @@
    "lat": 51.40392,
    "lon": 15.86316,
    "terrain": "agricultural",
-   "resource": "food",
+   "resource": "copper",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "ZG Polkowice-Sieroszowice",
+   "region": "Wysoczyzna Lubińska",
+   "landscape": "lowland",
    "building": {
-    "name": "Gospodarstwo rolne",
-    "produces_resource": "food"
-   }
+    "name": "ZG Polkowice-Sieroszowice",
+    "produces_resource": "copper"
+   },
+   "kind": "copper"
   },
   {
    "id": "E17",
@@ -823,7 +939,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Chojnowska",
+   "region": "Równina Chojnowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -838,7 +956,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pogórze Kaczawskie",
+   "region": "Pogórze Kaczawskie",
+   "landscape": "foothill",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -854,6 +974,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Karkonosze",
+   "region": "Karkonosze",
+   "landscape": "mountain",
    "building": null
   },
   {
@@ -865,7 +987,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Białogardzka",
+   "region": "Równina Białogardzka",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -881,6 +1005,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Koszalińskie",
+   "region": "Równina Białogardzka",
+   "landscape": "coast",
    "building": null
   },
   {
@@ -892,7 +1018,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Drawskie",
+   "region": "Pojezierze Drawskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -908,6 +1036,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Wałeckie",
+   "region": "Równina Wałecka",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -920,6 +1050,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Wałeckie",
+   "region": "Pojezierze Wałeckie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -931,7 +1063,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Wałeckie",
+   "region": "Pojezierze Wałeckie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -947,6 +1081,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Notecka",
+   "region": "Kotlina Gorzowska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -959,6 +1095,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Notecka",
+   "region": "Pojezierze Poznańskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -970,7 +1108,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Poznańskie",
+   "region": "Pojezierze Poznańskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -985,7 +1125,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Dolina Środkowej Obry",
+   "region": "Dolina Środkowej Obry",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1000,7 +1142,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Sławskie",
+   "region": "Pojezierze Sławskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1015,7 +1159,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pradolina Głogowska",
+   "region": "Pradolina Głogowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1028,13 +1174,16 @@
    "lat": 51.51457,
    "lon": 16.25541,
    "terrain": "agricultural",
-   "resource": "food",
+   "resource": "copper",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "ZG Rudna (Polkowice)",
+   "region": "Obniżenie Ścinawskie",
+   "landscape": "upland",
    "building": {
-    "name": "Gospodarstwo rolne",
-    "produces_resource": "food"
-   }
+    "name": "ZG Rudna (Polkowice)",
+    "produces_resource": "copper"
+   },
+   "kind": "copper"
   },
   {
    "id": "F17",
@@ -1045,9 +1194,11 @@
    "terrain": "agricultural",
    "resource": "copper",
    "resource_level": 100.0,
-   "label_raw": "Kopalnia miedzi Lubin (KGHM)",
+   "label_raw": "ZG Lubin",
+   "region": "Równina Legnicka",
+   "landscape": "lowland",
    "building": {
-    "name": "Kopalnia miedzi Lubin (KGHM)",
+    "name": "ZG Lubin",
     "produces_resource": "copper"
    },
    "kind": "copper"
@@ -1061,7 +1212,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzgórza Strzegomskie",
+   "region": "Wzgórza Strzegomskie",
+   "landscape": "foothill",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1074,14 +1227,14 @@
    "lat": 50.85067,
    "lon": 16.25541,
    "terrain": "agricultural",
-   "resource": "coal",
+   "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Stara Kopalnia w Wałbrzychu",
-   "building": {
-    "name": "Stara Kopalnia w Wałbrzychu",
-    "produces_resource": "coal"
-   },
-   "kind": "coal"
+   "region": "Pogórze Wałbrzyskie",
+   "landscape": "foothill",
+   "building": null,
+   "kind": "mine_heritage",
+   "bonus": "heritage"
   },
   {
    "id": "F20",
@@ -1093,6 +1246,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Góry Sowie",
+   "region": "Obniżenie Ścinawki",
+   "landscape": "mountain",
    "building": null
   },
   {
@@ -1105,6 +1260,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Park Narodowy Gór Stołowych",
+   "region": "Góry Stołowe",
+   "landscape": "mountain",
    "building": null,
    "kind": "park_rocks",
    "bonus": "park"
@@ -1118,7 +1275,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Słupska",
+   "region": "Równina Słupska",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1133,7 +1292,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Słupska",
+   "region": "Równina Słupska",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1149,6 +1310,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Koszalińskie",
+   "region": "Wysoczyzna Polanowska",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -1160,7 +1323,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Drawskie",
+   "region": "Pojezierze Drawskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1175,7 +1340,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Szczecineckie",
+   "region": "Pojezierze Szczecineckie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1191,6 +1358,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Wałeckie",
+   "region": "Równina Wałecka",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -1202,7 +1371,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Dolina Gwdy",
+   "region": "Dolina Gwdy",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1217,7 +1388,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Chodzieskie",
+   "region": "Pojezierze Chodzieskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1232,7 +1405,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Gorzowska",
+   "region": "Kotlina Gorzowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1247,7 +1422,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Poznańskie",
+   "region": "Pojezierze Poznańskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1263,6 +1440,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Wielkopolski Park Narodowy",
+   "region": "Pojezierze Poznańskie",
+   "landscape": "lakeland",
    "building": null,
    "kind": "park_lake",
    "bonus": "park"
@@ -1274,13 +1453,16 @@
    "lat": 52.06781,
    "lon": 16.64765,
    "terrain": "agricultural",
-   "resource": "food",
+   "resource": "gas",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "KRNiGZ Kościan-Brońsko",
+   "region": "Równina Kościańska",
+   "landscape": "lakeland",
    "building": {
-    "name": "Gospodarstwo rolne",
-    "produces_resource": "food"
-   }
+    "name": "KRNiGZ Kościan-Brońsko",
+    "produces_resource": "gas"
+   },
+   "kind": "gas"
   },
   {
    "id": "G14",
@@ -1291,7 +1473,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Leszczyńska",
+   "region": "Wysoczyzna Leszczyńska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1306,7 +1490,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Leszczyńska",
+   "region": "Wysoczyzna Leszczyńska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1321,7 +1507,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Obniżenie Ścinawskie",
+   "region": "Obniżenie Ścinawskie",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1337,6 +1525,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Las Mokrzański",
+   "region": "Równina Wrocławska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -1349,6 +1539,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Fabryka baterii LG (Biskupice Podgórne)",
+   "region": "Równina Wrocławska",
+   "landscape": "lowland",
    "building": {
     "name": "Fabryka baterii LG (Biskupice Podgórne)",
     "produces_resource": "none"
@@ -1365,6 +1557,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Kościół Pokoju w Świdnicy (UNESCO)",
+   "region": "Obniżenie Przedsudeckie",
+   "landscape": "foothill",
    "building": null,
    "kind": "church",
    "bonus": "heritage"
@@ -1378,7 +1572,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Obniżenie Ścinawki",
+   "region": "Obniżenie Ścinawki",
+   "landscape": "mountain",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1394,6 +1590,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Masyw Śnieżnika",
+   "region": "Kotlina Kłodzka",
+   "landscape": "mountain",
    "building": null
   },
   {
@@ -1405,7 +1603,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wybrzeże Słowińskie",
+   "region": "Wybrzeże Słowińskie",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1420,7 +1620,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Słupska",
+   "region": "Równina Słupska",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1435,7 +1637,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Polanowska",
+   "region": "Wysoczyzna Polanowska",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1450,7 +1654,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Charzykowska",
+   "region": "Równina Charzykowska",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1465,7 +1671,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Krajeńskie",
+   "region": "Pojezierze Krajeńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1480,7 +1688,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Krajeńskie",
+   "region": "Pojezierze Krajeńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1495,7 +1705,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Krajeńskie",
+   "region": "Pojezierze Krajeńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1511,6 +1723,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Farma wiatrowa Margonin",
+   "region": "Dolina Środkowej Noteci",
+   "landscape": "lowland",
    "building": {
     "name": "Farma wiatrowa Margonin",
     "produces_resource": "none"
@@ -1526,7 +1740,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Chodzieskie",
+   "region": "Pojezierze Chodzieskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1542,6 +1758,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Zielonka",
+   "region": "Pojezierze Gnieźnieńskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -1554,6 +1772,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "MIASTO BAZA - POZNAŃ",
+   "region": "Równina Wrzesińska",
+   "landscape": "lakeland",
    "building": null,
    "kind": "city"
   },
@@ -1566,7 +1786,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Śremska",
+   "region": "Kotlina Śremska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1581,7 +1803,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Krzywińskie",
+   "region": "Pojezierze Krzywińskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1596,7 +1820,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Kaliska",
+   "region": "Wysoczyzna Kaliska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1612,6 +1838,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Dolina Baryczy",
+   "region": "Kotlina Żmigrodzka",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -1624,6 +1852,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Dolina Baryczy",
+   "region": "Wzgórza Trzebnickie",
+   "landscape": "upland",
    "building": null
   },
   {
@@ -1636,6 +1866,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "MIASTO BAZA - WROCŁAW",
+   "region": "Równina Wrocławska",
+   "landscape": "lowland",
    "building": null,
    "kind": "city"
   },
@@ -1648,7 +1880,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Wrocławska",
+   "region": "Równina Wrocławska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1663,9 +1897,11 @@
    "terrain": "agricultural",
    "resource": "nickel",
    "resource_level": 100.0,
-   "label_raw": "Kopalnia niklu w Szklarach",
+   "label_raw": "Dawna Kopalnia Niklu Szklary",
+   "region": "Wzgórza Niemczańsko-Strzelińskie",
+   "landscape": "foothill",
    "building": {
-    "name": "Kopalnia niklu w Szklarach",
+    "name": "Dawna Kopalnia Niklu Szklary",
     "produces_resource": "nickel"
    },
    "kind": "nickel"
@@ -1676,11 +1912,16 @@
    "r": 20,
    "lat": 50.40808,
    "lon": 17.03989,
-   "terrain": "mountain",
-   "resource": "none",
+   "terrain": "agricultural",
+   "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Masyw Śnieżnika",
-   "building": null
+   "label_raw": "Przedgórze Paczkowskie",
+   "region": "Przedgórze Paczkowskie",
+   "landscape": "foothill",
+   "building": {
+    "name": "Gospodarstwo rolne",
+    "produces_resource": "food"
+   }
   },
   {
    "id": "I1",
@@ -1692,6 +1933,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Słowiński Park Narodowy",
+   "region": "Wybrzeże Słowińskie",
+   "landscape": "coast",
    "building": null,
    "kind": "park_dunes",
    "bonus": "park"
@@ -1706,6 +1949,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Farma wiatrowa Potęgowo",
+   "region": "Wysoczyzna Damnicka",
+   "landscape": "coast",
    "building": {
     "name": "Farma wiatrowa Potęgowo",
     "produces_resource": "none"
@@ -1721,7 +1966,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Polanowska",
+   "region": "Wysoczyzna Polanowska",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1736,7 +1983,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Charzykowska",
+   "region": "Równina Charzykowska",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1751,7 +2000,9 @@
    "terrain": "protected_area",
    "resource": "none",
    "resource_level": 100.0,
-   "label_raw": "Park Narodowy Bory Tucholskie",
+   "label_raw": "Park Narodowy „Bory Tucholskie”",
+   "region": "Równina Charzykowska",
+   "landscape": "lakeland",
    "building": null,
    "kind": "park_lake",
    "bonus": "park"
@@ -1765,7 +2016,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Krajeńskie",
+   "region": "Pojezierze Krajeńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1780,7 +2033,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Krajeńskie",
+   "region": "Pojezierze Krajeńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1795,7 +2050,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Krajeńskie",
+   "region": "Pojezierze Krajeńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1810,7 +2067,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Chodzieskie",
+   "region": "Pojezierze Chodzieskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1825,7 +2084,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Gnieźnieńskie",
+   "region": "Pojezierze Gnieźnieńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1841,6 +2102,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Katedra w Gnieźnie",
+   "region": "Pojezierze Gnieźnieńskie",
+   "landscape": "lakeland",
    "building": null,
    "kind": "church",
    "bonus": "heritage"
@@ -1854,7 +2117,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Wrzesińska",
+   "region": "Równina Wrzesińska",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1869,7 +2134,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Śremska",
+   "region": "Kotlina Śremska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1884,7 +2151,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Kaliska",
+   "region": "Wysoczyzna Kaliska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1899,7 +2168,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Kaliska",
+   "region": "Wysoczyzna Kaliska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1914,7 +2185,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzgórza Twardogórskie",
+   "region": "Wzgórza Twardogórskie",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1929,7 +2202,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Oleśnicka",
+   "region": "Równina Oleśnicka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1944,7 +2219,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Oleśnicka",
+   "region": "Równina Oleśnicka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1959,7 +2236,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Dolina Nysy Kłodzkiej",
+   "region": "Dolina Nysy Kłodzkiej",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1974,7 +2253,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Dolina Nysy Kłodzkiej",
+   "region": "Dolina Nysy Kłodzkiej",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -1986,14 +2267,13 @@
    "r": 20,
    "lat": 50.29743,
    "lon": 17.43214,
-   "terrain": "agricultural",
-   "resource": "food",
+   "terrain": "mountain",
+   "resource": "none",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
-   "building": {
-    "name": "Gospodarstwo rolne",
-    "produces_resource": "food"
-   }
+   "label_raw": "Góry Opawskie",
+   "region": "Góry Opawskie",
+   "landscape": "mountain",
+   "building": null
   },
   {
    "id": "J2",
@@ -2004,7 +2284,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Żarnowiecka",
+   "region": "Wysoczyzna Żarnowiecka",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2020,6 +2302,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Kaszubskie",
+   "region": "Pojezierze Kaszubskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -2032,6 +2316,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Kaszubskie",
+   "region": "Bory Tucholskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -2043,7 +2329,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Bory Tucholskie",
+   "region": "Bory Tucholskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2059,6 +2347,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Tucholskie",
+   "region": "Bory Tucholskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -2071,6 +2361,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Tucholskie",
+   "region": "Dolina Brdy",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -2082,7 +2374,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Dolina Brdy",
+   "region": "Dolina Brdy",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2097,7 +2391,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Toruńska",
+   "region": "Kotlina Toruńska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2112,7 +2408,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Gnieźnieńskie",
+   "region": "Pojezierze Gnieźnieńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2127,7 +2425,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Gnieźnieńskie",
+   "region": "Pojezierze Gnieźnieńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2142,7 +2442,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Wrzesińska",
+   "region": "Równina Wrzesińska",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2157,7 +2459,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Dolina Konińska",
+   "region": "Dolina Konińska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2172,7 +2476,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Rychwalska",
+   "region": "Wysoczyzna Rychwalska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2187,7 +2493,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Kaliska",
+   "region": "Wysoczyzna Kaliska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2200,14 +2508,15 @@
    "lat": 51.51457,
    "lon": 17.82438,
    "terrain": "agricultural",
-   "resource": "gas",
+   "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Kopalnia gazu Odolanów",
+   "label_raw": "Kotlina Milicka",
+   "region": "Kotlina Milicka",
+   "landscape": "lowland",
    "building": {
-    "name": "Kopalnia gazu Odolanów",
-    "produces_resource": "gas"
-   },
-   "kind": "gas"
+    "name": "Gospodarstwo rolne",
+    "produces_resource": "food"
+   }
   },
   {
    "id": "J17",
@@ -2218,7 +2527,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Wieruszowska",
+   "region": "Wysoczyzna Wieruszowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2234,6 +2545,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Stobrawskie",
+   "region": "Równina Oleśnicka",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -2246,6 +2559,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Elektrownia Opole",
+   "region": "Równina Opolska",
+   "landscape": "lowland",
    "building": {
     "name": "Elektrownia Opole",
     "produces_resource": "none"
@@ -2261,7 +2576,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Niemodlińska",
+   "region": "Równina Niemodlińska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2276,7 +2593,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Raciborska",
+   "region": "Kotlina Raciborska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2291,7 +2610,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Płaskowyż Głubczycki",
+   "region": "Płaskowyż Głubczycki",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2307,6 +2628,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Elektrownia wodna Żarnowiec",
+   "region": "Wysoczyzna Żarnowiecka",
+   "landscape": "coast",
    "building": {
     "name": "Elektrownia wodna Żarnowiec",
     "produces_resource": "none"
@@ -2323,6 +2646,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Darżlubska",
+   "region": "Pojezierze Kaszubskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -2335,6 +2660,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Kaszubskie",
+   "region": "Pojezierze Kaszubskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -2346,7 +2673,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Starogardzkie",
+   "region": "Pojezierze Starogardzkie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2361,7 +2690,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Bory Tucholskie",
+   "region": "Bory Tucholskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2377,6 +2708,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Tucholskie",
+   "region": "Bory Tucholskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -2389,6 +2722,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Tucholskie",
+   "region": "Wysoczyzna Świecka",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -2400,7 +2735,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Toruńska",
+   "region": "Kotlina Toruńska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2415,7 +2752,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Toruńska",
+   "region": "Kotlina Toruńska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2430,7 +2769,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Gnieźnieńskie",
+   "region": "Pojezierze Gnieźnieńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2445,7 +2786,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Gnieźnieńskie",
+   "region": "Pojezierze Gnieźnieńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2458,14 +2801,16 @@
    "lat": 52.28911,
    "lon": 18.21663,
    "terrain": "agricultural",
-   "resource": "none",
+   "resource": "coal",
    "resource_level": 100.0,
-   "label_raw": "Elektrownia Pątnów (Konin)",
+   "label_raw": "KWB Konin (Kleczew)",
+   "region": "Pojezierze Gnieźnieńskie",
+   "landscape": "lakeland",
    "building": {
-    "name": "Elektrownia Pątnów (Konin)",
-    "produces_resource": "none"
+    "name": "KWB Konin (Kleczew)",
+    "produces_resource": "coal"
    },
-   "kind": "power_coal"
+   "kind": "lignite"
   },
   {
    "id": "K13",
@@ -2476,7 +2821,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Rychwalska",
+   "region": "Wysoczyzna Rychwalska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2491,7 +2838,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Kaliska",
+   "region": "Wysoczyzna Kaliska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2506,7 +2855,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Grabowska",
+   "region": "Kotlina Grabowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2521,7 +2872,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Grabowska",
+   "region": "Kotlina Grabowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2536,7 +2889,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Wieruszowska",
+   "region": "Wysoczyzna Wieruszowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2552,6 +2907,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Stobrawskie",
+   "region": "Równina Opolska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -2564,6 +2921,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Bory Stobrawskie",
+   "region": "Równina Opolska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -2575,7 +2934,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Opolska",
+   "region": "Równina Opolska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2590,7 +2951,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Raciborska",
+   "region": "Kotlina Raciborska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2605,11 +2968,31 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Płaskowyż Głubczycki",
+   "region": "Płaskowyż Głubczycki",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
    }
+  },
+  {
+   "id": "L1",
+   "q": 11,
+   "r": 0,
+   "lat": 54.83403,
+   "lon": 18.60887,
+   "terrain": "sea",
+   "resource": "oil",
+   "resource_level": 100.0,
+   "label_raw": "Platforma Baltic Beta (złoże B3)",
+   "region": "Morze Bałtyckie",
+   "landscape": "sea",
+   "building": {
+    "name": "Platforma Baltic Beta (złoże B3)",
+    "produces_resource": "oil"
+   },
+   "kind": "platform"
   },
   {
    "id": "L2",
@@ -2621,6 +3004,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Port i stocznia Gdynia",
+   "region": "Pobrzeże Kaszubskie",
+   "landscape": "coast",
    "building": {
     "name": "Port i stocznia Gdynia",
     "produces_resource": "none"
@@ -2638,6 +3023,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "MIASTO BAZA - GDAŃSK",
+   "region": "Pojezierze Kaszubskie",
+   "landscape": "lakeland",
    "building": null,
    "kind": "city"
   },
@@ -2650,7 +3037,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Kaszubskie",
+   "region": "Pojezierze Kaszubskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2665,7 +3054,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Starogardzkie",
+   "region": "Pojezierze Starogardzkie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2680,7 +3071,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Dolina Kwidzyńska",
+   "region": "Dolina Kwidzyńska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2695,7 +3088,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Dolina Grudziądzka",
+   "region": "Dolina Grudziądzka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2710,7 +3105,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Chełmińskie",
+   "region": "Pojezierze Chełmińskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2726,6 +3123,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Stare Miasto w Toruniu (UNESCO)",
+   "region": "Pojezierze Chełmińskie",
+   "landscape": "lakeland",
    "building": null,
    "kind": "town",
    "bonus": "heritage"
@@ -2739,7 +3138,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Inowrocławska",
+   "region": "Równina Inowrocławska",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2754,7 +3155,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Kujawskie",
+   "region": "Pojezierze Kujawskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2769,7 +3172,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Kujawskie",
+   "region": "Pojezierze Kujawskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2784,7 +3189,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Kłodawska",
+   "region": "Wysoczyzna Kłodawska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2799,7 +3206,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Turecka",
+   "region": "Wysoczyzna Turecka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2814,7 +3223,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Sieradzka",
+   "region": "Kotlina Sieradzka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2829,7 +3240,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Złoczewska",
+   "region": "Wysoczyzna Złoczewska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2844,7 +3257,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Szczercowska",
+   "region": "Kotlina Szczercowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2859,7 +3274,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Obniżenie Krzepickie",
+   "region": "Obniżenie Krzepickie",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2875,6 +3292,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Lublinieckie",
+   "region": "Obniżenie Liswarty",
+   "landscape": "upland",
    "building": null
   },
   {
@@ -2887,6 +3306,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Lublinieckie",
+   "region": "Równina Opolska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -2898,7 +3319,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Chełm",
+   "region": "Chełm",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2911,14 +3334,16 @@
    "lat": 50.18678,
    "lon": 18.60887,
    "terrain": "agricultural",
-   "resource": "none",
+   "resource": "coal",
    "resource_level": 100.0,
-   "label_raw": "Elektrownia Rybnik",
+   "label_raw": "KWK ROW (Rybnik)",
+   "region": "Płaskowyż Rybnicki",
+   "landscape": "upland",
    "building": {
-    "name": "Elektrownia Rybnik",
-    "produces_resource": "none"
+    "name": "KWK ROW (Rybnik)",
+    "produces_resource": "coal"
    },
-   "kind": "power_coal"
+   "kind": "coal"
   },
   {
    "id": "L23",
@@ -2927,13 +3352,16 @@
    "lat": 49.96549,
    "lon": 18.60887,
    "terrain": "agricultural",
-   "resource": "food",
+   "resource": "coal",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "KWK Borynia-Zofiówka (Jastrzębie-Zdrój)",
+   "region": "Płaskowyż Rybnicki",
+   "landscape": "upland",
    "building": {
-    "name": "Gospodarstwo rolne",
-    "produces_resource": "food"
-   }
+    "name": "KWK Borynia-Zofiówka (Jastrzębie-Zdrój)",
+    "produces_resource": "coal"
+   },
+   "kind": "coal"
   },
   {
    "id": "M3",
@@ -2942,14 +3370,16 @@
    "lat": 54.28078,
    "lon": 19.00112,
    "terrain": "agricultural",
-   "resource": "oil",
+   "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Rafineria Gdańska",
+   "region": "Żuławy Wiślane",
+   "landscape": "coast",
    "building": {
     "name": "Rafineria Gdańska",
-    "produces_resource": "oil"
+    "produces_resource": "none"
    },
-   "kind": "oil"
+   "kind": "factory"
   },
   {
    "id": "M4",
@@ -2961,6 +3391,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Zamek w Malborku (UNESCO)",
+   "region": "Żuławy Wiślane",
+   "landscape": "coast",
    "building": null,
    "kind": "castle",
    "bonus": "castle"
@@ -2974,7 +3406,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Iławskie",
+   "region": "Pojezierze Iławskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -2989,7 +3423,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Iławskie",
+   "region": "Pojezierze Iławskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3004,7 +3440,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Chełmińskie",
+   "region": "Pojezierze Chełmińskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3019,7 +3457,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Chełmińskie",
+   "region": "Pojezierze Chełmińskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3034,7 +3474,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Dobrzyńskie",
+   "region": "Pojezierze Dobrzyńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3050,6 +3492,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Elektrownia wodna Włocławek",
+   "region": "Kotlina Toruńska",
+   "landscape": "lowland",
    "building": {
     "name": "Elektrownia wodna Włocławek",
     "produces_resource": "none"
@@ -3065,7 +3509,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Kujawskie",
+   "region": "Pojezierze Kujawskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3081,6 +3527,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Kopalnia soli Kłodawa",
+   "region": "Wysoczyzna Kłodawska",
+   "landscape": "lowland",
    "building": {
     "name": "Kopalnia soli Kłodawa",
     "produces_resource": "none"
@@ -3096,7 +3544,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Kolska",
+   "region": "Kotlina Kolska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3111,7 +3561,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Łaska",
+   "region": "Wysoczyzna Łaska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3126,7 +3578,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Łaska",
+   "region": "Wysoczyzna Łaska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3141,7 +3595,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Szczercowska",
+   "region": "Kotlina Szczercowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3156,7 +3612,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Szczercowska",
+   "region": "Kotlina Szczercowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3171,7 +3629,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wyżyna Wieluńska",
+   "region": "Wyżyna Wieluńska",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3187,6 +3647,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Jasna Góra (Częstochowa)",
+   "region": "Obniżenie Górnej Warty",
+   "landscape": "upland",
    "building": null,
    "kind": "church",
    "bonus": "heritage"
@@ -3201,6 +3663,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Kopalnia srebra Tarnowskie Góry (UNESCO)",
+   "region": "Równina Opolska",
+   "landscape": "lowland",
    "building": null,
    "kind": "mine_heritage",
    "bonus": "heritage"
@@ -3214,9 +3678,11 @@
    "terrain": "agricultural",
    "resource": "coal",
    "resource_level": 100.0,
-   "label_raw": "Górnośląskie kopalnie węgla (Katowice)",
+   "label_raw": "KWK Staszic-Wujek (Katowice)",
+   "region": "Wyżyna Katowicka",
+   "landscape": "upland",
    "building": {
-    "name": "Górnośląskie kopalnie węgla (Katowice)",
+    "name": "KWK Staszic-Wujek (Katowice)",
     "produces_resource": "coal"
    },
    "kind": "coal"
@@ -3227,11 +3693,17 @@
    "r": 21,
    "lat": 50.07613,
    "lon": 19.00112,
-   "terrain": "forest",
-   "resource": "wood",
+   "terrain": "agricultural",
+   "resource": "coal",
    "resource_level": 100.0,
-   "label_raw": "Lasy Pszczyńskie",
-   "building": null
+   "label_raw": "KWK Piast-Ziemowit (Bieruń)",
+   "region": "Wysoczyzna Kończycka",
+   "landscape": "lowland",
+   "building": {
+    "name": "KWK Piast-Ziemowit (Bieruń)",
+    "produces_resource": "coal"
+   },
+   "kind": "coal"
   },
   {
    "id": "M23",
@@ -3239,10 +3711,12 @@
    "r": 22,
    "lat": 49.85484,
    "lon": 19.00112,
-   "terrain": "mountain",
-   "resource": "none",
+   "terrain": "forest",
+   "resource": "wood",
    "resource_level": 100.0,
-   "label_raw": "Beskid Śląski",
+   "label_raw": "Lasy Pszczyńskie",
+   "region": "Dolina Górnej Wisły",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -3255,6 +3729,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Beskid Śląski",
+   "region": "Beskid Śląski",
+   "landscape": "mountain",
    "building": null
   },
   {
@@ -3266,7 +3742,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Żuławy Wiślane",
+   "region": "Żuławy Wiślane",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3281,7 +3759,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Iławskie",
+   "region": "Pojezierze Iławskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3297,6 +3777,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Jezioro Jeziorak",
+   "region": "Pojezierze Iławskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -3308,7 +3790,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Iławskie",
+   "region": "Pojezierze Iławskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3323,7 +3807,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Brodnickie",
+   "region": "Pojezierze Brodnickie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3338,7 +3824,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Dobrzyńskie",
+   "region": "Pojezierze Dobrzyńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3353,7 +3841,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Dobrzyńskie",
+   "region": "Pojezierze Dobrzyńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3368,7 +3858,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Dobrzyńskie",
+   "region": "Pojezierze Dobrzyńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3383,7 +3875,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Płocka",
+   "region": "Kotlina Płocka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3398,7 +3892,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Kutnowska",
+   "region": "Równina Kutnowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3413,7 +3909,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Łowicko-Błońska",
+   "region": "Równina Łowicko-Błońska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3429,6 +3927,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Włókiennicza Łódź",
+   "region": "Wysoczyzna Łaska",
+   "landscape": "lowland",
    "building": {
     "name": "Włókiennicza Łódź",
     "produces_resource": "none"
@@ -3444,7 +3944,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Bełchatowska",
+   "region": "Wysoczyzna Bełchatowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3459,12 +3961,14 @@
    "terrain": "agricultural",
    "resource": "coal",
    "resource_level": 100.0,
-   "label_raw": "Kopalnia i elektrownia Bełchatów",
+   "label_raw": "KWB Bełchatów",
+   "region": "Wysoczyzna Bełchatowska",
+   "landscape": "lowland",
    "building": {
-    "name": "Kopalnia i elektrownia Bełchatów",
+    "name": "KWB Bełchatów",
     "produces_resource": "coal"
    },
-   "kind": "power_coal"
+   "kind": "lignite"
   },
   {
    "id": "N18",
@@ -3475,7 +3979,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzgórza Radomszczańskie",
+   "region": "Wzgórza Radomszczańskie",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3490,7 +3996,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Niecka Włoszczowska",
+   "region": "Niecka Włoszczowska",
+   "landscape": "limestone",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3505,7 +4013,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wyżyna Częstochowska",
+   "region": "Wyżyna Częstochowska",
+   "landscape": "limestone",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3520,7 +4030,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Garb Tarnogórski",
+   "region": "Garb Tarnogórski",
+   "landscape": "limestone",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3536,6 +4048,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Elektrownia Jaworzno",
+   "region": "Pagóry Jaworznickie",
+   "landscape": "limestone",
    "building": {
     "name": "Elektrownia Jaworzno",
     "produces_resource": "none"
@@ -3552,6 +4066,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Dulowska",
+   "region": "Podgórze Wilamowickie",
+   "landscape": "limestone",
    "building": null
   },
   {
@@ -3564,6 +4080,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Elektrownia wodna Porąbka-Żar",
+   "region": "Beskid Mały",
+   "landscape": "mountain",
    "building": {
     "name": "Elektrownia wodna Porąbka-Żar",
     "produces_resource": "none"
@@ -3580,6 +4098,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Babiogórski Park Narodowy",
+   "region": "Beskid Żywiecki",
+   "landscape": "mountain",
    "building": null,
    "kind": "park_peak",
    "bonus": "park"
@@ -3589,11 +4109,13 @@
    "q": 14,
    "r": 2,
    "lat": 54.28078,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wybrzeże Staropruskie",
+   "region": "Wybrzeże Staropruskie",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3604,11 +4126,13 @@
    "q": 14,
    "r": 3,
    "lat": 54.05949,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Warmińska",
+   "region": "Równina Warmińska",
+   "landscape": "coast",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3619,11 +4143,13 @@
    "q": 14,
    "r": 4,
    "lat": 53.83819,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "forest",
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Taborskie",
+   "region": "Pojezierze Iławskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -3631,11 +4157,13 @@
    "q": 14,
    "r": 5,
    "lat": 53.61689,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Garb Lubawski",
+   "region": "Garb Lubawski",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3646,11 +4174,13 @@
    "q": 14,
    "r": 6,
    "lat": 53.39559,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Garb Lubawski",
+   "region": "Garb Lubawski",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3661,11 +4191,13 @@
    "q": 14,
    "r": 7,
    "lat": 53.1743,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Urszulewska",
+   "region": "Równina Urszulewska",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3676,11 +4208,13 @@
    "q": 14,
    "r": 8,
    "lat": 52.953,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Raciąska",
+   "region": "Równina Raciąska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3691,11 +4225,13 @@
    "q": 14,
    "r": 9,
    "lat": 52.7317,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Płońska",
+   "region": "Wysoczyzna Płońska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3706,11 +4242,13 @@
    "q": 14,
    "r": 10,
    "lat": 52.5104,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "oil",
    "resource_level": 100.0,
    "label_raw": "Rafineria Płock",
+   "region": "Wysoczyzna Płońska",
+   "landscape": "lowland",
    "building": {
     "name": "Rafineria Płock",
     "produces_resource": "oil"
@@ -3722,11 +4260,13 @@
    "q": 14,
    "r": 11,
    "lat": 52.28911,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Kutnowska",
+   "region": "Równina Kutnowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3737,11 +4277,13 @@
    "q": 14,
    "r": 12,
    "lat": 52.06781,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Łowicko-Błońska",
+   "region": "Równina Łowicko-Błońska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3752,11 +4294,13 @@
    "q": 14,
    "r": 13,
    "lat": 51.84651,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzniesienia Łódzkie",
+   "region": "Wzniesienia Łódzkie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3767,11 +4311,13 @@
    "q": 14,
    "r": 14,
    "lat": 51.62522,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Piotrkowska",
+   "region": "Równina Piotrkowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3782,11 +4328,13 @@
    "q": 14,
    "r": 15,
    "lat": 51.40392,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Piotrkowska",
+   "region": "Równina Piotrkowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3797,11 +4345,13 @@
    "q": 14,
    "r": 16,
    "lat": 51.18262,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzgórza Radomszczańskie",
+   "region": "Wzgórza Radomszczańskie",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3812,11 +4362,13 @@
    "q": 14,
    "r": 17,
    "lat": 50.96132,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Niecka Włoszczowska",
+   "region": "Niecka Włoszczowska",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3827,11 +4379,13 @@
    "q": 14,
    "r": 18,
    "lat": 50.74003,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Próg Lelowski",
+   "region": "Próg Lelowski",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3842,11 +4396,13 @@
    "q": 14,
    "r": 19,
    "lat": 50.51873,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Próg Lelowski",
+   "region": "Próg Lelowski",
+   "landscape": "limestone",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3857,11 +4413,13 @@
    "q": 14,
    "r": 20,
    "lat": 50.29743,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "protected_area",
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Ojcowski Park Narodowy",
+   "region": "Wyżyna Olkuska",
+   "landscape": "limestone",
    "building": null,
    "kind": "park_rocks",
    "bonus": "park"
@@ -3871,11 +4429,13 @@
    "q": 14,
    "r": 21,
    "lat": 50.07613,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "city",
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "MIASTO BAZA - KRAKÓW",
+   "region": "Wyżyna Olkuska",
+   "landscape": "limestone",
    "building": null,
    "kind": "city"
   },
@@ -3884,11 +4444,13 @@
    "q": 14,
    "r": 22,
    "lat": 49.85484,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Kalwaria Zebrzydowska (UNESCO)",
+   "region": "Pogórze Wielickie",
+   "landscape": "limestone",
    "building": null,
    "kind": "church",
    "bonus": "heritage"
@@ -3898,11 +4460,13 @@
    "q": 14,
    "r": 23,
    "lat": 49.63354,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Rabczańska",
+   "region": "Kotlina Rabczańska",
+   "landscape": "mountain",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3913,11 +4477,13 @@
    "q": 14,
    "r": 24,
    "lat": 49.41224,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "mountain",
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Beskid Żywiecki",
+   "region": "Pogórze Spisko-Gubałowskie",
+   "landscape": "mountain",
    "building": null
   },
   {
@@ -3925,11 +4491,13 @@
    "q": 14,
    "r": 25,
    "lat": 49.19094,
-   "lon": 19.78561,
+   "lon": 19.7856,
    "terrain": "protected_area",
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Tatrzański Park Narodowy",
+   "region": "Tatry Zachodnie",
+   "landscape": "mountain",
    "building": null,
    "kind": "park_peak",
    "bonus": "park"
@@ -3943,7 +4511,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzniesienia Górowskie",
+   "region": "Wzniesienia Górowskie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3958,7 +4528,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzniesienia Górowskie",
+   "region": "Wzniesienia Górowskie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3973,7 +4545,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Olsztyńskie",
+   "region": "Pojezierze Olsztyńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -3989,6 +4563,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Taborskie",
+   "region": "Pojezierze Olsztyńskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -4001,6 +4577,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Pola Grunwaldu",
+   "region": "Garb Lubawski",
+   "landscape": "lakeland",
    "building": null,
    "kind": "monument",
    "bonus": "heritage"
@@ -4014,7 +4592,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzniesienia Mławskie",
+   "region": "Wzniesienia Mławskie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4029,7 +4609,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Raciąska",
+   "region": "Równina Raciąska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4044,7 +4626,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Raciąska",
+   "region": "Równina Raciąska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4059,7 +4643,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Płońska",
+   "region": "Wysoczyzna Płońska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4075,6 +4661,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Kampinoska",
+   "region": "Kotlina Warszawska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -4086,7 +4674,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Łowicko-Błońska",
+   "region": "Równina Łowicko-Błońska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4102,6 +4692,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Mariańska",
+   "region": "Równina Łowicko-Błońska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -4114,6 +4706,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Spalskie",
+   "region": "Wzniesienia Łódzkie",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -4126,6 +4720,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Spalskie",
+   "region": "Dolina Białobrzeska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -4137,7 +4733,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzgórza Opoczyńskie",
+   "region": "Wzgórza Opoczyńskie",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4152,7 +4750,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzgórza Łopuszańskie",
+   "region": "Wzgórza Łopuszańskie",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4167,7 +4767,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Niecka Włoszczowska",
+   "region": "Niecka Włoszczowska",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4182,7 +4784,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Płaskowyż Jędrzejowski",
+   "region": "Płaskowyż Jędrzejowski",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4197,7 +4801,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wyżyna Miechowska",
+   "region": "Wyżyna Miechowska",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4212,7 +4818,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Płaskowyż Proszowicki",
+   "region": "Płaskowyż Proszowicki",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4228,6 +4836,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Kopalnia soli Wieliczka (UNESCO)",
+   "region": "Podgórze Bocheńskie",
+   "landscape": "lowland",
    "building": {
     "name": "Kopalnia soli Wieliczka (UNESCO)",
     "produces_resource": "none"
@@ -4240,14 +4850,13 @@
    "r": 23,
    "lat": 49.74419,
    "lon": 20.17785,
-   "terrain": "agricultural",
-   "resource": "food",
+   "terrain": "mountain",
+   "resource": "none",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
-   "building": {
-    "name": "Gospodarstwo rolne",
-    "produces_resource": "food"
-   }
+   "label_raw": "Beskid Wyspowy",
+   "region": "Beskid Wyspowy",
+   "landscape": "mountain",
+   "building": null
   },
   {
    "id": "P25",
@@ -4259,6 +4868,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Gorczański Park Narodowy",
+   "region": "Gorce",
+   "landscape": "mountain",
    "building": null,
    "kind": "park_hills",
    "bonus": "park"
@@ -4269,11 +4880,16 @@
    "r": 25,
    "lat": 49.30159,
    "lon": 20.17785,
-   "terrain": "mountain",
-   "resource": "none",
+   "terrain": "agricultural",
+   "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Podhale",
-   "building": null
+   "label_raw": "Pogórze Spisko-Gubałowskie",
+   "region": "Pogórze Spisko-Gubałowskie",
+   "landscape": "foothill",
+   "building": {
+    "name": "Gospodarstwo rolne",
+    "produces_resource": "food"
+   }
   },
   {
    "id": "Q3",
@@ -4284,7 +4900,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Nizina Sępopolska",
+   "region": "Nizina Sępopolska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4299,7 +4917,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Olsztyńskie",
+   "region": "Pojezierze Olsztyńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4314,7 +4934,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Olsztyńskie",
+   "region": "Pojezierze Olsztyńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4330,6 +4952,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Napiwodzko-Ramuckie",
+   "region": "Pojezierze Olsztyńskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -4342,6 +4966,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Napiwodzko-Ramuckie",
+   "region": "Pojezierze Olsztyńskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -4353,7 +4979,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzniesienia Mławskie",
+   "region": "Wzniesienia Mławskie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4368,7 +4996,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzniesienia Mławskie",
+   "region": "Wzniesienia Mławskie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4383,7 +5013,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Ciechanowska",
+   "region": "Wysoczyzna Ciechanowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4398,7 +5030,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Płońska",
+   "region": "Wysoczyzna Płońska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4414,6 +5048,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Kampinoski Park Narodowy",
+   "region": "Kotlina Warszawska",
+   "landscape": "lowland",
    "building": null,
    "kind": "park_forest",
    "bonus": "park"
@@ -4427,7 +5063,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Łowicko-Błońska",
+   "region": "Równina Łowicko-Błońska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4443,6 +5081,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Mariańska",
+   "region": "Wysoczyzna Rawska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -4454,7 +5094,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Rawska",
+   "region": "Wysoczyzna Rawska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4470,6 +5112,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Przysuskie",
+   "region": "Równina Radomska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -4482,6 +5126,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Świętokrzyska",
+   "region": "Garb Gielniowski",
+   "landscape": "upland",
    "building": null
   },
   {
@@ -4494,6 +5140,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Świętokrzyska",
+   "region": "Góry Świętokrzyskie",
+   "landscape": "upland",
    "building": null
   },
   {
@@ -4505,7 +5153,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pogórze Szydłowskie",
+   "region": "Pogórze Szydłowskie",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4520,7 +5170,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Dolina Nidy",
+   "region": "Dolina Nidy",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4535,7 +5187,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Płaskowyż Proszowicki",
+   "region": "Płaskowyż Proszowicki",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4551,6 +5205,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Niepołomicka",
+   "region": "Podgórze Bocheńskie",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -4562,7 +5218,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pogórze Wiśnickie",
+   "region": "Pogórze Wiśnickie",
+   "landscape": "foothill",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4574,11 +5232,16 @@
    "r": 23,
    "lat": 49.63354,
    "lon": 20.57009,
-   "terrain": "mountain",
-   "resource": "none",
+   "terrain": "agricultural",
+   "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Beskid Sądecki",
-   "building": null
+   "label_raw": "Kotlina Sądecka",
+   "region": "Kotlina Sądecka",
+   "landscape": "mountain",
+   "building": {
+    "name": "Gospodarstwo rolne",
+    "produces_resource": "food"
+   }
   },
   {
    "id": "Q25",
@@ -4590,6 +5253,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Pieniński Park Narodowy",
+   "region": "Beskid Sądecki",
+   "landscape": "mountain",
    "building": null,
    "kind": "park_rocks",
    "bonus": "park"
@@ -4603,7 +5268,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Nizina Sępopolska",
+   "region": "Nizina Sępopolska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4618,7 +5285,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Nizina Sępopolska",
+   "region": "Nizina Sępopolska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4633,7 +5302,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Olsztyńskie",
+   "region": "Pojezierze Olsztyńskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4648,7 +5319,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Mrągowskie",
+   "region": "Pojezierze Mrągowskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4664,6 +5337,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Napiwodzko-Ramuckie",
+   "region": "Równina Mazurska",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -4675,7 +5350,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Kurpiowska",
+   "region": "Równina Kurpiowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4690,7 +5367,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Ciechanowska",
+   "region": "Wysoczyzna Ciechanowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4705,7 +5384,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Ciechanowska",
+   "region": "Wysoczyzna Ciechanowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4720,7 +5401,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Ciechanowska",
+   "region": "Wysoczyzna Ciechanowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4735,7 +5418,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Warszawska",
+   "region": "Kotlina Warszawska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4751,6 +5436,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "MIASTO BAZA - WARSZAWA",
+   "region": "Równina Warszawska",
+   "landscape": "lowland",
    "building": null,
    "kind": "city"
   },
@@ -4763,7 +5450,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Warszawska",
+   "region": "Równina Warszawska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4778,7 +5467,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Rawska",
+   "region": "Wysoczyzna Rawska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4794,6 +5485,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Kozienicka",
+   "region": "Równina Radomska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -4805,7 +5498,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Radomska",
+   "region": "Równina Radomska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4821,6 +5516,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Świętokrzyska",
+   "region": "Przedgórze Iłżeckie",
+   "landscape": "upland",
    "building": null
   },
   {
@@ -4833,6 +5530,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Świętokrzyski Park Narodowy",
+   "region": "Góry Świętokrzyskie",
+   "landscape": "upland",
    "building": null,
    "kind": "park_hills",
    "bonus": "park"
@@ -4846,7 +5545,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pogórze Szydłowskie",
+   "region": "Pogórze Szydłowskie",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4861,7 +5562,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Nizina Nadwiślańska",
+   "region": "Nizina Nadwiślańska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4876,7 +5579,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Płaskowyż Tarnowski",
+   "region": "Płaskowyż Tarnowski",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4892,6 +5597,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Zakłady Azotowe Tarnów",
+   "region": "Pogórze Ciężkowickie",
+   "landscape": "foothill",
    "building": {
     "name": "Zakłady Azotowe Tarnów",
     "produces_resource": "none"
@@ -4907,7 +5614,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pogórze Rożnowskie",
+   "region": "Pogórze Rożnowskie",
+   "landscape": "foothill",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4923,6 +5632,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Beskid Sądecki",
+   "region": "Beskid Niski",
+   "landscape": "mountain",
    "building": null
   },
   {
@@ -4934,7 +5645,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Nizina Sępopolska",
+   "region": "Nizina Sępopolska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4949,7 +5662,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Mrągowskie",
+   "region": "Pojezierze Mrągowskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -4965,6 +5680,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Piska",
+   "region": "Pojezierze Mrągowskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -4977,6 +5694,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Piska",
+   "region": "Równina Mazurska",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -4989,6 +5708,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Piska",
+   "region": "Równina Kurpiowska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -5000,7 +5721,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Kurpiowska",
+   "region": "Równina Kurpiowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5015,7 +5738,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Ciechanowska",
+   "region": "Wysoczyzna Ciechanowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5031,6 +5756,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Biała",
+   "region": "Dolina Dolnej Narwi",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -5043,6 +5770,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Biała",
+   "region": "Równina Wołomińska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -5054,7 +5783,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Wołomińska",
+   "region": "Równina Wołomińska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5070,6 +5801,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Mazowiecki Park Krajobrazowy",
+   "region": "Równina Garwolińska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -5081,7 +5814,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Dolina Środkowej Wisły",
+   "region": "Dolina Środkowej Wisły",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5097,6 +5832,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Elektrownia Kozienice",
+   "region": "Równina Kozienicka",
+   "landscape": "lowland",
    "building": {
     "name": "Elektrownia Kozienice",
     "produces_resource": "none"
@@ -5113,6 +5850,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Kozienicka",
+   "region": "Równina Kozienicka",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -5124,7 +5863,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Radomska",
+   "region": "Równina Radomska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5139,7 +5880,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Przedgórze Iłżeckie",
+   "region": "Przedgórze Iłżeckie",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5154,7 +5897,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wyżyna Sandomierska",
+   "region": "Wyżyna Sandomierska",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5170,6 +5915,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Elektrownia Połaniec",
+   "region": "Niecka Połaniecka",
+   "landscape": "upland",
    "building": {
     "name": "Elektrownia Połaniec",
     "produces_resource": "none"
@@ -5185,7 +5932,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Nizina Nadwiślańska",
+   "region": "Nizina Nadwiślańska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5200,7 +5949,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Płaskowyż Tarnowski",
+   "region": "Płaskowyż Tarnowski",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5215,7 +5966,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pogórze Ciężkowickie",
+   "region": "Pogórze Ciężkowickie",
+   "landscape": "foothill",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5227,14 +5980,13 @@
    "r": 23,
    "lat": 49.63354,
    "lon": 21.35458,
-   "terrain": "agricultural",
-   "resource": "food",
+   "terrain": "mountain",
+   "resource": "none",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
-   "building": {
-    "name": "Gospodarstwo rolne",
-    "produces_resource": "food"
-   }
+   "label_raw": "Beskid Niski",
+   "region": "Beskid Niski",
+   "landscape": "mountain",
+   "building": null
   },
   {
    "id": "S25",
@@ -5246,6 +5998,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Magurski Park Narodowy",
+   "region": "Beskid Niski",
+   "landscape": "mountain",
    "building": null,
    "kind": "park_hills",
    "bonus": "park"
@@ -5260,6 +6014,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Jezioro Mamry",
+   "region": "Kraina Wielkich Jezior",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -5271,7 +6027,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kraina Wielkich Jezior",
+   "region": "Kraina Wielkich Jezior",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5287,6 +6045,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Jezioro Śniardwy",
+   "region": "Kraina Wielkich Jezior",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -5299,6 +6059,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Piska",
+   "region": "Równina Mazurska",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -5310,7 +6072,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Kurpiowska",
+   "region": "Równina Kurpiowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5326,6 +6090,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Elektrownia Ostrołęka",
+   "region": "Międzyrzecze Łomżyńskie",
+   "landscape": "lowland",
    "building": {
     "name": "Elektrownia Ostrołęka",
     "produces_resource": "none"
@@ -5341,7 +6107,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Międzyrzecze Łomżyńskie",
+   "region": "Międzyrzecze Łomżyńskie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5356,7 +6124,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Dolina Dolnego Bugu",
+   "region": "Dolina Dolnego Bugu",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5371,7 +6141,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Wołomińska",
+   "region": "Równina Wołomińska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5386,7 +6158,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Kałuszyńska",
+   "region": "Wysoczyzna Kałuszyńska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5401,7 +6175,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Garwolińska",
+   "region": "Równina Garwolińska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5416,7 +6192,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Żelechowska",
+   "region": "Wysoczyzna Żelechowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5431,7 +6209,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Dolina Środkowej Wisły",
+   "region": "Dolina Środkowej Wisły",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5446,7 +6226,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Małopolski Przełom Wisły",
+   "region": "Małopolski Przełom Wisły",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5461,7 +6243,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Małopolski Przełom Wisły",
+   "region": "Małopolski Przełom Wisły",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5476,7 +6260,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Małopolski Przełom Wisły",
+   "region": "Małopolski Przełom Wisły",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5491,7 +6277,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Tarnobrzeska",
+   "region": "Równina Tarnobrzeska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5507,6 +6295,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Sandomierska",
+   "region": "Równina Tarnobrzeska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -5519,6 +6309,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Sandomierska",
+   "region": "Płaskowyż Kolbuszowski",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -5530,7 +6322,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pogórze Strzyżowskie",
+   "region": "Pogórze Strzyżowskie",
+   "landscape": "foothill",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5542,11 +6336,17 @@
    "r": 23,
    "lat": 49.74419,
    "lon": 21.74683,
-   "terrain": "forest",
-   "resource": "wood",
+   "terrain": "agricultural",
+   "resource": "oil",
    "resource_level": 100.0,
-   "label_raw": "Beskid Niski",
-   "building": null
+   "label_raw": "KRNiGZ Krosno",
+   "region": "Pogórze Dynowskie",
+   "landscape": "foothill",
+   "building": {
+    "name": "KRNiGZ Krosno",
+    "produces_resource": "oil"
+   },
+   "kind": "oil"
   },
   {
    "id": "T25",
@@ -5554,15 +6354,13 @@
    "r": 24,
    "lat": 49.52289,
    "lon": 21.74683,
-   "terrain": "agricultural",
-   "resource": "oil",
+   "terrain": "forest",
+   "resource": "wood",
    "resource_level": 100.0,
-   "label_raw": "Kopalnia ropy Bóbrka",
-   "building": {
-    "name": "Kopalnia ropy Bóbrka",
-    "produces_resource": "oil"
-   },
-   "kind": "oil"
+   "label_raw": "Beskid Niski",
+   "region": "Beskid Niski",
+   "landscape": "mountain",
+   "building": null
   },
   {
    "id": "U3",
@@ -5574,6 +6372,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Borecka",
+   "region": "Kraina Węgorapy",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -5586,6 +6386,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Borecka",
+   "region": "Wzgórza Szeskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -5597,7 +6399,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Ełckie",
+   "region": "Pojezierze Ełckie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5612,7 +6416,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Ełckie",
+   "region": "Pojezierze Ełckie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5627,7 +6433,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Kolneńska",
+   "region": "Wysoczyzna Kolneńska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5642,7 +6450,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Kolneńska",
+   "region": "Wysoczyzna Kolneńska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5657,7 +6467,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Wysokomazowiecka",
+   "region": "Wysoczyzna Wysokomazowiecka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5672,7 +6484,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Wysokomazowiecka",
+   "region": "Wysoczyzna Wysokomazowiecka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5687,7 +6501,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Siedlecka",
+   "region": "Wysoczyzna Siedlecka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5702,7 +6518,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Siedlecka",
+   "region": "Wysoczyzna Siedlecka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5717,7 +6535,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Obniżenie Węgrowskie",
+   "region": "Obniżenie Węgrowskie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5733,6 +6553,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Łukowskie",
+   "region": "Równina Łukowska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -5744,7 +6566,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Żelechowska",
+   "region": "Wysoczyzna Żelechowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5760,6 +6584,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Zakłady Azotowe Puławy",
+   "region": "Wysoczyzna Lubartowska",
+   "landscape": "lowland",
    "building": {
     "name": "Zakłady Azotowe Puławy",
     "produces_resource": "none"
@@ -5775,7 +6601,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Bełżycka",
+   "region": "Równina Bełżycka",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5790,7 +6618,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzniesienia Urzędowskie",
+   "region": "Wzniesienia Urzędowskie",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5806,6 +6636,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Janowskie",
+   "region": "Wzniesienia Urzędowskie",
+   "landscape": "upland",
    "building": null
   },
   {
@@ -5818,6 +6650,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Elektrociepłownia Stalowa Wola",
+   "region": "Równina Tarnobrzeska",
+   "landscape": "lowland",
    "building": {
     "name": "Elektrociepłownia Stalowa Wola",
     "produces_resource": "none"
@@ -5834,6 +6668,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Sandomierska",
+   "region": "Płaskowyż Kolbuszowski",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -5846,6 +6682,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Dolina Lotnicza (Rzeszów)",
+   "region": "Podgórze Rzeszowskie",
+   "landscape": "lowland",
    "building": {
     "name": "Dolina Lotnicza (Rzeszów)",
     "produces_resource": "none"
@@ -5861,7 +6699,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pogórze Dynowskie",
+   "region": "Pogórze Dynowskie",
+   "landscape": "foothill",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5873,11 +6713,17 @@
    "r": 23,
    "lat": 49.63354,
    "lon": 22.13907,
-   "terrain": "forest",
-   "resource": "wood",
+   "terrain": "agricultural",
+   "resource": "gas",
    "resource_level": 100.0,
-   "label_raw": "Beskid Niski",
-   "building": null
+   "label_raw": "KRNiGZ Sanok",
+   "region": "Pogórze Dynowskie",
+   "landscape": "foothill",
+   "building": {
+    "name": "KRNiGZ Sanok",
+    "produces_resource": "gas"
+   },
+   "kind": "gas"
   },
   {
    "id": "U25",
@@ -5885,10 +6731,12 @@
    "r": 24,
    "lat": 49.41224,
    "lon": 22.13907,
-   "terrain": "mountain",
-   "resource": "none",
+   "terrain": "forest",
+   "resource": "wood",
    "resource_level": 100.0,
-   "label_raw": "Bieszczady",
+   "label_raw": "Beskid Niski",
+   "region": "Pogórze Bukowskie",
+   "landscape": "foothill",
    "building": null
   },
   {
@@ -5901,6 +6749,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Bieszczady",
+   "region": "Bieszczady Zachodnie",
+   "landscape": "mountain",
    "building": null
   },
   {
@@ -5913,6 +6763,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Romincka",
+   "region": "Pojezierze Zachodniosuwalskie",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -5924,7 +6776,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Ełckie",
+   "region": "Pojezierze Ełckie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5939,7 +6793,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Ełckie",
+   "region": "Pojezierze Ełckie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5955,6 +6811,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Biebrzański Park Narodowy",
+   "region": "Kotlina Biebrzańska",
+   "landscape": "lowland",
    "building": null,
    "kind": "park_wetland",
    "bonus": "park"
@@ -5968,7 +6826,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Biebrzańska",
+   "region": "Kotlina Biebrzańska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5983,7 +6843,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Wysokomazowiecka",
+   "region": "Wysoczyzna Wysokomazowiecka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -5998,7 +6860,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Wysokomazowiecka",
+   "region": "Wysoczyzna Wysokomazowiecka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6013,7 +6877,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Drohiczyńska",
+   "region": "Wysoczyzna Drohiczyńska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6028,7 +6894,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Siedlecka",
+   "region": "Wysoczyzna Siedlecka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6043,7 +6911,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Siedlecka",
+   "region": "Wysoczyzna Siedlecka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6059,6 +6929,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Łukowskie",
+   "region": "Równina Łukowska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -6070,7 +6942,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Łukowska",
+   "region": "Równina Łukowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6085,7 +6959,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Lubartowska",
+   "region": "Wysoczyzna Lubartowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6101,6 +6977,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Zamek w Lublinie",
+   "region": "Wysoczyzna Lubartowska",
+   "landscape": "lowland",
    "building": null,
    "kind": "castle",
    "bonus": "castle"
@@ -6114,7 +6992,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wyniosłość Giełczewska",
+   "region": "Wyniosłość Giełczewska",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6130,6 +7010,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Janowskie",
+   "region": "Roztocze Zachodnie",
+   "landscape": "upland",
    "building": null
   },
   {
@@ -6142,6 +7024,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Solska",
+   "region": "Równina Biłgorajska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -6154,6 +7038,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Solska",
+   "region": "Dolina Dolnego Sanu",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -6165,7 +7051,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Dolina Dolnego Sanu",
+   "region": "Dolina Dolnego Sanu",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6180,7 +7068,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Podgórze Rzeszowskie",
+   "region": "Podgórze Rzeszowskie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6195,7 +7085,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pogórze Przemyskie",
+   "region": "Pogórze Przemyskie",
+   "landscape": "foothill",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6207,14 +7099,13 @@
    "r": 24,
    "lat": 49.52289,
    "lon": 22.53132,
-   "terrain": "agricultural",
-   "resource": "food",
+   "terrain": "mountain",
+   "resource": "none",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
-   "building": {
-    "name": "Gospodarstwo rolne",
-    "produces_resource": "food"
-   }
+   "label_raw": "Góry Sanocko-Turczańskie",
+   "region": "Góry Sanocko-Turczańskie",
+   "landscape": "mountain",
+   "building": null
   },
   {
    "id": "V26",
@@ -6226,6 +7117,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Elektrownia wodna Solina",
+   "region": "Góry Sanocko-Turczańskie",
+   "landscape": "mountain",
    "building": {
     "name": "Elektrownia wodna Solina",
     "produces_resource": "none"
@@ -6242,6 +7135,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Bieszczadzki Park Narodowy",
+   "region": "Bieszczady Zachodnie",
+   "landscape": "mountain",
    "building": null,
    "kind": "park_hills",
    "bonus": "park"
@@ -6255,7 +7150,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Wschodniosuwalskie",
+   "region": "Pojezierze Wschodniosuwalskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6271,6 +7168,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Wigierski Park Narodowy",
+   "region": "Równina Augustowska",
+   "landscape": "lakeland",
    "building": null,
    "kind": "park_lake",
    "bonus": "park"
@@ -6285,6 +7184,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Augustowska",
+   "region": "Równina Augustowska",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -6296,7 +7197,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Biebrzańska",
+   "region": "Kotlina Biebrzańska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6311,7 +7214,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Białostocka",
+   "region": "Wysoczyzna Białostocka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6326,7 +7231,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Białostocka",
+   "region": "Wysoczyzna Białostocka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6342,6 +7249,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Narwiański Park Narodowy",
+   "region": "Dolina Górnej Narwi",
+   "landscape": "lowland",
    "building": null,
    "kind": "park_wetland",
    "bonus": "park"
@@ -6355,7 +7264,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Bielska",
+   "region": "Równina Bielska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6370,7 +7281,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Drohiczyńska",
+   "region": "Wysoczyzna Drohiczyńska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6385,7 +7298,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Łukowska",
+   "region": "Równina Łukowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6400,7 +7315,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Łukowska",
+   "region": "Równina Łukowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6415,7 +7332,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Zaklęsłość Łomaska",
+   "region": "Zaklęsłość Łomaska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6430,7 +7349,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Zaklęsłość Sosnowicka",
+   "region": "Zaklęsłość Sosnowicka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6445,9 +7366,11 @@
    "terrain": "agricultural",
    "resource": "coal",
    "resource_level": 100.0,
-   "label_raw": "Kopalnia węgla Bogdanka",
+   "label_raw": "LW Bogdanka",
+   "region": "Równina Łęczyńsko-Włodawska",
+   "landscape": "lowland",
    "building": {
-    "name": "Kopalnia węgla Bogdanka",
+    "name": "LW Bogdanka",
     "produces_resource": "coal"
    },
    "kind": "coal"
@@ -6461,7 +7384,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Obniżenie Dorohuckie",
+   "region": "Obniżenie Dorohuckie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6476,7 +7401,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wyniosłość Giełczewska",
+   "region": "Wyniosłość Giełczewska",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6491,7 +7418,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Padół Zamojski",
+   "region": "Padół Zamojski",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6507,6 +7436,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Roztoczański Park Narodowy",
+   "region": "Roztocze Środkowe",
+   "landscape": "upland",
    "building": null,
    "kind": "park_forest",
    "bonus": "park"
@@ -6521,6 +7452,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Solska",
+   "region": "Płaskowyż Tarnogrodzki",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -6532,7 +7465,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Płaskowyż Tarnogrodzki",
+   "region": "Płaskowyż Tarnogrodzki",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6547,9 +7482,11 @@
    "terrain": "agricultural",
    "resource": "gas",
    "resource_level": 100.0,
-   "label_raw": "Złoże gazu Przemyśl",
+   "label_raw": "KRNiGZ Przemyśl",
+   "region": "Dolina Dolnego Sanu",
+   "landscape": "lowland",
    "building": {
-    "name": "Złoże gazu Przemyśl",
+    "name": "KRNiGZ Przemyśl",
     "produces_resource": "gas"
    },
    "kind": "gas"
@@ -6559,11 +7496,13 @@
    "q": 23,
    "r": 3,
    "lat": 54.17013,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pojezierze Wschodniosuwalskie",
+   "region": "Pojezierze Wschodniosuwalskie",
+   "landscape": "lakeland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6574,11 +7513,13 @@
    "q": 23,
    "r": 4,
    "lat": 53.94884,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "forest",
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Augustowska",
+   "region": "Równina Augustowska",
+   "landscape": "lakeland",
    "building": null
   },
   {
@@ -6586,11 +7527,13 @@
    "q": 23,
    "r": 5,
    "lat": 53.72754,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "forest",
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Augustowska",
+   "region": "Wzgórza Sokolskie",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -6598,11 +7541,13 @@
    "q": 23,
    "r": 6,
    "lat": 53.50624,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzgórza Sokolskie",
+   "region": "Wzgórza Sokolskie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6613,11 +7558,13 @@
    "q": 23,
    "r": 7,
    "lat": 53.28495,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "forest",
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Knyszyńska",
+   "region": "Wysoczyzna Białostocka",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -6625,11 +7572,13 @@
    "q": 23,
    "r": 8,
    "lat": 53.06365,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "forest",
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Knyszyńska",
+   "region": "Wysoczyzna Białostocka",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -6637,11 +7586,13 @@
    "q": 23,
    "r": 9,
    "lat": 52.84235,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "forest",
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Białowieska",
+   "region": "Równina Bielska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -6649,11 +7600,13 @@
    "q": 23,
    "r": 10,
    "lat": 52.62105,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "forest",
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Białowieska",
+   "region": "Równina Bielska",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -6661,11 +7614,13 @@
    "q": 23,
    "r": 12,
    "lat": 52.17846,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Łukowska",
+   "region": "Równina Łukowska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6676,11 +7631,13 @@
    "q": 23,
    "r": 13,
    "lat": 51.95716,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Kodeńska",
+   "region": "Równina Kodeńska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6691,11 +7648,13 @@
    "q": 23,
    "r": 14,
    "lat": 51.73586,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Równina Kodeńska",
+   "region": "Równina Kodeńska",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6706,11 +7665,13 @@
    "q": 23,
    "r": 15,
    "lat": 51.51457,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "protected_area",
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Poleski Park Narodowy",
+   "region": "Garb Włodawski",
+   "landscape": "lowland",
    "building": null,
    "kind": "park_wetland",
    "bonus": "park"
@@ -6720,11 +7681,13 @@
    "q": 23,
    "r": 16,
    "lat": 51.29327,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "forest",
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Lasy Sobiborskie",
+   "region": "Pagóry Chełmskie",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -6732,11 +7695,13 @@
    "q": 23,
    "r": 17,
    "lat": 51.07197,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Pagóry Chełmskie",
+   "region": "Pagóry Chełmskie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6747,11 +7712,13 @@
    "q": 23,
    "r": 18,
    "lat": 50.85067,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Działy Grabowieckie",
+   "region": "Działy Grabowieckie",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6762,11 +7729,13 @@
    "q": 23,
    "r": 19,
    "lat": 50.62938,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "agricultural",
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Stare Miasto w Zamościu (UNESCO)",
+   "region": "Roztocze Środkowe",
+   "landscape": "upland",
    "building": null,
    "kind": "town",
    "bonus": "heritage"
@@ -6776,11 +7745,13 @@
    "q": 23,
    "r": 20,
    "lat": 50.40808,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Roztocze Środkowe",
+   "region": "Roztocze Środkowe",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6791,11 +7762,13 @@
    "q": 23,
    "r": 21,
    "lat": 50.18678,
-   "lon": 23.31581,
+   "lon": 23.3158,
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Płaskowyż Tarnogrodzki",
+   "region": "Płaskowyż Tarnogrodzki",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6810,7 +7783,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wzgórza Sokolskie",
+   "region": "Wzgórza Sokolskie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6826,6 +7801,8 @@
    "resource": "wood",
    "resource_level": 100.0,
    "label_raw": "Puszcza Knyszyńska",
+   "region": "Wysoczyzna Białostocka",
+   "landscape": "lowland",
    "building": null
   },
   {
@@ -6837,7 +7814,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Wysoczyzna Białostocka",
+   "region": "Wysoczyzna Białostocka",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6853,6 +7832,8 @@
    "resource": "none",
    "resource_level": 100.0,
    "label_raw": "Białowieski Park Narodowy",
+   "region": "Równina Bielska",
+   "landscape": "lowland",
    "building": null,
    "kind": "park_bison",
    "bonus": "park"
@@ -6866,7 +7847,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Obniżenie Dubieńskie",
+   "region": "Obniżenie Dubieńskie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6881,7 +7864,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Obniżenie Dubieńskie",
+   "region": "Obniżenie Dubieńskie",
+   "landscape": "lowland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6896,7 +7881,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Hrubieszowska",
+   "region": "Kotlina Hrubieszowska",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6911,7 +7898,9 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Grzęda Sokalska",
+   "region": "Grzęda Sokalska",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
@@ -6926,11 +7915,2250 @@
    "terrain": "agricultural",
    "resource": "food",
    "resource_level": 100.0,
-   "label_raw": "Obszar rolniczy",
+   "label_raw": "Kotlina Hrubieszowska",
+   "region": "Kotlina Hrubieszowska",
+   "landscape": "upland",
    "building": {
     "name": "Gospodarstwo rolne",
     "produces_resource": "food"
    }
   }
- ]
+ ],
+ "sea": [
+  [
+   -1,
+   4
+  ],
+  [
+   0,
+   3
+  ],
+  [
+   1,
+   3
+  ],
+  [
+   2,
+   2
+  ],
+  [
+   3,
+   3
+  ],
+  [
+   4,
+   2
+  ],
+  [
+   5,
+   1
+  ],
+  [
+   5,
+   2
+  ],
+  [
+   6,
+   0
+  ],
+  [
+   7,
+   0
+  ],
+  [
+   8,
+   -1
+  ],
+  [
+   9,
+   0
+  ],
+  [
+   10,
+   -1
+  ],
+  [
+   11,
+   -1
+  ],
+  [
+   12,
+   -1
+  ],
+  [
+   12,
+   0
+  ],
+  [
+   12,
+   1
+  ],
+  [
+   13,
+   2
+  ]
+ ],
+ "rivers": [
+  {
+   "name": "Wisła",
+   "width": 7.0,
+   "points": [
+    779.6,
+    1402.2,
+    776.5,
+    1395.4,
+    774.7,
+    1377.6,
+    772.3,
+    1368.1,
+    765.7,
+    1353.8,
+    765.3,
+    1349.0,
+    766.6,
+    1345.5,
+    770.3,
+    1340.9,
+    776.0,
+    1337.5,
+    788.5,
+    1337.2,
+    800.0,
+    1338.7,
+    812.5,
+    1331.5,
+    823.5,
+    1328.7,
+    825.9,
+    1325.1,
+    828.2,
+    1312.1,
+    831.8,
+    1305.2,
+    835.4,
+    1302.0,
+    843.4,
+    1300.1,
+    854.7,
+    1303.5,
+    866.1,
+    1304.6,
+    876.4,
+    1308.9,
+    886.8,
+    1309.0,
+    896.9,
+    1312.6,
+    908.3,
+    1321.5,
+    916.2,
+    1321.9,
+    924.2,
+    1324.1,
+    932.2,
+    1323.6,
+    937.7,
+    1321.9,
+    941.8,
+    1313.5,
+    945.2,
+    1310.0,
+    949.4,
+    1307.7,
+    962.2,
+    1304.4,
+    974.7,
+    1302.8,
+    999.7,
+    1306.6,
+    1008.8,
+    1305.8,
+    1017.0,
+    1301.7,
+    1027.4,
+    1293.4,
+    1049.3,
+    1280.9,
+    1060.8,
+    1280.1,
+    1077.9,
+    1276.5,
+    1089.4,
+    1265.5,
+    1106.3,
+    1244.4,
+    1112.1,
+    1239.8,
+    1119.1,
+    1239.1,
+    1127.2,
+    1235.4,
+    1136.4,
+    1233.9,
+    1144.5,
+    1230.6,
+    1156.0,
+    1229.3,
+    1170.1,
+    1221.4,
+    1176.9,
+    1223.1,
+    1180.4,
+    1222.3,
+    1202.9,
+    1201.4,
+    1221.5,
+    1190.4,
+    1228.9,
+    1181.0,
+    1237.0,
+    1176.1,
+    1245.2,
+    1173.9,
+    1249.9,
+    1171.1,
+    1255.5,
+    1164.5,
+    1271.4,
+    1136.5,
+    1285.8,
+    1124.9,
+    1291.5,
+    1113.2,
+    1293.9,
+    1100.3,
+    1294.0,
+    1090.7,
+    1286.7,
+    1053.4,
+    1286.4,
+    1034.2,
+    1287.4,
+    1025.7,
+    1282.0,
+    999.4,
+    1282.1,
+    989.7,
+    1288.2,
+    968.4,
+    1310.5,
+    946.6,
+    1313.8,
+    939.5,
+    1311.0,
+    926.2,
+    1307.6,
+    918.9,
+    1303.7,
+    912.9,
+    1294.2,
+    905.1,
+    1290.7,
+    893.1,
+    1287.0,
+    887.5,
+    1282.5,
+    884.9,
+    1270.6,
+    883.6,
+    1264.9,
+    881.5,
+    1239.7,
+    859.1,
+    1230.6,
+    853.8,
+    1228.1,
+    851.1,
+    1221.1,
+    836.7,
+    1220.4,
+    823.5,
+    1219.0,
+    819.8,
+    1212.8,
+    812.8,
+    1201.3,
+    805.9,
+    1194.6,
+    794.9,
+    1193.4,
+    786.6,
+    1195.0,
+    774.6,
+    1188.0,
+    762.3,
+    1182.4,
+    735.9,
+    1179.3,
+    728.5,
+    1164.1,
+    705.4,
+    1157.1,
+    699.0,
+    1138.3,
+    675.7,
+    1128.7,
+    659.4,
+    1117.0,
+    655.7,
+    1092.0,
+    643.7,
+    1067.9,
+    644.7,
+    1042.6,
+    654.2,
+    1020.9,
+    654.0,
+    1004.1,
+    656.1,
+    983.5,
+    655.1,
+    964.8,
+    638.6,
+    950.3,
+    631.1,
+    938.3,
+    628.0,
+    927.5,
+    616.0,
+    915.7,
+    608.2,
+    905.9,
+    606.1,
+    897.5,
+    601.1,
+    886.6,
+    598.5,
+    873.5,
+    591.6,
+    852.9,
+    588.8,
+    843.4,
+    584.5,
+    824.1,
+    579.5,
+    819.1,
+    577.1,
+    812.2,
+    570.4,
+    802.6,
+    557.0,
+    790.6,
+    528.3,
+    776.6,
+    512.8,
+    765.8,
+    507.1,
+    760.1,
+    501.8,
+    757.3,
+    496.9,
+    754.7,
+    486.2,
+    751.1,
+    482.1,
+    745.0,
+    480.4,
+    734.0,
+    481.1,
+    717.0,
+    479.3,
+    704.7,
+    470.8,
+    687.6,
+    461.8,
+    680.2,
+    458.7,
+    668.0,
+    456.1,
+    663.7,
+    453.0,
+    662.6,
+    448.2,
+    669.3,
+    437.1,
+    671.2,
+    426.5,
+    688.0,
+    408.3,
+    697.2,
+    390.3,
+    722.2,
+    368.2,
+    739.5,
+    362.9,
+    748.2,
+    362.9,
+    752.6,
+    361.2,
+    763.3,
+    340.3,
+    765.3,
+    329.5,
+    765.8,
+    299.3,
+    769.8,
+    290.9,
+    780.5,
+    276.1,
+    780.3,
+    248.7,
+    788.7,
+    229.3,
+    776.6,
+    190.8,
+    776.5,
+    171.5,
+    781.1,
+    155.6,
+    793.3,
+    142.4,
+    796.3,
+    137.5,
+    797.3,
+    115.7,
+    798.7,
+    111.0
+   ]
+  },
+  {
+   "name": "Odra",
+   "width": 6.0,
+   "points": [
+    692.6,
+    1336.1,
+    676.7,
+    1318.6,
+    672.5,
+    1298.5,
+    680.2,
+    1271.1,
+    679.4,
+    1260.3,
+    681.3,
+    1253.1,
+    681.0,
+    1249.5,
+    671.7,
+    1233.0,
+    657.9,
+    1214.1,
+    654.1,
+    1204.9,
+    643.4,
+    1197.3,
+    627.0,
+    1179.8,
+    626.7,
+    1167.9,
+    628.7,
+    1157.1,
+    627.4,
+    1147.7,
+    615.3,
+    1120.5,
+    608.2,
+    1110.3,
+    570.1,
+    1088.5,
+    562.7,
+    1080.7,
+    553.5,
+    1079.9,
+    547.6,
+    1077.0,
+    535.8,
+    1063.9,
+    518.5,
+    1052.6,
+    516.1,
+    1048.2,
+    514.4,
+    1038.8,
+    504.7,
+    1028.3,
+    484.5,
+    1012.6,
+    472.8,
+    1008.3,
+    460.8,
+    999.0,
+    451.8,
+    990.1,
+    443.4,
+    977.3,
+    434.2,
+    969.3,
+    429.4,
+    967.2,
+    422.4,
+    967.0,
+    410.8,
+    969.6,
+    401.4,
+    969.1,
+    388.5,
+    970.6,
+    379.3,
+    973.8,
+    374.9,
+    972.8,
+    367.0,
+    960.5,
+    366.1,
+    957.0,
+    372.7,
+    936.5,
+    368.3,
+    918.6,
+    370.1,
+    904.2,
+    372.7,
+    896.8,
+    370.3,
+    885.0,
+    361.3,
+    876.5,
+    358.5,
+    870.9,
+    351.5,
+    867.3,
+    346.0,
+    856.4,
+    336.0,
+    849.7,
+    331.3,
+    849.0,
+    314.9,
+    853.4,
+    302.8,
+    851.0,
+    292.0,
+    845.2,
+    283.7,
+    843.3,
+    277.4,
+    839.1,
+    269.2,
+    836.5,
+    253.9,
+    825.6,
+    251.8,
+    822.4,
+    250.9,
+    817.7,
+    256.6,
+    798.3,
+    255.6,
+    788.7,
+    256.4,
+    777.9,
+    252.8,
+    771.6,
+    243.6,
+    768.8,
+    240.1,
+    766.5,
+    231.7,
+    753.8,
+    196.0,
+    745.1,
+    184.2,
+    745.7,
+    167.2,
+    740.5,
+    144.7,
+    746.0,
+    137.6,
+    745.7,
+    126.6,
+    742.0,
+    110.0,
+    745.0,
+    97.8,
+    738.5,
+    87.0,
+    737.4,
+    75.7,
+    728.3,
+    74.3,
+    722.3,
+    75.7,
+    712.7,
+    75.4,
+    693.5,
+    70.9,
+    687.9,
+    59.8,
+    682.6,
+    55.4,
+    678.8,
+    48.8,
+    657.7,
+    49.3,
+    644.5,
+    57.9,
+    631.9,
+    59.7,
+    626.9,
+    59.5,
+    613.8,
+    60.9,
+    602.8,
+    58.7,
+    594.6,
+    54.3,
+    588.8,
+    32.5,
+    572.1,
+    1.8,
+    543.8,
+    -19.7,
+    530.4,
+    -26.0,
+    521.5,
+    -20.2,
+    517.1,
+    -20.3,
+    499.5,
+    -18.2,
+    494.4,
+    3.5,
+    477.2,
+    11.3,
+    468.5,
+    15.5,
+    461.0,
+    20.7,
+    443.7,
+    26.4,
+    430.1,
+    28.5,
+    410.7,
+    49.8,
+    364.7,
+    57.8,
+    352.2,
+    61.0,
+    344.7,
+    63.0,
+    332.6,
+    56.5,
+    315.0
+   ]
+  },
+  {
+   "name": "Warta",
+   "width": 5.0,
+   "points": [
+    879.9,
+    1182.3,
+    877.7,
+    1175.3,
+    869.3,
+    1165.8,
+    866.4,
+    1160.7,
+    865.9,
+    1128.7,
+    864.9,
+    1125.1,
+    837.2,
+    1095.2,
+    834.7,
+    1090.7,
+    837.3,
+    1088.3,
+    853.2,
+    1087.9,
+    862.5,
+    1086.2,
+    881.6,
+    1071.0,
+    883.0,
+    1066.7,
+    881.7,
+    1057.1,
+    883.7,
+    1046.4,
+    881.7,
+    1039.3,
+    875.6,
+    1034.7,
+    855.8,
+    1032.7,
+    845.4,
+    1029.8,
+    836.1,
+    1030.5,
+    826.8,
+    1026.9,
+    812.8,
+    1026.0,
+    802.2,
+    1017.6,
+    787.0,
+    1010.6,
+    777.7,
+    1010.5,
+    756.7,
+    1014.7,
+    752.3,
+    1013.3,
+    753.6,
+    1009.2,
+    763.1,
+    999.6,
+    772.4,
+    979.2,
+    771.8,
+    962.4,
+    776.1,
+    943.3,
+    775.6,
+    926.6,
+    781.7,
+    909.7,
+    784.7,
+    896.6,
+    782.9,
+    891.9,
+    773.6,
+    880.1,
+    760.7,
+    871.1,
+    751.5,
+    855.9,
+    748.1,
+    844.0,
+    748.8,
+    826.0,
+    756.0,
+    814.0,
+    758.6,
+    802.1,
+    771.2,
+    783.9,
+    773.3,
+    776.8,
+    772.5,
+    773.3,
+    765.3,
+    763.7,
+    761.6,
+    756.4,
+    755.6,
+    736.0,
+    753.4,
+    718.1,
+    750.5,
+    713.3,
+    744.8,
+    708.0,
+    728.0,
+    703.2,
+    719.6,
+    703.8,
+    707.6,
+    699.9,
+    700.5,
+    700.0,
+    690.9,
+    698.2,
+    672.9,
+    699.8,
+    659.8,
+    705.4,
+    647.8,
+    705.9,
+    638.4,
+    707.9,
+    622.8,
+    705.7,
+    609.5,
+    702.2,
+    600.1,
+    703.6,
+    577.4,
+    719.4,
+    554.7,
+    721.2,
+    543.0,
+    730.2,
+    529.9,
+    733.5,
+    525.3,
+    733.8,
+    504.8,
+    730.0,
+    490.5,
+    731.4,
+    473.9,
+    731.8,
+    469.1,
+    730.9,
+    463.5,
+    724.8,
+    461.2,
+    703.6,
+    447.9,
+    691.9,
+    445.0,
+    684.7,
+    449.0,
+    671.3,
+    449.7,
+    664.1,
+    459.8,
+    635.1,
+    459.8,
+    613.3,
+    457.6,
+    596.6,
+    453.1,
+    591.0,
+    447.0,
+    587.0,
+    431.1,
+    579.2,
+    408.0,
+    571.1,
+    393.1,
+    563.9,
+    366.4,
+    561.0,
+    339.9,
+    562.2,
+    329.1,
+    567.2,
+    317.1,
+    570.6,
+    301.8,
+    579.5,
+    285.0,
+    583.5,
+    274.1,
+    590.6,
+    270.7,
+    590.4,
+    260.9,
+    584.9,
+    254.8,
+    583.5,
+    233.1,
+    586.8,
+    218.6,
+    587.5,
+    207.9,
+    589.9,
+    202.2,
+    586.7,
+    193.9,
+    575.2,
+    192.3,
+    559.6,
+    187.0,
+    558.8,
+    166.5,
+    560.0,
+    162.9,
+    561.0,
+    159.7,
+    563.8,
+    153.6,
+    577.2,
+    148.3,
+    583.5,
+    143.5,
+    586.6,
+    138.8,
+    586.7,
+    130.0,
+    582.0,
+    124.0,
+    581.5,
+    105.0,
+    585.4,
+    89.5,
+    592.0,
+    69.3,
+    598.5,
+    61.1,
+    598.1
+   ]
+  },
+  {
+   "name": "Bug",
+   "width": 5.0,
+   "points": [
+    1673.3,
+    1135.6,
+    1670.9,
+    1120.5,
+    1663.5,
+    1114.4,
+    1660.2,
+    1106.4,
+    1655.6,
+    1099.8,
+    1655.1,
+    1095.0,
+    1656.7,
+    1091.6,
+    1661.0,
+    1087.9,
+    1677.4,
+    1082.8,
+    1679.5,
+    1080.0,
+    1679.2,
+    1078.0,
+    1665.8,
+    1068.9,
+    1655.6,
+    1057.9,
+    1648.3,
+    1038.3,
+    1647.5,
+    1031.1,
+    1644.3,
+    1022.6,
+    1637.3,
+    1016.4,
+    1635.1,
+    1012.2,
+    1634.4,
+    999.2,
+    1616.1,
+    980.4,
+    1610.0,
+    968.6,
+    1598.9,
+    955.8,
+    1600.0,
+    947.6,
+    1606.5,
+    934.8,
+    1607.3,
+    927.7,
+    1599.8,
+    916.1,
+    1600.1,
+    907.5,
+    1595.3,
+    903.5,
+    1586.9,
+    890.3,
+    1585.5,
+    881.8,
+    1581.4,
+    870.9,
+    1581.9,
+    850.5,
+    1580.6,
+    840.8,
+    1582.7,
+    834.1,
+    1593.1,
+    827.0,
+    1597.4,
+    821.4,
+    1593.6,
+    806.7,
+    1595.1,
+    785.2,
+    1596.9,
+    778.1,
+    1603.8,
+    769.0,
+    1605.3,
+    763.1,
+    1601.2,
+    750.8,
+    1598.9,
+    738.1,
+    1587.5,
+    726.3,
+    1585.0,
+    718.4,
+    1577.6,
+    713.5,
+    1566.3,
+    703.0,
+    1550.8,
+    700.6,
+    1546.2,
+    698.6,
+    1515.5,
+    666.4,
+    1509.8,
+    661.9,
+    1479.9,
+    658.1,
+    1447.5,
+    656.5,
+    1442.9,
+    655.2,
+    1430.1,
+    643.8,
+    1376.2,
+    586.1,
+    1371.4,
+    583.3,
+    1358.3,
+    582.0,
+    1347.7,
+    575.3,
+    1329.6,
+    573.7,
+    1318.9,
+    569.1,
+    1295.9,
+    568.4,
+    1274.9,
+    579.1,
+    1258.8,
+    590.7,
+    1245.5,
+    592.0,
+    1230.7,
+    596.8,
+    1208.6,
+    613.3,
+    1198.7,
+    614.8,
+    1184.4,
+    614.7,
+    1165.2,
+    618.5
+   ]
+  },
+  {
+   "name": "Narew",
+   "width": 5.0,
+   "points": [
+    1619.5,
+    495.8,
+    1616.5,
+    499.1,
+    1601.7,
+    502.3,
+    1589.4,
+    503.3,
+    1580.7,
+    506.3,
+    1563.6,
+    508.3,
+    1548.8,
+    512.4,
+    1506.4,
+    509.2,
+    1495.2,
+    510.5,
+    1481.3,
+    502.7,
+    1474.0,
+    491.7,
+    1470.6,
+    477.3,
+    1471.7,
+    473.9,
+    1476.5,
+    468.7,
+    1476.2,
+    466.1,
+    1471.2,
+    463.6,
+    1460.2,
+    461.4,
+    1456.1,
+    457.0,
+    1456.2,
+    451.1,
+    1459.9,
+    445.5,
+    1464.9,
+    442.6,
+    1475.9,
+    439.5,
+    1478.2,
+    437.3,
+    1478.2,
+    434.1,
+    1474.6,
+    426.9,
+    1467.3,
+    421.0,
+    1462.4,
+    420.0,
+    1449.9,
+    423.9,
+    1432.8,
+    424.0,
+    1425.2,
+    425.7,
+    1408.3,
+    422.1,
+    1392.4,
+    423.3,
+    1385.5,
+    428.4,
+    1377.9,
+    441.1,
+    1365.6,
+    448.1,
+    1359.4,
+    449.0,
+    1350.9,
+    446.0,
+    1335.7,
+    431.8,
+    1322.4,
+    428.0,
+    1309.3,
+    417.4,
+    1305.7,
+    416.8,
+    1299.6,
+    418.0,
+    1285.8,
+    425.0,
+    1276.3,
+    433.5,
+    1268.4,
+    436.3,
+    1261.3,
+    445.7,
+    1247.9,
+    453.8,
+    1241.5,
+    460.0,
+    1234.4,
+    476.7,
+    1230.9,
+    488.5,
+    1226.3,
+    495.6,
+    1219.4,
+    502.9,
+    1216.4,
+    511.0,
+    1217.8,
+    519.4,
+    1227.2,
+    535.4,
+    1227.1,
+    538.9,
+    1224.9,
+    542.2,
+    1219.1,
+    545.1,
+    1204.8,
+    543.6,
+    1182.8,
+    550.0,
+    1171.9,
+    548.4,
+    1166.7,
+    552.7,
+    1164.8,
+    557.4,
+    1162.8,
+    573.1,
+    1166.1,
+    597.2,
+    1160.7,
+    610.2,
+    1161.6,
+    621.5,
+    1157.1,
+    630.6,
+    1153.8,
+    633.2,
+    1150.0,
+    633.8,
+    1142.9,
+    631.8,
+    1133.4,
+    626.9,
+    1122.6,
+    626.2,
+    1112.9,
+    628.6,
+    1103.4,
+    634.5
+   ]
+  },
+  {
+   "name": "San",
+   "width": 4.5,
+   "points": [
+    1401.8,
+    1497.1,
+    1395.3,
+    1490.5,
+    1392.1,
+    1482.6,
+    1387.2,
+    1477.1,
+    1385.1,
+    1475.9,
+    1378.4,
+    1476.8,
+    1375.7,
+    1475.8,
+    1373.3,
+    1469.1,
+    1365.6,
+    1461.1,
+    1362.8,
+    1456.1,
+    1361.1,
+    1443.0,
+    1358.2,
+    1435.7,
+    1358.0,
+    1431.0,
+    1359.6,
+    1426.2,
+    1364.9,
+    1419.3,
+    1365.6,
+    1414.8,
+    1352.2,
+    1398.2,
+    1354.1,
+    1387.9,
+    1354.1,
+    1379.5,
+    1359.2,
+    1367.2,
+    1361.8,
+    1365.6,
+    1367.2,
+    1366.4,
+    1375.3,
+    1374.0,
+    1386.4,
+    1370.6,
+    1396.1,
+    1376.4,
+    1398.0,
+    1375.2,
+    1399.7,
+    1371.0,
+    1402.3,
+    1370.5,
+    1415.5,
+    1380.5,
+    1421.8,
+    1382.4,
+    1428.7,
+    1373.5,
+    1439.5,
+    1377.5,
+    1468.7,
+    1370.4,
+    1470.5,
+    1365.3,
+    1468.5,
+    1346.1,
+    1462.1,
+    1330.5,
+    1453.4,
+    1321.9,
+    1438.3,
+    1310.6,
+    1435.1,
+    1300.0,
+    1427.2,
+    1284.3,
+    1418.5,
+    1274.2,
+    1412.7,
+    1264.5,
+    1404.4,
+    1255.6,
+    1394.1,
+    1240.8,
+    1388.4,
+    1226.1,
+    1380.3,
+    1219.5,
+    1370.7,
+    1203.8,
+    1362.4,
+    1194.0,
+    1360.5,
+    1190.3,
+    1358.6,
+    1180.2,
+    1332.7,
+    1161.2,
+    1324.6,
+    1144.5,
+    1318.3,
+    1138.6,
+    1304.6,
+    1130.4,
+    1296.5,
+    1120.7,
+    1295.0,
+    1116.0
+   ]
+  },
+  {
+   "name": "Noteć",
+   "width": 4.0,
+   "points": [
+    625.9,
+    548.2,
+    613.2,
+    534.4,
+    613.0,
+    530.7,
+    615.9,
+    522.3,
+    613.1,
+    510.4,
+    614.9,
+    505.5,
+    621.9,
+    494.8,
+    629.2,
+    489.4,
+    628.7,
+    483.7,
+    623.0,
+    476.5,
+    610.4,
+    465.4,
+    593.6,
+    460.7,
+    570.3,
+    448.0,
+    565.3,
+    446.8,
+    536.1,
+    455.9,
+    520.3,
+    459.0,
+    498.3,
+    458.7,
+    450.9,
+    466.9,
+    405.9,
+    466.2,
+    401.0,
+    468.9,
+    394.9,
+    475.7,
+    391.3,
+    489.0,
+    389.3,
+    504.7,
+    387.1,
+    508.5,
+    383.0,
+    511.2,
+    370.9,
+    513.7,
+    342.9,
+    513.5,
+    324.6,
+    510.8,
+    282.5,
+    523.8,
+    259.4,
+    524.5,
+    256.4,
+    526.2,
+    248.9,
+    536.0,
+    237.1,
+    542.7,
+    218.1,
+    546.9,
+    206.1,
+    553.6,
+    194.4,
+    555.9
+   ]
+  },
+  {
+   "name": "Dunajec",
+   "width": 3.5,
+   "points": [
+    988.5,
+    1464.7,
+    1013.1,
+    1465.3,
+    1022.1,
+    1471.4,
+    1027.7,
+    1473.5,
+    1047.6,
+    1473.3,
+    1049.6,
+    1471.3,
+    1050.4,
+    1468.1,
+    1049.8,
+    1463.4,
+    1046.2,
+    1453.8,
+    1049.1,
+    1445.0,
+    1054.1,
+    1443.8,
+    1064.3,
+    1448.0,
+    1069.9,
+    1446.7,
+    1087.0,
+    1431.7,
+    1093.6,
+    1422.7,
+    1093.9,
+    1414.4,
+    1089.8,
+    1405.8,
+    1090.4,
+    1399.0,
+    1091.9,
+    1396.3,
+    1098.7,
+    1391.3,
+    1099.8,
+    1388.3,
+    1096.0,
+    1378.2,
+    1092.5,
+    1375.2,
+    1092.1,
+    1372.5,
+    1096.0,
+    1365.7,
+    1102.4,
+    1359.6,
+    1115.1,
+    1355.5,
+    1118.9,
+    1352.9,
+    1121.7,
+    1339.0,
+    1128.2,
+    1326.1,
+    1130.5,
+    1313.1,
+    1134.4,
+    1308.8,
+    1126.8,
+    1287.9,
+    1116.8,
+    1272.2,
+    1107.5,
+    1262.3,
+    1103.1,
+    1251.8
+   ]
+  },
+  {
+   "name": "Pilica",
+   "width": 3.5,
+   "points": [
+    944.1,
+    1106.2,
+    932.5,
+    1092.3,
+    932.4,
+    1080.3,
+    935.0,
+    1075.6,
+    947.4,
+    1065.5,
+    950.9,
+    1060.2,
+    950.1,
+    1049.3,
+    954.5,
+    1037.5,
+    956.8,
+    1019.6,
+    961.7,
+    1007.7,
+    964.1,
+    989.8,
+    960.8,
+    976.7,
+    961.8,
+    964.7,
+    964.4,
+    958.8,
+    975.3,
+    950.1,
+    976.9,
+    909.7,
+    978.7,
+    903.8,
+    984.4,
+    893.7,
+    987.5,
+    891.9,
+    993.2,
+    891.1,
+    1000.2,
+    891.8,
+    1009.6,
+    895.4,
+    1020.4,
+    893.4,
+    1026.3,
+    890.2,
+    1035.0,
+    880.8,
+    1044.0,
+    877.8,
+    1051.5,
+    871.8,
+    1086.8,
+    870.7,
+    1109.4,
+    865.7,
+    1129.7,
+    856.6,
+    1142.5,
+    856.8,
+    1151.3,
+    849.8,
+    1161.9,
+    843.5,
+    1175.5,
+    829.3,
+    1192.3,
+    817.4,
+    1194.6,
+    814.1,
+    1194.6,
+    805.8,
+    1197.8,
+    798.9
+   ]
+  },
+  {
+   "name": "Wieprz",
+   "width": 3.5,
+   "points": [
+    1512.4,
+    1161.3,
+    1497.0,
+    1151.9,
+    1483.5,
+    1147.4,
+    1480.6,
+    1143.7,
+    1480.2,
+    1137.9,
+    1482.1,
+    1130.8,
+    1491.2,
+    1118.1,
+    1489.7,
+    1102.9,
+    1500.7,
+    1086.4,
+    1506.0,
+    1071.3,
+    1517.0,
+    1056.3,
+    1521.4,
+    1043.8,
+    1516.9,
+    1039.3,
+    1508.7,
+    1024.6,
+    1495.9,
+    1009.6,
+    1480.4,
+    984.7,
+    1474.8,
+    967.9,
+    1461.6,
+    958.4,
+    1440.7,
+    934.8,
+    1430.2,
+    921.0,
+    1426.1,
+    912.4,
+    1425.2,
+    899.2,
+    1415.1,
+    883.2,
+    1401.2,
+    872.2,
+    1394.1,
+    870.4,
+    1376.1,
+    874.8,
+    1356.0,
+    876.6,
+    1340.4,
+    881.2,
+    1322.8,
+    881.9,
+    1316.9,
+    883.6,
+    1305.8,
+    890.1,
+    1299.9,
+    891.0,
+    1295.5,
+    889.4
+   ]
+  },
+  {
+   "name": "Nysa Kłodzka",
+   "width": 3.5,
+   "points": [
+    400.8,
+    1244.6,
+    403.8,
+    1229.2,
+    401.2,
+    1218.6,
+    400.8,
+    1203.1,
+    403.2,
+    1188.8,
+    408.7,
+    1179.7,
+    414.7,
+    1176.6,
+    422.7,
+    1175.7,
+    431.8,
+    1172.3,
+    441.2,
+    1172.3,
+    447.0,
+    1175.0,
+    458.8,
+    1185.0,
+    469.1,
+    1186.9,
+    483.0,
+    1185.6,
+    492.3,
+    1190.2,
+    496.9,
+    1190.6,
+    506.1,
+    1190.1,
+    523.3,
+    1183.5,
+    534.7,
+    1182.0,
+    539.7,
+    1177.7,
+    543.2,
+    1168.2,
+    544.2,
+    1162.3,
+    543.6,
+    1146.7,
+    545.8,
+    1132.4,
+    550.0,
+    1119.3,
+    555.4,
+    1113.8,
+    573.5,
+    1108.3,
+    576.7,
+    1104.3,
+    579.5,
+    1096.1
+   ]
+  },
+  {
+   "name": "Bóbr",
+   "width": 3.5,
+   "points": [
+    266.3,
+    1077.7,
+    265.0,
+    1073.0,
+    258.7,
+    1066.9,
+    245.9,
+    1061.7,
+    236.9,
+    1054.1,
+    235.1,
+    1043.6,
+    239.4,
+    1030.2,
+    238.9,
+    1019.6,
+    235.1,
+    1012.7,
+    227.4,
+    1007.4,
+    223.9,
+    1003.4,
+    211.6,
+    974.2,
+    212.2,
+    970.8,
+    218.7,
+    962.9,
+    224.4,
+    935.2,
+    225.8,
+    913.7,
+    228.4,
+    903.8,
+    226.9,
+    896.7,
+    222.2,
+    888.7,
+    218.1,
+    885.0,
+    201.4,
+    881.2,
+    186.8,
+    872.0,
+    176.2,
+    871.2,
+    174.0,
+    869.8,
+    176.2,
+    857.2,
+    172.6,
+    847.8,
+    164.7,
+    817.0,
+    144.7,
+    778.0,
+    142.9,
+    769.1,
+    136.7,
+    761.9,
+    136.5,
+    758.6,
+    139.3,
+    750.0,
+    138.2,
+    747.2,
+    136.4,
+    746.3
+   ]
+  },
+  {
+   "name": "Nysa Łużycka",
+   "width": 3.5,
+   "points": [
+    111.3,
+    1040.3,
+    121.4,
+    1009.9,
+    122.3,
+    999.3,
+    130.9,
+    966.4,
+    130.6,
+    958.0,
+    121.2,
+    944.0,
+    117.8,
+    918.0,
+    115.0,
+    912.0,
+    109.5,
+    907.7,
+    81.7,
+    895.0,
+    78.0,
+    891.3,
+    76.0,
+    881.8,
+    82.0,
+    867.2,
+    79.9,
+    851.7,
+    69.6,
+    838.0,
+    65.4,
+    825.0,
+    57.5,
+    815.8,
+    55.6,
+    809.9,
+    57.8,
+    802.7,
+    72.5,
+    783.7,
+    75.0,
+    768.0,
+    83.8,
+    747.3
+   ]
+  },
+  {
+   "name": "Biebrza",
+   "width": 3.0,
+   "points": [
+    1563.3,
+    297.4,
+    1554.1,
+    280.5,
+    1551.6,
+    278.4,
+    1538.0,
+    284.4,
+    1523.0,
+    284.2,
+    1502.8,
+    296.1,
+    1496.6,
+    303.9,
+    1478.4,
+    311.9,
+    1476.1,
+    314.9,
+    1474.5,
+    321.7,
+    1471.0,
+    326.1,
+    1453.4,
+    336.8,
+    1446.7,
+    342.2,
+    1436.3,
+    346.0,
+    1434.0,
+    352.3,
+    1433.5,
+    348.1,
+    1430.4,
+    346.3,
+    1425.6,
+    347.7,
+    1417.1,
+    353.2,
+    1409.8,
+    361.1,
+    1406.9,
+    371.6,
+    1399.2,
+    388.1,
+    1392.7,
+    418.9,
+    1392.9,
+    420.8,
+    1395.1,
+    422.4,
+    1404.5,
+    422.1
+   ]
+  },
+  {
+   "name": "Drwęca",
+   "width": 3.0,
+   "points": [
+    951.5,
+    299.1,
+    944.3,
+    302.6,
+    933.6,
+    313.2,
+    927.4,
+    322.8,
+    921.9,
+    335.6,
+    910.9,
+    346.8,
+    907.8,
+    364.9,
+    897.8,
+    379.3,
+    895.2,
+    386.5,
+    894.7,
+    393.7,
+    898.6,
+    402.0,
+    898.2,
+    405.0,
+    896.5,
+    406.1,
+    885.5,
+    407.2,
+    864.7,
+    420.7,
+    853.7,
+    426.1,
+    838.9,
+    440.9,
+    815.7,
+    453.5,
+    802.0,
+    464.5,
+    791.3,
+    466.9,
+    781.5,
+    465.7,
+    775.4,
+    466.3,
+    770.7,
+    469.5,
+    761.6,
+    480.5,
+    756.1,
+    482.2
+   ]
+  },
+  {
+   "name": "Brda",
+   "width": 3.0,
+   "points": [
+    528.3,
+    228.1,
+    538.8,
+    231.9,
+    548.7,
+    238.9,
+    557.5,
+    239.1,
+    573.2,
+    247.0,
+    583.3,
+    261.2,
+    601.4,
+    276.2,
+    609.4,
+    287.3,
+    621.6,
+    297.3,
+    625.2,
+    301.7,
+    625.7,
+    307.8,
+    617.2,
+    327.3,
+    616.2,
+    332.0,
+    618.0,
+    357.1,
+    627.8,
+    369.7,
+    630.7,
+    378.8,
+    630.6,
+    384.8,
+    627.1,
+    399.3,
+    626.6,
+    421.9,
+    629.3,
+    428.3,
+    630.7,
+    437.7,
+    636.3,
+    446.8,
+    641.1,
+    449.0,
+    649.6,
+    449.6,
+    655.4,
+    449.3,
+    658.4,
+    447.3
+   ]
+  },
+  {
+   "name": "Łyna",
+   "width": 3.0,
+   "points": [
+    1063.0,
+    299.2,
+    1062.0,
+    292.3,
+    1056.2,
+    280.1,
+    1057.4,
+    265.6,
+    1055.8,
+    258.3,
+    1052.8,
+    253.9,
+    1044.1,
+    249.0,
+    1042.8,
+    246.0,
+    1047.9,
+    230.4,
+    1046.5,
+    220.8,
+    1046.5,
+    196.6,
+    1057.5,
+    175.5,
+    1075.9,
+    166.3,
+    1087.6,
+    154.2,
+    1104.2,
+    143.2,
+    1113.9,
+    133.7,
+    1115.6,
+    129.2,
+    1116.2,
+    110.0
+   ]
+  }
+ ],
+ "macroregions": {
+  "Uznam i Wolin": "Pobrzeże Szczecińskie",
+  "Równina Gryficka": "Pobrzeże Szczecińskie",
+  "Równina Goleniowska": "Pobrzeże Szczecińskie",
+  "Równina Wkrzańska": "Pobrzeże Szczecińskie",
+  "Dolina Dolnej Odry": "Pobrzeże Szczecińskie",
+  "Równina Nowogardzka": "Pobrzeże Szczecińskie",
+  "Równina Wełtyńska": "Pobrzeże Szczecińskie",
+  "Równina Pyrzycko-Stargardzka": "Pobrzeże Szczecińskie",
+  "Równina Białogardzka": "Pobrzeże Koszalińskie",
+  "Równina Słupska": "Pobrzeże Koszalińskie",
+  "Wybrzeże Słowińskie": "Pobrzeże Koszalińskie",
+  "Wysoczyzna Damnicka": "Pobrzeże Koszalińskie",
+  "Wysoczyzna Żarnowiecka": "Pobrzeże Koszalińskie",
+  "Pobrzeże Kaszubskie": "Pobrzeże Gdańskie",
+  "Żuławy Wiślane": "Pobrzeże Gdańskie",
+  "Wybrzeże Staropruskie": "Pobrzeże Gdańskie",
+  "Równina Warmińska": "Pobrzeże Gdańskie",
+  "Wzniesienia Górowskie": "Nizina Staropruska",
+  "Nizina Sępopolska": "Nizina Staropruska",
+  "Pojezierze Myśliborskie": "Pojezierze Zachodniopomorskie",
+  "Pojezierze Choszczeńskie": "Pojezierze Zachodniopomorskie",
+  "Pojezierze Ińskie": "Pojezierze Zachodniopomorskie",
+  "Wysoczyzna Łobeska": "Pojezierze Zachodniopomorskie",
+  "Pojezierze Drawskie": "Pojezierze Zachodniopomorskie",
+  "Wysoczyzna Polanowska": "Pojezierze Zachodniopomorskie",
+  "Pojezierze Kaszubskie": "Pojezierze Wschodniopomorskie",
+  "Pojezierze Starogardzkie": "Pojezierze Wschodniopomorskie",
+  "Pojezierze Gorzowskie": "Pojezierze Południowopomorskie",
+  "Pojezierze Dobiegniewskie": "Pojezierze Południowopomorskie",
+  "Równina Drawska": "Pojezierze Południowopomorskie",
+  "Pojezierze Wałeckie": "Pojezierze Południowopomorskie",
+  "Równina Wałecka": "Pojezierze Południowopomorskie",
+  "Pojezierze Szczecineckie": "Pojezierze Południowopomorskie",
+  "Dolina Gwdy": "Pojezierze Południowopomorskie",
+  "Równina Charzykowska": "Pojezierze Południowopomorskie",
+  "Pojezierze Krajeńskie": "Pojezierze Południowopomorskie",
+  "Bory Tucholskie": "Pojezierze Południowopomorskie",
+  "Dolina Brdy": "Pojezierze Południowopomorskie",
+  "Wysoczyzna Świecka": "Pojezierze Południowopomorskie",
+  "Dolina Kwidzyńska": "Dolina Dolnej Wisły",
+  "Dolina Grudziądzka": "Dolina Dolnej Wisły",
+  "Pojezierze Iławskie": "Pojezierze Iławskie",
+  "Pojezierze Chełmińskie": "Pojezierze Chełmińsko-Dobrzyńskie",
+  "Pojezierze Brodnickie": "Pojezierze Chełmińsko-Dobrzyńskie",
+  "Garb Lubawski": "Pojezierze Chełmińsko-Dobrzyńskie",
+  "Równina Urszulewska": "Pojezierze Chełmińsko-Dobrzyńskie",
+  "Pojezierze Dobrzyńskie": "Pojezierze Chełmińsko-Dobrzyńskie",
+  "Kotlina Freienwaldzka": "Pradolina Toruńsko-Eberswaldzka",
+  "Kotlina Gorzowska": "Pradolina Toruńsko-Eberswaldzka",
+  "Dolina Środkowej Noteci": "Pradolina Toruńsko-Eberswaldzka",
+  "Kotlina Toruńska": "Pradolina Toruńsko-Eberswaldzka",
+  "Kotlina Płocka": "Pradolina Toruńsko-Eberswaldzka",
+  "Równina Torzymska": "Pojezierze Lubuskie",
+  "Pojezierze Łagowskie": "Pojezierze Lubuskie",
+  "Bruzda Zbąszyńska": "Pojezierze Lubuskie",
+  "Pojezierze Poznańskie": "Pojezierze Wielkopolskie",
+  "Pojezierze Chodzieskie": "Pojezierze Wielkopolskie",
+  "Pojezierze Gnieźnieńskie": "Pojezierze Wielkopolskie",
+  "Równina Wrzesińska": "Pojezierze Wielkopolskie",
+  "Równina Inowrocławska": "Pojezierze Wielkopolskie",
+  "Pojezierze Kujawskie": "Pojezierze Wielkopolskie",
+  "Dolina Środkowej Odry": "Pradolina Warciańsko-Odrzańska",
+  "Kotlina Kargowska": "Pradolina Warciańsko-Odrzańska",
+  "Dolina Środkowej Obry": "Pradolina Warciańsko-Odrzańska",
+  "Kotlina Śremska": "Pradolina Warciańsko-Odrzańska",
+  "Wzniesienia Gubińskie": "Wzniesienia Zielonogórskie",
+  "Wysoczyzna Czerwieńska": "Wzniesienia Zielonogórskie",
+  "Pojezierze Sławskie": "Pojezierze Leszczyńskie",
+  "Pojezierze Krzywińskie": "Pojezierze Leszczyńskie",
+  "Równina Kościańska": "Pojezierze Leszczyńskie",
+  "Pojezierze Olsztyńskie": "Pojezierze Mazurskie",
+  "Pojezierze Mrągowskie": "Pojezierze Mazurskie",
+  "Równina Mazurska": "Pojezierze Mazurskie",
+  "Kraina Wielkich Jezior": "Pojezierze Mazurskie",
+  "Kraina Węgorapy": "Pojezierze Mazurskie",
+  "Wzgórza Szeskie": "Pojezierze Mazurskie",
+  "Pojezierze Ełckie": "Pojezierze Mazurskie",
+  "Pojezierze Zachodniosuwalskie": "Pojezierze Litewskie",
+  "Pojezierze Wschodniosuwalskie": "Pojezierze Litewskie",
+  "Równina Augustowska": "Pojezierze Litewskie",
+  "Kotlina Zasiecka": "Obniżenie Dolnołużyckie",
+  "Bory Dolnośląskie": "Nizina Śląsko-Łużycka",
+  "Wysoczyzna Lubińska": "Nizina Śląsko-Łużycka",
+  "Równina Chojnowska": "Nizina Śląsko-Łużycka",
+  "Równina Legnicka": "Nizina Śląsko-Łużycka",
+  "Pradolina Głogowska": "Obniżenie Milicko-Głogowskie",
+  "Kotlina Żmigrodzka": "Obniżenie Milicko-Głogowskie",
+  "Kotlina Milicka": "Obniżenie Milicko-Głogowskie",
+  "Wzniesienia Żarskie": "Wał Trzebnicki",
+  "Wzgórza Dalkowskie": "Wał Trzebnicki",
+  "Obniżenie Ścinawskie": "Wał Trzebnicki",
+  "Wzgórza Trzebnickie": "Wał Trzebnicki",
+  "Wzgórza Twardogórskie": "Wał Trzebnicki",
+  "Wysoczyzna Leszczyńska": "Nizina Południowowielkopolska",
+  "Wysoczyzna Kaliska": "Nizina Południowowielkopolska",
+  "Dolina Konińska": "Nizina Południowowielkopolska",
+  "Wysoczyzna Kłodawska": "Nizina Południowowielkopolska",
+  "Wysoczyzna Rychwalska": "Nizina Południowowielkopolska",
+  "Wysoczyzna Turecka": "Nizina Południowowielkopolska",
+  "Kotlina Kolska": "Nizina Południowowielkopolska",
+  "Kotlina Grabowska": "Nizina Południowowielkopolska",
+  "Kotlina Sieradzka": "Nizina Południowowielkopolska",
+  "Wysoczyzna Łaska": "Nizina Południowowielkopolska",
+  "Wysoczyzna Złoczewska": "Nizina Południowowielkopolska",
+  "Kotlina Szczercowska": "Nizina Południowowielkopolska",
+  "Wysoczyzna Wieruszowska": "Nizina Południowowielkopolska",
+  "Równina Wrocławska": "Nizina Śląska",
+  "Równina Oleśnicka": "Nizina Śląska",
+  "Dolina Nysy Kłodzkiej": "Nizina Śląska",
+  "Równina Niemodlińska": "Nizina Śląska",
+  "Równina Opolska": "Nizina Śląska",
+  "Płaskowyż Głubczycki": "Nizina Śląska",
+  "Kotlina Raciborska": "Nizina Śląska",
+  "Wzniesienia Mławskie": "Nizina Północnomazowiecka",
+  "Równina Raciąska": "Nizina Północnomazowiecka",
+  "Wysoczyzna Płońska": "Nizina Północnomazowiecka",
+  "Wysoczyzna Ciechanowska": "Nizina Północnomazowiecka",
+  "Równina Kurpiowska": "Nizina Północnomazowiecka",
+  "Dolina Dolnej Narwi": "Nizina Północnomazowiecka",
+  "Międzyrzecze Łomżyńskie": "Nizina Północnomazowiecka",
+  "Równina Kutnowska": "Nizina Środkowomazowiecka",
+  "Równina Łowicko-Błońska": "Nizina Środkowomazowiecka",
+  "Kotlina Warszawska": "Nizina Środkowomazowiecka",
+  "Równina Warszawska": "Nizina Środkowomazowiecka",
+  "Równina Kozienicka": "Nizina Środkowomazowiecka",
+  "Dolina Środkowej Wisły": "Nizina Środkowomazowiecka",
+  "Równina Garwolińska": "Nizina Środkowomazowiecka",
+  "Równina Wołomińska": "Nizina Środkowomazowiecka",
+  "Dolina Dolnego Bugu": "Nizina Środkowomazowiecka",
+  "Wysoczyzna Bełchatowska": "Wzniesienia Południowomazowieckie",
+  "Równina Piotrkowska": "Wzniesienia Południowomazowieckie",
+  "Wzniesienia Łódzkie": "Wzniesienia Południowomazowieckie",
+  "Wysoczyzna Rawska": "Wzniesienia Południowomazowieckie",
+  "Dolina Białobrzeska": "Wzniesienia Południowomazowieckie",
+  "Równina Radomska": "Wzniesienia Południowomazowieckie",
+  "Wysoczyzna Kałuszyńska": "Nizina Południowopodlaska",
+  "Wysoczyzna Siedlecka": "Nizina Południowopodlaska",
+  "Obniżenie Węgrowskie": "Nizina Południowopodlaska",
+  "Wysoczyzna Żelechowska": "Nizina Południowopodlaska",
+  "Równina Łukowska": "Nizina Południowopodlaska",
+  "Wysoczyzna Lubartowska": "Nizina Południowopodlaska",
+  "Kotlina Biebrzańska": "Nizina Północnopodlaska",
+  "Wysoczyzna Kolneńska": "Nizina Północnopodlaska",
+  "Wzgórza Sokolskie": "Nizina Północnopodlaska",
+  "Wysoczyzna Białostocka": "Nizina Północnopodlaska",
+  "Wysoczyzna Wysokomazowiecka": "Nizina Północnopodlaska",
+  "Dolina Górnej Narwi": "Nizina Północnopodlaska",
+  "Równina Bielska": "Nizina Północnopodlaska",
+  "Wysoczyzna Drohiczyńska": "Nizina Północnopodlaska",
+  "Zaklęsłość Łomaska": "Polesie Zachodnie",
+  "Równina Kodeńska": "Polesie Zachodnie",
+  "Zaklęsłość Sosnowicka": "Polesie Zachodnie",
+  "Garb Włodawski": "Polesie Zachodnie",
+  "Równina Łęczyńsko-Włodawska": "Polesie Zachodnie",
+  "Obniżenie Dorohuckie": "Polesie Wołyńskie",
+  "Pagóry Chełmskie": "Polesie Wołyńskie",
+  "Obniżenie Dubieńskie": "Polesie Wołyńskie",
+  "Pogórze Izerskie": "Pogórze Zachodniosudeckie",
+  "Pogórze Kaczawskie": "Pogórze Zachodniosudeckie",
+  "Pogórze Wałbrzyskie": "Pogórze Zachodniosudeckie",
+  "Góry Izerskie": "Sudety Zachodnie",
+  "Karkonosze": "Sudety Zachodnie",
+  "Wzgórza Strzegomskie": "Przedgórze Sudeckie",
+  "Wzgórza Niemczańsko-Strzelińskie": "Przedgórze Sudeckie",
+  "Przedgórze Paczkowskie": "Przedgórze Sudeckie",
+  "Obniżenie Przedsudeckie": "Przedgórze Sudeckie",
+  "Obniżenie Ścinawki": "Sudety Środkowe",
+  "Góry Stołowe": "Sudety Środkowe",
+  "Kotlina Kłodzka": "Sudety Środkowe",
+  "Góry Opawskie": "Sudety Wschodnie",
+  "Chełm": "Wyżyna Śląska",
+  "Garb Tarnogórski": "Wyżyna Śląska",
+  "Wyżyna Katowicka": "Wyżyna Śląska",
+  "Płaskowyż Rybnicki": "Wyżyna Śląska",
+  "Pagóry Jaworznickie": "Wyżyna Śląska",
+  "Obniżenie Krzepickie": "Wyżyna Woźnicko-Wieluńska",
+  "Wyżyna Wieluńska": "Wyżyna Woźnicko-Wieluńska",
+  "Obniżenie Liswarty": "Wyżyna Woźnicko-Wieluńska",
+  "Obniżenie Górnej Warty": "Wyżyna Woźnicko-Wieluńska",
+  "Wyżyna Częstochowska": "Wyżyna Krakowsko-Częstochowska",
+  "Wyżyna Olkuska": "Wyżyna Krakowsko-Częstochowska",
+  "Wzgórza Radomszczańskie": "Wyżyna Przedborska",
+  "Niecka Włoszczowska": "Wyżyna Przedborska",
+  "Próg Lelowski": "Wyżyna Przedborska",
+  "Wzgórza Łopuszańskie": "Wyżyna Przedborska",
+  "Wzgórza Opoczyńskie": "Wyżyna Przedborska",
+  "Płaskowyż Jędrzejowski": "Niecka Nidziańska",
+  "Wyżyna Miechowska": "Niecka Nidziańska",
+  "Dolina Nidy": "Niecka Nidziańska",
+  "Płaskowyż Proszowicki": "Niecka Nidziańska",
+  "Niecka Połaniecka": "Niecka Nidziańska",
+  "Garb Gielniowski": "Wyżyna Kielecka",
+  "Przedgórze Iłżeckie": "Wyżyna Kielecka",
+  "Góry Świętokrzyskie": "Wyżyna Kielecka",
+  "Wyżyna Sandomierska": "Wyżyna Kielecka",
+  "Pogórze Szydłowskie": "Wyżyna Kielecka",
+  "Równina Bełżycka": "Wyżyna Lubelska",
+  "Małopolski Przełom Wisły": "Wyżyna Lubelska",
+  "Wzniesienia Urzędowskie": "Wyżyna Lubelska",
+  "Wyniosłość Giełczewska": "Wyżyna Lubelska",
+  "Działy Grabowieckie": "Wyżyna Lubelska",
+  "Padół Zamojski": "Wyżyna Lubelska",
+  "Roztocze Zachodnie": "Roztocze",
+  "Roztocze Środkowe": "Roztocze",
+  "Kotlina Hrubieszowska": "Wyżyna Wołyńska",
+  "Grzęda Sokalska": "Wyżyna Wołyńska",
+  "Wysoczyzna Kończycka": "Kotlina Ostrawska",
+  "Dolina Górnej Wisły": "Kotlina Oświęcimska",
+  "Podgórze Wilamowickie": "Kotlina Oświęcimska",
+  "Podgórze Bocheńskie": "Kotlina Sandomierska",
+  "Płaskowyż Tarnowski": "Kotlina Sandomierska",
+  "Nizina Nadwiślańska": "Kotlina Sandomierska",
+  "Równina Tarnobrzeska": "Kotlina Sandomierska",
+  "Płaskowyż Kolbuszowski": "Kotlina Sandomierska",
+  "Podgórze Rzeszowskie": "Kotlina Sandomierska",
+  "Równina Biłgorajska": "Kotlina Sandomierska",
+  "Dolina Dolnego Sanu": "Kotlina Sandomierska",
+  "Płaskowyż Tarnogrodzki": "Kotlina Sandomierska",
+  "Pogórze Wielickie": "Pogórze Zachodniobeskidzkie",
+  "Pogórze Wiśnickie": "Pogórze Zachodniobeskidzkie",
+  "Beskid Śląski": "Beskidy Zachodnie",
+  "Beskid Żywiecki": "Beskidy Zachodnie",
+  "Beskid Mały": "Beskidy Zachodnie",
+  "Kotlina Rabczańska": "Beskidy Zachodnie",
+  "Gorce": "Beskidy Zachodnie",
+  "Beskid Wyspowy": "Beskidy Zachodnie",
+  "Kotlina Sądecka": "Beskidy Zachodnie",
+  "Beskid Sądecki": "Beskidy Zachodnie",
+  "Pogórze Rożnowskie": "Pogórze Środkowobeskidzkie",
+  "Pogórze Ciężkowickie": "Pogórze Środkowobeskidzkie",
+  "Pogórze Strzyżowskie": "Pogórze Środkowobeskidzkie",
+  "Pogórze Dynowskie": "Pogórze Środkowobeskidzkie",
+  "Pogórze Przemyskie": "Pogórze Środkowobeskidzkie",
+  "Pogórze Bukowskie": "Pogórze Środkowobeskidzkie",
+  "Beskid Niski": "Beskidy Środkowe",
+  "Pogórze Spisko-Gubałowskie": "Obniżenie Orawsko-Podhalańskie",
+  "Tatry Zachodnie": "Tatry",
+  "Góry Sanocko-Turczańskie": "Beskidy Lesiste",
+  "Bieszczady Zachodnie": "Beskidy Lesiste"
+ }
 }

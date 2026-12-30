@@ -89,28 +89,6 @@ const TERRITORY_FILL_ALPHA = 0.17
 ## Your own land keeps its natural colors - the outline is enough.
 const OWN_TERRITORY_FILL_ALPHA = 0.05
 
-## Odra i Wisła - purely decorative (they do not affect movement), real
-## courses as longitude/latitude, so the map reads as Poland at a glance.
-const RIVERS = [
-	[  # Wisła
-		18.95, 49.68, 18.85, 49.95, 19.25, 50.05, 19.95, 50.05, 20.45, 50.20, 21.00, 50.35, 21.45, 50.52, 21.80, 50.72,
-		21.82, 51.05, 21.88, 51.42, 21.60, 51.72, 21.35, 51.98, 21.05, 52.22, 20.70, 52.42, 20.20, 52.38, 19.70, 52.53,
-		19.10, 52.65, 18.75, 52.90, 18.55, 53.03, 18.10, 53.12, 18.35, 53.35, 18.72, 53.50, 18.90, 53.80, 18.82, 54.05, 18.93, 54.35,
-	],
-	[  # Odra
-		18.22, 49.95, 18.05, 50.35, 17.92, 50.68, 17.55, 50.88, 17.05, 51.12, 16.65, 51.28, 16.40, 51.42, 16.05, 51.68,
-		15.70, 51.80, 15.45, 52.05, 15.00, 52.08, 14.72, 52.10, 14.62, 52.42, 14.62, 52.62, 14.25, 52.86, 14.38, 53.08, 14.52, 53.35, 14.58, 53.70, 14.35, 53.92,
-	],
-	[  # Warta
-		19.10, 50.80, 19.05, 51.15, 18.70, 51.45, 18.72, 51.85, 18.62, 52.15, 18.05, 52.10, 17.60, 52.10, 17.00, 52.20, 16.94, 52.42,
-		16.80, 52.65, 16.20, 52.62, 15.55, 52.72, 15.20, 52.74, 14.75, 52.60,
-	],
-]
-const RIVER_WIDTHS = [6.5, 5.5, 4.0]
-## Longitude/latitude -> map pixels, printed by tools/generate_map.py.
-const GEO_FIT_X = Vector3(171.70799, 0.0, -2454.42542)
-const GEO_FIT_Y = Vector3(0.0, -278.90000, 15262.35021)
-
 
 var hovered_hex_id: String = ""
 
@@ -200,6 +178,10 @@ func hexes_in_draw_order() -> Array[HexData]:
 	return _draw_order
 
 
+func city_hex_ids() -> Array:
+	return _city_names.keys()
+
+
 func city_name_of(hex_id: String) -> String:
 	return _city_names.get(hex_id, "")
 
@@ -218,12 +200,13 @@ func _prepare_layout() -> void:
 		var a = deg_to_rad(60.0 * i)
 		_border_corners.append(Vector2(cos(a), sin(a)))
 
-	for river in RIVERS:
+	# Purely decorative (they do not affect movement): the real courses, traced
+	# by tools/trace_regions.py.
+	for river in MapData.rivers:
 		var curve = Curve2D.new()
 		var pts: Array[Vector2] = []
-		for i in range(0, river.size(), 2):
-			var geo = Vector3(river[i], river[i + 1], 1.0)
-			pts.append(Vector2(GEO_FIT_X.dot(geo), GEO_FIT_Y.dot(geo)))
+		for i in range(0, river["points"].size(), 2):
+			pts.append(Vector2(river["points"][i], river["points"][i + 1]))
 		for i in range(pts.size()):
 			var tangent = (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]) / 6.0
 			curve.add_point(pts[i], -tangent, tangent)
@@ -248,6 +231,7 @@ func building_tile_name(hex: HexData) -> String:
 
 func _draw() -> void:
 	_terrain.refresh()
+	_overlay.update_regions()
 	_draw_territory_fill()
 	_draw_rivers()
 	_props_layer.queue_redraw()
@@ -275,7 +259,7 @@ func _draw_rivers() -> void:
 	var bank = Color(0.55, 0.66, 0.74) if frozen else Color(0.20, 0.42, 0.46)
 	for index in range(_river_lines.size()):
 		var line = _river_lines[index]
-		var width = RIVER_WIDTHS[index]
+		var width: float = MapData.rivers[index]["width"]
 		var bank_colors = PackedColorArray()
 		var water_colors = PackedColorArray()
 		var glint_colors = PackedColorArray()

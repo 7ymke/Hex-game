@@ -63,6 +63,49 @@ def prop(kind, v):
         massif((.62, .58, .66, .42, .40)[v], (.92, .78, 1.05, .46, .40)[v], v + 1, snowline=(.62, .66, .58, 1.0, 1.0)[v])
     elif kind == "hill":
         massif((.50, .42)[v], (.34, .27)[v], v + 31, "grass", "grass", 1.0, .35)
+    elif kind == "ridge":
+        wooded_mountain(v)
+    elif kind == "crag":
+        crag(v)
+
+
+def wooded_mountain(v):
+    """Sudety i Beskidy: kopuły porośnięte lasem, najwyższe z łysym szczytem
+    (hala, gołoborze). Ostre skalne "peak" zostają dla Tatr. Drzewa są częścią
+    modelu, bo stoją na zboczu - osobne sprite'y wisiałyby w powietrzu."""
+    r, h, bald = ((.66, .84, .52), (.62, .70, .50), (.68, .92, .56), (.50, .48, .66), (.44, .36, 1.1))[v]
+    body = massif(r, h, v + 51, "stone" if v in (0, 2) else "grass", "grass2", 1.0, .75)
+    verts = [q.co.copy() for q in body.data.vertices]
+    n = int(round(math.sqrt(len(verts))))
+    ext = r * 1.35
+    top = max(q.z for q in verts)
+    rng = random.Random(v + 9)
+    spots = []
+    for _ in range(2600):
+        x, y = rng.uniform(-ext, ext) * .95, rng.uniform(-ext, ext) * .95
+        z = verts[int(round((y / ext + 1) / 2 * (n - 1))) * n + int(round((x / ext + 1) / 2 * (n - 1)))].z
+        if z < h * .05 or z > top * (bald + rng.uniform(-.10, .10)):
+            continue
+        if all((x - a) ** 2 + (y - b) ** 2 > .050 ** 2 for a, b, _ in spots):
+            spots.append((x, y, z))
+    for i, (x, y, z) in enumerate(spots):
+        leafy = z < top * .30 and rng.random() < .40
+        (tree if leafy else pine)(x, y, rng.uniform(.36, .50), i % 6, z=z - .012)
+
+
+def crag(v):
+    """Wapienny ostaniec Jury Krakowsko-Częstochowskiej."""
+    rng = random.Random(v + 70)
+    for i in range((5, 3, 4)[v]):
+        x, y = rng.uniform(-.13, .13), rng.uniform(-.07, .07)
+        h = rng.uniform(.10, .19) * (1.9 if i == 0 else 1)
+        rr = rng.uniform(.045, .075)
+        blob(x, y, h * .30, rr * 1.25, mat("limestone2", noise=.16), 1.0, .22, i + v * 9)
+        blob(x + rng.uniform(-.015, .015), y, h * .75, rr, mat("limestone", noise=.14), 1.35, .24, i + v * 9 + 40)
+        if i == 0:
+            blob(x, y, h * 1.2, rr * .8, mat("limestone", noise=.14), 1.2, .22, v + 90)
+    for i in range(4):
+        bush(rng.uniform(-.2, .2), rng.uniform(-.13, -.06), rng.uniform(.6, .9), i + v)
 
 
 def sheep(side, grazing, only_shadow=False):
@@ -248,7 +291,8 @@ def _farm(v, ok):
 def _industry(kind, ok):
     x, y = -.22, .26
     m_wall = "ruin" if not ok else "brick"
-    cyl(x, y - .02, 0, .43, .43, .02, mat("cobble" if ok else "ruin2", noise=.12), 20)
+    if kind not in ("lignite", "platform"):
+        cyl(x, y - .02, 0, .43, .43, .02, mat("cobble" if ok else "ruin2", noise=.12), 20)
     metal = "steel" if ok else "rust"
     metal2 = "steel2" if ok else "ruin2"
 
@@ -285,6 +329,77 @@ def _industry(kind, ok):
         box(x - .1, y - .08, .17, .1, .1, .08, mat("slate" if ok else "ruin2"))
         chimney(x + .3, y + .06, .66, .03)
         heap(x - .27, y - .16, .09, "coal")
+    elif kind == "lignite":  # odkrywka: tarasy schodzące do czarnego pokładu
+        # Dziury w ziemi nie widać na przezroczystym obrazku, więc wyrobisko ma
+        # niski wał, a stopnie w środku schodzą z powrotem do poziomu pola.
+        steps = [(.47, 0.0, "earth"), (.42, .085, "earth"), (.385, .085, "sand2"), (.36, .06, "sand2"), (.30, .058, "earth"),
+                 (.275, .036, "earth"), (.215, .034, "earth2"), (.19, .014, "coal"), (.0, .012, "coal")]
+        for (r0, z0, _), (r1, z1, nm) in zip(steps, steps[1:]):
+            n = 40
+            wob = [1 + .035 * math.sin(3 * a + 1) + .03 * math.sin(5 * a) for a in (math.tau * i / n for i in range(n))]
+            ring_ = [(x + r * wob[i] * math.cos(math.tau * i / n), y - .02 + .82 * r * wob[i] * math.sin(math.tau * i / n), z) for r, z in ((r0, z0), (r1, z1)) for i in range(n)]
+            add(ring_, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], mat(nm if ok else ("ruin2" if nm != "coal" else "coal"), noise=.26, nscale=16, snow=nm != "coal"))
+        # Koparka kołowa: wysięgnik z kołem czerpakowym, przeciwwaga, gąsienice.
+        body, frame = ("yellow", "white") if ok else ("rust", "ruin")
+        ex, ey = x - .03, y + .02
+        for k in (-.055, .055):
+            box(ex, ey + k, .02, .17, .035, .035, mat("dark", snow=False))
+        box(ex, ey, .055, .12, .11, .07, mat(body, snow=False))
+        box(ex + .02, ey, .125, .06, .07, .05, mat(frame, snow=False))
+        mast = (ex + .01, ey, .36)
+        beam((ex - .03, ey, .12), mast, .022, mat(body, snow=False))
+        beam((ex + .05, ey, .12), mast, .018, mat(body, snow=False))
+        wheel = (ex + .30, ey - .10, .13 if ok else .07)
+        tail = (ex - .24, ey + .07, .17)
+        for k in (-.018, .018):
+            beam((ex + .02, ey + k, .13), (wheel[0], wheel[1] + k, wheel[2]), .02, mat(body, snow=False))
+            beam((ex, ey + k, .13), (tail[0], tail[1] + k, tail[2]), .02, mat(body, snow=False))
+        if ok:
+            beam(mast, wheel, .008, mat("steel2", snow=False))
+            beam(mast, tail, .008, mat("steel2", snow=False))
+        box(*tail, .06, .07, .05, mat(frame, snow=False))
+        o = cyl(0, 0, -.018, .078, .078, .036, mat("steel2" if ok else "rust", snow=False), 18)
+        o.matrix_world = Matrix.Translation((wheel[0] + OFFSET[0], wheel[1] + OFFSET[1], wheel[2] + OFFSET[2])) @ Matrix.Rotation(math.pi / 2, 4, "X")
+        for k in range(9):
+            a = math.tau * k / 9
+            box(wheel[0] + .085 * math.cos(a), wheel[1], wheel[2] - .012 + .085 * math.sin(a), .03, .045, .026, mat("red" if ok else "rust", snow=False))
+        # Taśmociąg na zewnątrz i chłodnie elektrowni za wyrobiskiem.
+        beam((x - .05, y - .10, .05), (x - .36, y - .27, .13), .022, mat("steel" if ok else "rust"))
+        for i, cx in enumerate((x - .22, x + .02)):
+            prof = [(.095, 0), (.08, .07), (.066, .15), (.062, .21), (.07, .29), (.062, .29), (.055, .2)]
+            lathe(cx, y + .43, 0, prof if ok or i else prof[:3] + [(.055, .14)], mat("stone" if ok else "ruin", noise=.1, snow=False), 20)
+            for k in range(4 if ok else 0):
+                blob(cx + .035 * k + .01, y + .44, .33 + .06 * k, .045 + .012 * k, mat("white", noise=.03, snow=False), .85, .06, k + i * 7, 2, True)
+    elif kind == "platform":  # platforma wiertnicza na Bałtyku
+        foam = mat("white", noise=.05, snow=False)
+        legs = [(x + sx * .21, y + sy * .15) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        deck = .24 if ok else .20
+        for lx, ly in legs:
+            cyl(lx, ly, .0, .058, .05, .006, foam, 14)
+            cyl(lx, ly, 0, .026, .026, deck + .16, mat("steel" if ok else "rust", snow=False), 10)
+        for (ax, ay), (bx, by) in zip(legs, legs[1:] + legs[:1]):
+            beam((ax, ay, .04), (bx, by, deck), .014, mat(metal2, snow=False))
+            beam((bx, by, .04), (ax, ay, deck), .014, mat(metal2, snow=False))
+        box(x, y, deck, .52, .38, .045, mat("yellow" if ok else "rust"), 0, .004)
+        box(x, y, deck + .045, .48, .34, .02, mat("steel2" if ok else "ruin2"))
+        top = deck + .065
+        box(x - .15, y + .08, top, .15, .13, .13, mat("white" if ok else "ruin"))
+        box(x - .15, y + .015, top + .05, .11, .006, .04, mat("glass" if ok else "dark", rough=.2, snow=False))
+        cyl(x - .16, y + .07, top + .13, .085, .085, .014, mat("copper_green" if ok else "ruin2"), 8)
+        for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            beam((x + .07 + sx * .075, y + .04 + sy * .075, top), (x + .07 + sx * .018, y + .04 + sy * .018, top + (.46 if ok else .24)), .018, mat("red" if ok else "rust"))
+        for z in (.1, .2, .3) if ok else (.1,):
+            k = .075 - .057 * z / .46
+            for sy in (-1, 1):
+                beam((x + .07 - k, y + .04 + sy * k, top + z), (x + .07 + k, y + .04 + sy * k, top + z), .012, mat("white" if ok else "rust", snow=False))
+        if ok:
+            box(x + .07, y + .04, top + .46, .05, .05, .03, mat("white"))
+            beam((x + .22, y - .1, top), (x + .22, y - .1, top + .16), .02, mat("steel"))  # żuraw
+            beam((x + .22, y - .1, top + .16), (x + .37, y - .17, top + .28), .014, mat("yellow"))
+            beam((x + .24, y + .14, top), (x + .38, y + .2, top + .2), .014, mat("steel"))  # pochodnia
+            blob(x + .39, y + .205, top + .235, .032, mat("copper", emit=2.0, snow=False), 1.5, .1, 3)
+        for i in range(4):
+            cyl(x - .12 + i * .065, y - .12, top, .024, .024, .06, mat(("oil", "water2", "oil", "red")[i] if ok else "rust", rough=.4), 12)
     elif kind == "power_hydro":
         w = "ice" if hexlib_season() == "winter" else "water"
         prism([(x - .4, y + .06), (x + .4, y + .06), (x + .34, y + .28), (x - .34, y + .28)], 0, .2, mat(w, rough=.12, noise=.06, snow=False))
@@ -525,7 +640,7 @@ def with_ground(fn):
 
 CITIES = ("wroclaw", "szczecin", "warszawa", "krakow", "gdansk", "poznan")
 PLANTED_MODELS = ("protected", "park_", "city_")
-PROPS = dict(pine=4, leaf=3, blossom=2, bush=2, stump=1, log=1, hay=1, pond=3, hill=2)
+PROPS = dict(pine=4, leaf=3, blossom=2, bush=2, stump=1, log=1, hay=1, pond=3, hill=2, ridge=5, crag=3)
 
 
 def planted_trees(planted):
@@ -557,7 +672,7 @@ def catalogue():
     for s in ("summer", "winter"):
         for v in range(5):
             c["peak%d_%s" % (v, s)] = (s, lambda v=v: prop("peak", v))
-        for k in ("gas", "coal", "nickel", "copper", "oil", "factory", "power_coal", "power_hydro", "power_wind", "port", "salt"):
+        for k in ("gas", "coal", "lignite", "platform", "nickel", "copper", "oil", "factory", "power_coal", "power_hydro", "power_wind", "port", "salt"):
             for ok in (0, 1):
                 c["ind_%s_%s_%s" % (k, "ok" if ok else "bad", s)] = (s, lambda k=k, ok=ok: (shadow_plane(), industry(k, ok)))
         for k in ("castle", "church", "town", "monument", "mine_heritage"):

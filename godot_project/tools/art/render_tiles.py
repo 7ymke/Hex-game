@@ -12,7 +12,7 @@ import tiles
 # pack.py i tak przycina każdy obrazek do zawartości.
 CELL_W, CELL_H, CENTER_Y, PX_PER_UNIT = 336, 344, 216, 128
 
-SMALL = ("pine", "leaf", "blossom", "bush", "stump", "log", "hay", "sheep", "pond", "boat")
+SMALL = ("pine", "leaf", "blossom", "bush", "stump", "log", "hay", "sheep", "pond", "boat", "crag")
 
 out = sys.argv[1]
 pattern = re.compile(sys.argv[2] if len(sys.argv) > 2 else ".")

@@ -56,7 +56,7 @@ sypać błędami parsera. Trzymaj się tej konwencji w nowym kodzie.
 5. Każdy gracz zaczyna w innym mieście startowym — widzi tylko
    odkryty przez siebie fragment mapy (osobna mgła wojny per gracz). Siatka
    jest **flat-top** (płaski bok na górze/dole heksa) i pokrywa całą Polskę
-   (483 heksy), a nieodkryte pola zasłaniają chmury.
+   (484 heksy), a nieodkryte pola zasłaniają chmury.
 6. **HUD**: górny pasek - runda i pora roku, wszystkie surowce z przychodem na
    rundę (klik = rynek), prestiż, pieniądze. Prawy pasek - miasto aktywnego
    gracza, zabytki do kupienia, akcje na wybranym polu, zmiana gracza (gdy
@@ -445,7 +445,7 @@ godot_project/
 │                                 # rysowane cząsteczki (śnieg/żar/liście)
 ├── assets/
 │   ├── audio/                   # efekty, wiatr i muzyka (syntezowane)
-│   ├── map/                     # atlas modeli + plansza (renderowane)
+│   ├── map/                     # atlas modeli + plansza (renderowane), jeziora, rzeźba
 │   ├── icons/                   # ikony surowców (rysowane), pionek, icons/ui/ -
 │   │                             # Tabler Icons (MIT, licencja obok)
 │   ├── ui/                      # tekstury drewna/pergaminu/przycisków
@@ -454,6 +454,9 @@ godot_project/
 ├── data/map_data.json         # wygenerowane przez tools/generate_map.py
 ├── tools/
 │   ├── generate_map.py          # mapa z prawdziwej geografii (lista obiektów!)
+│   ├── grid.py                  # siatka pól wspólna dla generatorów
+│   ├── trace_regions.py         # krainy, jeziora i rzeki z map zpe.gov.pl
+│   ├── geography/               # wynik trace_regions.py + spis krain
 │   ├── convert_kml_to_json.py   # dawny konwerter KML - już nieużywany
 │   ├── audio/make_audio.py      # generator wszystkich dźwięków i muzyki
 │   └── art/                     # generator całej grafiki (Blender/Python)
@@ -466,7 +469,8 @@ używa - to narzędzia deweloperskie):
 ```
 npm pack world-atlas@2            # countries-10m.json (Natural Earth)
 pip install numpy scipy pillow bpy
-python tools/generate_map.py countries-10m.json .      # data/map_data.json
+python tools/generate_map.py countries-10m.json .      # data/map_data.json, jeziora, rzeźba
+python tools/trace_regions.py mezo.png makro.png .     # tylko gdy zmieniasz krainy/rzeki
 python tools/art/make_backdrop.py countries-10m.json czcionka.ttf .
 python tools/art/render_tiles.py kafelki/ [regex] [i/n]  # PNG modeli
 python tools/art/render_props.py pionek/               # pionek
@@ -995,16 +999,69 @@ idealnie do siebie przylegają (żadnych szczelin/nakładania) - tylko
 w mapę) uwzględnia tę samą korektę, więc wykrywanie heksa pod kursorem
 pozostaje dokładne (zweryfikowane round-trip na wszystkich 496 heksach).
 
-## Mapa Polski (483 heksy, prawdziwa geografia)
+## Mapa Polski (484 heksy, prawdziwa geografia)
 
 `data/map_data.json` powstaje w `tools/generate_map.py`: granice z Natural
-Earth, obiekty z listy `OBJECTS` (nazwa, współrzędne, rodzaj, surowiec).
-350 pól rolnych, 88 leśnych, 12 górskich, 24 chronione, 6 miast, 3 jeziora.
-Każdy obiekt - 6 miast, wszystkie 23 parki narodowe, 17 elektrowni, kopalnie,
-huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
-średnio 10 km od prawdziwego miejsca, najdalej 20 km (heks ma ok. 28 km).
+Earth, obiekty z listy `OBJECTS` (nazwa, współrzędne, rodzaj, surowiec), a
+krainy, jeziora i rzeki z map regionów fizycznogeograficznych.
+351 pól rolnych, 88 leśnych, 11 górskich, 24 chronione, 6 miast, 3 jeziora i
+jedno pole morskie. Każdy obiekt - 6 miast, wszystkie 23 parki narodowe,
+kopalnie, elektrownie, huty, porty, zabytki - ma dokładnie jedno własne pole.
+Środek tego pola leży średnio 10 km od prawdziwego miejsca, a najdalej 20 km
+(heks ma ok. 28 km). Wyjątkiem jest platforma Baltic Beta: naprawdę stoi 70 km od
+brzegu, a w grze tuż przy nim, żeby dało się do niej dopłynąć.
+
+Źródła:
+
+- krainy, jeziora i rzeki: "Geograficzne regiony Polski", zpe.gov.pl,
+  Wydawnictwo Edukacyjne Wiking, licencja CC BY-SA 3.0
+  (https://zpe.gov.pl/a/geograficzne-regiony-polski/DNzkO3hMa); pliki
+  `tools/geography/*` i `assets/map/lakes.png` są ich opracowaniem i mają tę samą
+  licencję,
+- parki narodowe: https://ppn.gov.pl/lista-parkow-narodowych,
+- granice państw: Natural Earth (domena publiczna).
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
+
+- **Mapa z prawdziwymi krainami i najważniejszymi kopalniami** (na życzenie:
+  "trzeba ulepszyć mapę" z linkami do regionów geograficznych i listy parków
+  narodowych "oraz wybierz najważniejsze kopalnie z tych").
+  - **Każde pole leży w prawdziwej krainie.** `tools/trace_regions.py` odczytuje z
+    mapy mezoregionów, który z nich zajmuje największą część pola. Pole rolne
+    nazywa się teraz np. "Żuławy Wiślane" zamiast "Obszar rolniczy", a panel pola
+    pokazuje "Kraina: mezoregion (makroregion)". Po oddaleniu mapy zamiast nazw
+    obiektów widać nazwy makroregionów - tylko nad odkrytą częścią, żeby nie
+    zdradzały, co jest pod chmurami.
+  - **Krajobraz zależy od krainy** (`HexData.Landscape`): prawdziwe jeziora na
+    pojezierzach, plaże nad Bałtykiem, pofałdowane pola i wzgórza na wyżynach i
+    pogórzach, wapienne ostańce na Jurze, zalesione kopuły w Sudetach i Beskidach.
+    Ostre, ośnieżone szczyty zostały tylko w Tatrach. To sam wygląd - zasady ruchu
+    i dochodu się nie zmieniły.
+  - **17 rzek zamiast 3**, z przebiegiem odczytanym z tej samej mapy (Wisła, Odra,
+    Warta, Bug, Narew, San, Noteć, Dunajec, Pilica, Wieprz, Bóbr...). Nadal są
+    ozdobą.
+  - **Jeziora to obraz odległości od brzegu** (`assets/map/lakes.png`). Czyta go
+    shader (piasek, płycizna, głębia) i `TerrainProps` (nic nie rośnie na wodzie),
+    więc oba zawsze się zgadzają. Tak samo powstaje rzeźba terenu
+    (`assets/map/relief.png`): gotowe światło na zboczach kosztuje kartę graficzną
+    dużo mniej niż liczenie go od nowa w każdej klatce.
+  - **Wybrane kopalnie (19 z 39)**. Węgiel kamienny: KWK ROW, Piast-Ziemowit,
+    Staszic-Wujek, Borynia-Zofiówka, LW Bogdanka. Węgiel brunatny: Bełchatów, Turów,
+    Konin. Miedź: ZG Lubin, Rudna, Polkowice-Sieroszowice. Ropa: Dębno (BMB),
+    Lubiatów-Międzychód-Grotów, Krosno, platforma Baltic Beta. Gaz: Kościan-Brońsko,
+    Przemyśl, Sanok. Nikiel: Szklary (jedyna). Kryterium: największe wydobycie,
+    wszystkie rodzaje surowców i zagłębi z listy, a do tego miejsce na mapie - na
+    Górnym Śląsku mieszczą się cztery pola kopalń, nie trzynaście.
+  - **Co zniknęło albo zmieniło rolę**: Odolanów, Bóbrka, elektrownie Rybnik i Pątnów
+    ustąpiły kopalniom z listy; Huta Głogów i Rafineria Gdańska są zakładami bez
+    surowca; Stara Kopalnia w Wałbrzychu (zamknięta) jest zabytkiem. Gazoport,
+    Rafineria Płock i kopalnie soli zostały, choć nie ma ich na liście.
+  - **Nowe modele**: odkrywka z koparką kołową i platforma wiertnicza, oba także w
+    wersji zniszczonej. Platforma stoi na nowym rodzaju terenu (`SEA`, koszt ruchu 2).
+  - **Siatka pól jest od teraz stała** (`tools/grid.py`), więc gry zapisane na starej
+    mapie nadal się wczytują: właściciele i odkryte pola zostają, a na polach stoi
+    to, co na nowej mapie. Gra online wymaga tej samej wersji u wszystkich
+    (`GAME_VERSION` 3).
 
 - **Owce skaczą, drzewa kołyszą się na wietrze, liście trzymają się mapy** (na
   życzenie: "owce mogą się powoli poruszać (robiąc małe skoki) a drzewa mogą
@@ -2761,6 +2818,7 @@ huty, porty, zabytki - ma dokładnie jedno własne pole. Środek tego pola leży
 - **Współrzędne obiektów w `tools/generate_map.py` nie były sprawdzone w
   internetowym źródle** (Wikipedia/Wikidata były niedostępne podczas pracy) -
   pochodzą z wiedzy ogólnej, z dokładnością wystarczającą dla heksa ~28 km.
+  Krainy, jeziora i rzeki są już odczytane ze źródła (zpe.gov.pl).
 - **Rzeki na mapie są tylko ozdobą** - nie wpływają na ruch.
 - **Dźwięki nie były odsłuchane przez człowieka przed dodaniem** - sprawdzone
   były tylko pomiarami (głośność, przesterowanie, strojenie strun, długość

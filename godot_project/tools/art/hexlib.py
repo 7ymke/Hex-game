@@ -42,7 +42,7 @@ FIXED = dict(
     dark="2f3238", steel="aab4bd", steel2="7c8791", wood="9c6b3e", wood2="7a5130", road="cdb389",
     water="3b8fb0", water2="2f7a9c", ice="bfe0ee", coal="26262b", copper="d9824a", nickel="a9c2ae",
     white="f4f2ec", red="d63b2d", gold="f2b632", cobble="c3b296", cobble2="a99879", hay="e0b850",
-    ruin="8d8175", ruin2="6b6159", rust="8f5637", sand="ecd49a", sand2="c9a869", sandstone="d3b27c",
+    ruin="8d8175", ruin2="6b6159", rust="8f5637", sand="ecd49a", sand2="c9a869", sandstone="d3b27c", limestone="ddd4bf", limestone2="bdb39c",
     kam1="e9a13b", kam2="d9694c", kam3="7fb0a8", kam4="f0d9a0", kam5="c98a9a", kam6="8fae6a",
     bison="5a3a24", sheep="f4efe4", oil="1d1f24", glass="9fd4e6", yellow="f0c020",
 )

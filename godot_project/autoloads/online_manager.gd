@@ -46,7 +46,7 @@ enum Mode { OFF, HOST, CLIENT }
 
 ## Podbij przy każdej zmianie zasad, mapy albo protokołu - różne wersje gry nie
 ## mogą grać razem.
-const GAME_VERSION = 2
+const GAME_VERSION = 3
 const DEFAULT_PORT = 24680
 const PORT_ATTEMPTS = 10
 const JOIN_TIMEOUT_SEC = 12.0

@@ -12,6 +12,11 @@ shader_type canvas_item;
 uniform sampler2D cells : filter_nearest, repeat_disable;     // teren i widoczność pól
 uniform sampler2D randoms : filter_nearest, repeat_enable;    // 64x64 liczb losowych
 uniform sampler2D noise : filter_linear_mipmap, repeat_enable;
+uniform sampler2D lakes : filter_linear, repeat_disable;      // odległość od brzegu jezior
+uniform sampler2D relief : filter_linear, repeat_disable;     // oświetlenie zboczy, 0.5 = płasko
+uniform vec2 lakes_origin;    // piksele mapy (jeziora i rzeźba terenu)
+uniform vec2 lakes_size;
+uniform float lakes_range;
 uniform vec2 world_position;
 uniform vec2 world_size;
 uniform vec2 hex_scale;       // promień heksa w pikselach mapy (x, y)
@@ -46,6 +51,8 @@ const int MEADOW = 6;
 const int SAND = 7;
 const int MARSH = 8;
 
+const int COAST = 1;     // HexData.Landscape
+
 varying vec2 map_u;
 
 void vertex() {
@@ -78,7 +85,8 @@ vec2 center_of(ivec2 axial) {
 	return vec2(1.5 * float(axial.x), SQRT3 * (float(axial.y) + float(axial.x) * 0.5));
 }
 
-// r = teren * 16, g = widoczność (0 nieodkryte, 0.5 widziane, 1 zajęte), b = pożar
+// r = teren / 16, g = widoczność (0 nieodkryte, 0.5 widziane, 1 zajęte),
+// b = pożar, a = krajobraz / 16; poza mapą a = 1 oznacza morze
 vec4 cell_at(ivec2 axial) {
 	ivec2 offset = ivec2(axial.x, axial.y + ((axial.x + (axial.x & 1)) >> 1)) + ivec2(CELL_MARGIN);
 	ivec2 size = textureSize(cells, 0);
@@ -254,6 +262,10 @@ void fragment() {
 	// Wewnątrz odkrytego pola sąsiedzi liczą się tylko tuż przy krawędzi, więc
 	// większość pikseli nie czyta ich wcale.
 	float reach = (explored > 0.5) ? 0.05 : 0.60;
+	if (explored > 0.5 && int(here_cell.a * 15.9375 + 0.5) == COAST) {
+		reach = 0.50;
+	}
+	float sea_edge = 1e9;          // do Bałtyku
 	for (int i = 0; i < 6; i++) {
 		float e = edge_distance(u - here_center, i);
 		grid_edge = min(grid_edge, e);
@@ -263,6 +275,8 @@ void fragment() {
 		vec4 c = cell_at(here + neighbor(i));
 		if (c.r > 0.03) {
 			inside_edge = min(inside_edge, e);
+		} else if (c.a > 0.95) {
+			sea_edge = min(sea_edge, e);
 		}
 		if (c.g > 0.25) {
 			explored_edge = min(explored_edge, e);
@@ -277,7 +291,7 @@ void fragment() {
 		annexed /= tint_weight;
 		fire /= tint_weight;
 	} else {
-		annexed = 0.0;
+		annexed = (here_cell.a > 0.95 && inside < 0.5) ? 1.0 : 0.0;    // morza nie przyciemniamy
 	}
 	if (inside > 0.5) {
 		inside_edge = 0.0;
@@ -344,11 +358,32 @@ void fragment() {
 		}
 		color = (sum > 0.0) ? color / sum : sand_color;
 
-		// 3. Brzeg jeziora: łąka -> mokry piasek -> płycizna -> głębia.
+		// 3. Woda. Jeziora i morze liczą to samo co pola wodne: jak daleko w głąb
+		// wody leży piksel. Jeziora i rzeźbę terenu (zbocza zwrócone do słońca
+		// jaśniejsze, przeciwne ciemniejsze) widać tylko na odkrytym polu.
+		if (explored > 0.5) {
+			vec2 place = (u * hex_scale - lakes_origin) / lakes_size;
+			color *= 1.0 + (textureLod(relief, place, 0.0).r - 0.50196) * 0.8;
+			float from_shore = (textureLod(lakes, place, 0.0).r - 0.50196) * 2.0 * lakes_range;
+			water = max(water, clamp(0.43 + from_shore * 0.05, 0.0, 1.0));
+			// Plaża nad Bałtykiem: wydmowa trawa -> piasek -> fale.
+			float beach = sea_edge + (fine - 0.5) * 0.20 + (grit - 0.5) * 0.06;
+			color = mix(color, sand_color * (0.93 + 0.14 * n), 1.0 - smoothstep(0.17, 0.27, beach));
+			water = max(water, clamp(0.40 - 1.1 * (sea_edge - 0.02), 0.0, 1.0));
+		} else if (here_cell.a > 0.95 && inside < 0.5) {
+			color = sand_color;
+			water = max(water, clamp(0.42 + 1.1 * explored_edge, 0.0, 0.62));
+		}
+
+		// Brzeg: łąka -> mokry piasek -> płycizna -> głębia.
 		if (water > 0.0) {
 			float shore = water + (fine - 0.5) * 0.16;
 			color = mix(color, sand_color * 0.95, smoothstep(0.22, 0.36, shore));
 			float depth = smoothstep(0.46, 0.96, shore);
+			// Pole morskie jest wycinkiem tego samego Bałtyku co plansza.
+			if (here_cell.a > 0.45) {
+				depth *= 0.45;
+			}
 			vec3 wave_color = mix(water_color, deep_water_color, depth);
 			float swell = textureLod(noise, u * 0.30 + TIME * vec2(0.006, 0.003), 0.0).r * textureLod(noise, u * 0.41 - TIME * vec2(0.004, 0.007), 0.0).r;
 			wave_color += (1.0 - winter) * smoothstep(0.30, 0.42, swell) * 0.13;
@@ -365,7 +400,8 @@ void fragment() {
 		color *= mix(seen_tint, vec3(1.0), annexed);
 		color *= mix(vec3(1.0), fire_tint, clamp(fire, 0.0, 1.0));
 
-		color = mix(color, unexplored_color, smoothstep(0.05, 0.55, explored_edge));
+		// Morze przy brzegu nie jest tajemnicą: widać je na planszy.
+		color = mix(color, unexplored_color, (here_cell.a > 0.95 && inside < 0.5) ? 0.0 : smoothstep(0.05, 0.55, explored_edge));
 	}
 	COLOR = vec4(color, alpha);
 }

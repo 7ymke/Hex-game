@@ -16,6 +16,7 @@ const TERRAIN_VALUE = {
 	HexData.TerrainType.FOREST: 4.0,
 	HexData.TerrainType.AGRICULTURAL: 3.5,
 	HexData.TerrainType.MOUNTAIN: 0.5,
+	HexData.TerrainType.SEA: 0.5,
 }
 
 ## Jak bardzo komputer chce danej umiejętności - w tych samych jednostkach co

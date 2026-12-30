@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://db1l6xt7q4vwo"
+path="res://.godot/imported/lakes.png-49032bd39b9c3fbb456801f389f3cc26.image"
+
+[deps]
+
+source_file="res://assets/map/lakes.png"
+dest_files=["res://.godot/imported/lakes.png-49032bd39b9c3fbb456801f389f3cc26.image"]
+
+[params]
+

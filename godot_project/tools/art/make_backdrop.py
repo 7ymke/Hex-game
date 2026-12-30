@@ -16,7 +16,7 @@ W, H = int((X1 - X0) * SC), int((Y1 - Y0) * SC)
 
 # Dopasowanie liniowe: długość/szerokość geogr. -> piksele siatki gry.
 SIZE, GX, GY, SQ3 = 40.0, 1.122525, 0.890849, math.sqrt(3)
-hexes = json.load(open(project + "/data/map_data.json"))["hexes"]
+hexes = [h for h in json.load(open(project + "/data/map_data.json"))["hexes"] if h["terrain"] != "sea"]
 A, bx, by = [], [], []
 for h in hexes:
     q = h["q"]
@@ -148,6 +148,7 @@ md = ImageDraw.Draw(mask)
 for x, y in zip(bx, by):
     md.regular_polygon(((x - X0) * SC, (y - Y0) * SC + 8, 27), 6, 30, fill=255)
 sh = np.asarray(mask.filter(ImageFilter.GaussianBlur(14))) / 255.0
+sh = sh * np.exp(-sea_d / 5)     # na Bałtyku nie ma cienia - plaża schodzi wprost do wody
 arr = np.asarray(im).astype(float)
 arr = lerp(arr, c("241a14"), sh * .62)
 yy, xx = np.mgrid[0:H, 0:W]
