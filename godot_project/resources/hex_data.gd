@@ -183,6 +183,8 @@ const MOVEMENT_COST = {
 @export var generates_prestige: bool = true
 
 @export var building: Building = null
+## Zniszczony (kopalnia, zakład, port) albo jeszcze niezbudowany (gospodarstwo) -
+## tak czy inaczej nie działa, patrz is_unbuilt().
 @export var building_damaged: bool = false
 
 ## -1 = niczyj
@@ -210,6 +212,18 @@ func get_fog_state(player_id: int) -> FogState:
 
 func set_fog_state(player_id: int, state: FogState) -> void:
 	fog_state[player_id] = state
+
+
+## Puste pole, na którym można dopiero zbudować gospodarstwo. Zdarzenia losowe
+## psują tylko kopalnie, więc niedziałające gospodarstwo zawsze znaczy
+## "jeszcze nie zbudowane".
+func is_unbuilt() -> bool:
+	return building != null and building_damaged and building.is_farm()
+
+
+## Zniszczony obiekt z mapy, który trzeba naprawić.
+func is_ruined() -> bool:
+	return building != null and building_damaged and not building.is_farm()
 
 
 ## Bonus działający w tej chwili: port trzeba najpierw naprawić, reszta

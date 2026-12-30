@@ -26,7 +26,13 @@ enum BuildingType {
 @export var prestige_value: int = 0
 
 
-## "30 pieniędzy i 5 drewna" - naprawa zawsze kosztuje te dwie rzeczy
+## Gospodarstwo gracz stawia od zera, a wszystko inne stoi na mapie zniszczone
+## i czeka na naprawę - patrz HexData.is_unbuilt().
+func is_farm() -> bool:
+	return produced_resource == HexData.ResourceType.FOOD
+
+
+## "30 pieniędzy i 5 drewna" - naprawa i budowa zawsze kosztują te dwie rzeczy
 ## (GameBalance.REPAIR_COST).
 func describe_repair_cost() -> String:
 	return "%d pieniędzy i %d drewna" % [required_money, required_resources.get(HexData.ResourceType.WOOD, 0.0)]

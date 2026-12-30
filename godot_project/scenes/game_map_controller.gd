@@ -73,6 +73,9 @@ const VISION_RADIUS = GameBalance.VISION_RADIUS
 ## be manually removed here to play with a smaller roster.
 const PLAYER_SETUP = PlayerSetup.LIST
 
+const ICON_WRENCH = preload("res://assets/icons/ui/wrench.svg")
+const ICON_HAMMER = preload("res://assets/icons/ui/hammer.svg")
+
 @onready var camera: Camera2D = $Camera2D
 @onready var hex_map_view: HexMapView = $HexMapView
 @onready var ambient_weather_view: AmbientWeatherView = $AmbientWeatherLayer/AmbientWeatherView
@@ -157,6 +160,7 @@ const PLAYER_SETUP = PlayerSetup.LIST
 @onready var diplomacy_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/CityButtons/DiplomacyButton
 @onready var settings_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/CityButtons/SettingsButton
 @onready var buildings_preview_list: VBoxContainer = $UI/Root/Sidebar/Margin/SidebarVBox/BuildingsScroll/BuildingList
+## The same button builds a farm on an empty field (see _refresh_repair()).
 @onready var repair_button: Button = $UI/Root/Sidebar/Margin/SidebarVBox/ActionRow/RepairButton
 @onready var repair_cost: HBoxContainer = $UI/Root/Sidebar/Margin/SidebarVBox/ActionRow/RepairCost
 ## Random event "Pożar lasu" - only the affected player can extinguish it,
@@ -1177,7 +1181,7 @@ static func _describe_building(hex: HexData) -> String:
 		return "brak"
 	return "%s (%s)" % [
 		hex.building.building_name,
-		"uszkodzony" if hex.building_damaged else "działa"
+		"zniszczony" if hex.building_damaged else "działa"
 	]
 
 
@@ -1709,7 +1713,10 @@ static func _describe_annexed_hex(hex: HexData) -> String:
 	var lines: Array[String] = ["Teren: %s" % HexData.TERRAIN_DISPLAY_NAMES[hex.terrain_type]]
 	lines.append("Kraina: %s" % MapData.describe_region(hex))
 	lines.append("Właściciel: %s" % _describe_owner(hex))
-	if hex.building != null:
+	if hex.is_unbuilt():
+		lines.append("Można tu zbudować gospodarstwo.")
+		lines.append("Będzie dawać: %s" % HexData.RESOURCE_DISPLAY_NAMES[hex.building.produced_resource])
+	elif hex.building != null:
 		lines.append("Budynek: %s" % _describe_building(hex))
 		if hex.building.produced_resource != HexData.ResourceType.NONE:
 			lines.append("Daje: %s" % HexData.RESOURCE_DISPLAY_NAMES[hex.building.produced_resource])
@@ -1739,8 +1746,7 @@ func _refresh_action_panel() -> void:
 	var hex = MapData.get_hex(selected_hex_id)
 	if hex == null:
 		_show_hex_info("Wybierz pole", "Kliknij dowolne pole na mapie.")
-		repair_button.disabled = true
-		repair_cost.visible = false
+		_refresh_repair(null)
 		extinguish_fire_button.visible = false
 		harvest_block.visible = false
 		return
@@ -1761,7 +1767,7 @@ func _refresh_action_panel() -> void:
 
 	var is_owned_by_me = hex.owner_id == active_player.player_id
 
-	_refresh_repair(hex.building if is_owned_by_me and hex.building_damaged else null)
+	_refresh_repair(hex if is_owned_by_me and hex.building != null and hex.building_damaged else null)
 	extinguish_fire_button.visible = is_owned_by_me and hex.is_on_fire
 
 	var is_forest = hex.is_forest()
@@ -1769,9 +1775,14 @@ func _refresh_action_panel() -> void:
 	harvest_button.disabled = not is_owned_by_me
 
 
-## Repair price of the selected building (null = nothing to repair here);
-## what the player can't cover is red, like everywhere else.
-func _refresh_repair(building: Building) -> void:
+## Price of repairing the building on `hex`, or of building a farm there (null =
+## nothing to do here); what the player can't cover is red, like everywhere else.
+func _refresh_repair(hex: HexData) -> void:
+	var building = hex.building if hex != null else null
+	var is_new = hex != null and hex.is_unbuilt()
+	repair_button.text = "Zbuduj gospodarstwo" if is_new else "Napraw budynek"
+	repair_button.icon = ICON_HAMMER if is_new else ICON_WRENCH
+	repair_cost.get_child(0).text = "KOSZT BUDOWY" if is_new else "KOSZT NAPRAWY"
 	repair_cost.visible = building != null
 	repair_button.disabled = building == null or not active_player.can_afford(building.required_resources, building.required_money)
 	repair_button.tooltip_text = "Za mało pieniędzy albo drewna." if building != null and repair_button.disabled else ""

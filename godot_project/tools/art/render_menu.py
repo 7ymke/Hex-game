@@ -152,7 +152,7 @@ for q in range(-4, 11):
             v = rng.randrange(10)
             field(v)
             if rng.random() < .55:
-                tiles.farm(v % 3, True)
+                tiles.farm(v % 3)
             bpy.context.view_layer.update()
             for o in set(bpy.data.objects) - before:
                 o.matrix_world = Matrix.Translation((x, y, 0)) @ o.matrix_world

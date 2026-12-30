@@ -237,18 +237,20 @@ func _prepare_layout() -> void:
 		_river_lines.append(curve.get_baked_points())
 
 
-## The building standing on a hex, or "" if there is none. Farms and the
-## strategic sites (gas terminal, mines, smelter...) have separate ruined
-## and working art, so repairing something visibly changes the map.
+## The building standing on a hex, or "" if there is none. Strategic sites
+## (gas terminal, mines, smelter...) have separate ruined and working art, so
+## repairing one visibly changes the map; a farm only appears once it is built.
 func building_tile_name(hex: HexData) -> String:
 	var season = SEASON_SUFFIX.get(TurnManager.get_current_season(), "summer")
 	var two_season = "winter" if season == "winter" else "summer"
+	if hex.is_unbuilt():
+		return ""
 	if hex.building == null:
 		var landmark = "mark_%s_%s" % [hex.kind, two_season]
 		return landmark if TileAtlas.has(landmark) else ""
+	if hex.building.is_farm():
+		return "farm%d_ok_%s" % [absi(hash(hex.hex_id)) % FARM_VARIANTS, season]
 	var condition = "bad" if hex.building_damaged else "ok"
-	if hex.building.produced_resource == HexData.ResourceType.FOOD:
-		return "farm%d_%s_%s" % [absi(hash(hex.hex_id)) % FARM_VARIANTS, condition, season]
 	return "ind_%s_%s_%s" % [hex.kind, condition, two_season]
 
 

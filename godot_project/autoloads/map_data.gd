@@ -63,6 +63,10 @@ func load_map() -> void:
 ## `null`, jeśli etykieta nie wskazywała na żaden realny obiekt gospodarczy
 ## (np. strefa chroniona, miasto, czysty las, atrakcja/UNESCO) - taki heks
 ## zostaje bez budynku, tak jak dotąd.
+##
+## Obiekty z mapy (kopalnie, zakłady, port) stoją zniszczone i trzeba je
+## naprawić, a gospodarstwa jeszcze nie ma - gracz buduje je od zera
+## (HexData.is_unbuilt()).
 func _attach_building(hex: HexData, building_dict) -> void:
 	if building_dict == null:
 		return

@@ -30,6 +30,7 @@ const FLAMES_PER_HEX = 9
 const UNAFFORDABLE_COLOR = Color(0.62, 0.58, 0.53)
 
 const ICON_WRENCH = preload("res://assets/icons/ui/wrench.svg")
+const ICON_HAMMER = preload("res://assets/icons/ui/hammer.svg")
 const LABEL_FONT = preload("res://theme/font_bold.tres")
 const CITY_FONT = preload("res://theme/font_heading.tres")
 const REGION_FONT = LABEL_FONT
@@ -199,7 +200,7 @@ func _draw_text(font: Font, text: String, baseline: Vector2, font_size: int, col
 
 
 ## Two small round markers: which strategic resource a hex yields, and (only
-## on your own land) that its building still waits to be repaired - gold when
+## on your own land) that something can be repaired (wrench) or built (hammer) there - gold when
 ## the player can pay for it right now, grey otherwise.
 func _draw_badges(hex: HexData, center: Vector2) -> void:
 	if hex.building == null:
@@ -216,7 +217,7 @@ func _draw_badges(hex: HexData, center: Vector2) -> void:
 		var player = GameManager.get_player(map_view.viewing_player_id)
 		var affordable = player != null and player.can_afford(hex.building.required_resources, hex.building.required_money)
 		draw_circle(pos, 5.8, Palette.GOLD if affordable else UNAFFORDABLE_COLOR)
-		draw_texture_rect(ICON_WRENCH, Rect2(pos - Vector2(4, 4), Vector2(8, 8)), false, Palette.TAN_INK)
+		draw_texture_rect(ICON_HAMMER if hex.is_unbuilt() else ICON_WRENCH, Rect2(pos - Vector2(4, 4), Vector2(8, 8)), false, Palette.TAN_INK)
 
 
 func _draw_flames(hex_id: String, center: Vector2) -> void:

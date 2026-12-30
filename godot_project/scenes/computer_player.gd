@@ -93,7 +93,7 @@ func _own_hexes() -> Array[HexData]:
 	return result
 
 
-## Gasi pożary, tnie las tylko do bezpiecznego progu i naprawia budynki.
+## Gasi pożary, tnie las tylko do bezpiecznego progu i stawia budynki na nogi.
 func _manage_hexes() -> void:
 	# Zapas 1 p.p. nad progiem, żeby zaokrąglenia nie naliczyły kary.
 	var keep = GameBalance.FOREST_SAFE_THRESHOLD_PERCENT + _player.forest_safe_threshold_bonus + 1.0
@@ -105,7 +105,7 @@ func _manage_hexes() -> void:
 	_repair_buildings()
 
 
-## Naprawia po kolei to, co najszybciej się zwróci, a brakujące pieniądze i
+## Naprawia i buduje po kolei to, co najszybciej się zwróci, a brakujące pieniądze i
 ## drewno zdobywa na rynku. Budynki, które nic nie dają, zostawia.
 func _repair_buildings() -> void:
 	var waiting = _own_hexes().filter(func(hex):
@@ -119,7 +119,7 @@ func _repair_buildings() -> void:
 		GameManager.repair_building(hex.hex_id, _player.player_id)
 
 
-## Jaka część kosztu naprawy wraca co rundę.
+## Jaka część kosztu naprawy albo budowy wraca co rundę.
 func _repair_profit(hex: HexData) -> float:
 	var income = PORT_VALUE if hex.bonus == HexData.Bonus.PORT else 0.0
 	var resource = hex.building.produced_resource

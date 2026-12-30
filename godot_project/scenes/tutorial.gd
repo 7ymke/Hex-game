@@ -1,7 +1,7 @@
 class_name Tutorial
 extends CanvasLayer
 ## Samouczek pierwszej rundy: kilka dymków, które kolejno pokazują palcem, co
-## zrobić (ludzik -> trasa -> aneksja -> naprawa -> ... -> koniec rundy).
+## zrobić (ludzik -> trasa -> aneksja -> budowa -> naprawa -> ... -> koniec rundy).
 ##
 ## Niczego nie blokuje - pod dymkiem gra się normalnie. Krok z warunkiem
 ## (`done`) przechodzi dalej sam, gdy gracz wykona zadanie; każdy krok da się
@@ -74,11 +74,18 @@ func _make_steps() -> Array[Dictionary]:
 			"done": func(): return _own_hex_count() > start_owned,
 		},
 		{
-			"title": "Napraw budynek",
-			"text": "Budynki na mapie są na początku zniszczone. Naprawa kosztuje pieniądze i drewno, ale potem budynek co rundę daje surowce. Wybierz swoje pole i kliknij \"Napraw budynek\".",
+			"title": "Zbuduj gospodarstwo",
+			"text": "Na polach uprawnych możesz postawić gospodarstwo. Kosztuje pieniądze i drewno, ale potem co rundę daje żywność. Wybierz swoje pole i kliknij \"Zbuduj gospodarstwo\".",
 			"target": func(): return _control_rect(_map.repair_button),
-			"when": func(): return _owns(func(hex): return hex.building != null and hex.building_damaged),
-			"done": func(): return _owns(func(hex): return hex.building != null and not hex.building_damaged),
+			"when": func(): return _owns(func(hex): return hex.is_unbuilt()),
+			"done": func(): return _owns(func(hex): return hex.building != null and hex.building.is_farm() and not hex.building_damaged),
+		},
+		{
+			"title": "Napraw budynek",
+			"text": "Kopalnie, porty i zakłady stoją na mapie zniszczone. Po naprawie kopalnia co rundę daje surowce. Wybierz swoje pole i kliknij \"Napraw budynek\".",
+			"target": func(): return _control_rect(_map.repair_button),
+			"when": func(): return _owns(func(hex): return hex.is_ruined()),
+			"done": func(): return not _owns(func(hex): return hex.is_ruined()),
 		},
 		{
 			"title": "Zetnij trochę drzew",

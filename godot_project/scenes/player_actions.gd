@@ -188,14 +188,23 @@ func _take_over(player_id: int, hex_id: String) -> Dictionary:
 
 ## --- Pola (działają na własnym polu z dowolnej odległości) --------------------
 
+## Naprawia budynek z mapy albo stawia gospodarstwo - zasady są te same.
 func _repair(player_id: int, hex_id: String) -> Dictionary:
+	var hex = MapData.get_hex(hex_id)
+	var is_new = hex != null and hex.is_unbuilt()
 	var result = GameManager.repair_building(hex_id, player_id)
 	if not result["success"]:
 		if result["reason"] == "cannot_afford":
-			return _failed("Naprawa na %s kosztuje %s." % [hex_id, MapData.get_hex(hex_id).building.describe_repair_cost()], "error")
-		return _failed("Nie udało się naprawić budynku na %s (%s)." % [hex_id, result["reason"]])
-	var building = MapData.get_hex(hex_id).building
-	var text = "Naprawiono budynek na %s za %s." % [hex_id, building.describe_repair_cost()]
+			return _failed("%s na %s kosztuje %s." % [
+				"Budowa gospodarstwa" if is_new else "Naprawa", hex_id, hex.building.describe_repair_cost(),
+			], "error")
+		return _failed("Nie udało się %s na %s (%s)." % [
+			"zbudować gospodarstwa" if is_new else "naprawić budynku", hex_id, result["reason"],
+		])
+	var building = hex.building
+	var text = "%s na %s za %s." % [
+		"Zbudowano gospodarstwo" if is_new else "Naprawiono budynek", hex_id, building.describe_repair_cost(),
+	]
 	if building.produced_resource != HexData.ResourceType.NONE:
 		text += " Zacznie dawać surowce od kolejnej rundy."
 	if result.get("prestige_penalty", 0) > 0:

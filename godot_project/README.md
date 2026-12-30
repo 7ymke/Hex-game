@@ -134,7 +134,8 @@ sypać błędami parsera. Trzymaj się tej konwencji w nowym kodzie.
      Rysowana w `hex_map_view.gd` pod zwykłą/żółtą obwódką zaznaczenia, więc
      obie są widoczne naraz.
    - Panel w lewym dolnym rogu pokazuje ZAZNACZONE pole i udostępnia akcje:
-     - **Napraw budynek**, **Wydobądź drewno** — działają na dowolnym
+     - **Napraw budynek** (na pustym polu uprawnym: **Zbuduj gospodarstwo**),
+       **Wydobądź drewno** — działają na dowolnym
        zaznaczonym, już zaanektowanym WŁASNYM polu, z DOWOLNEJ odległości,
        bez potrzeby stania na nim ani obok niego. Naprawa na terenie
        chronionym nalicza karę prestiżową (sekcja niżej) - sama aneksacja
@@ -512,9 +513,9 @@ pytanie GDD o przetwarzaniu surowiec→produkt, sekcja 6/11).
 
 `map_data.gd` (`_attach_building`) czyta to pole wprost - koniec z placeholderowym
 "COPPER (placeholder)"; budynek na mapie ma teraz swoją prawdziwą nazwę z KML
-(np. "Huta miedzi Głogów KGHM"). Wszystkie budynki startują uszkodzone
-(`building_damaged = true`) - trzeba je zaanektować i naprawić, żeby zaczęły
-generować surowiec (`GameBalance.BUILDING_RESOURCE_INCOME_PER_TURN` na rundę).
+(np. "Huta miedzi Głogów KGHM"). Wszystkie budynki startują
+niedziałające (`building_damaged = true`): obiekty z mapy trzeba zaanektować i
+naprawić, a gospodarstwo zbudować od zera, żeby zaczęły generować surowiec (`GameBalance.BUILDING_RESOURCE_INCOME_PER_TURN` na rundę).
 
 ### Pory roku (nowość) - wpływają na rolnictwo
 
@@ -1037,6 +1038,21 @@ brzegu, a w grze tuż przy nim, żeby dało się do niej dopłynąć.
 - granice państw: Natural Earth (domena publiczna).
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
+
+- **Gospodarstwa buduje się od zera, a kopalnie i inne obiekty naprawia** (na
+  życzenie: "aby budynki z mapy (kopalnie itp) były zniszczone i je trzeba było
+  naprawić a rolnicze budynki budowało się od zera, wtedy też one nie pokazują się
+  na mapie zniszczone przed zbudowaniem").
+  - **Puste pole uprawne jest naprawdę puste**: bez ruiny, z opisem "Można tu
+    zbudować gospodarstwo". Przycisk w pasku bocznym zmienia się wtedy na "Zbuduj
+    gospodarstwo", a znacznik na mapie to młotek zamiast klucza.
+  - **Zasady i ceny są te same co przy naprawie** (30 pieniędzy i 5 drewna, żywność
+    od następnej rundy), więc rozgrywka i komputer liczą się bez zmian.
+  - **Bez nowego pola w zapisie**: zdarzenia losowe psują tylko kopalnie, więc
+    niedziałające gospodarstwo zawsze znaczy "jeszcze nie zbudowane"
+    (`HexData.is_unbuilt()`). Starsze zapisy działają, a ruiny gospodarstw po prostu
+    z nich znikają. Obrazki tych ruin usunięto z atlasu.
+  - Samouczek ma osobny krok o budowie i osobny o naprawie.
 
 - **Miasto może nie brać udziału w grze** (na życzenie: "aby nie wybierać między
   tylko komputerem a graczem lecz aby domyślnie była opcja braku miasta a aby był

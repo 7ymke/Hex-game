@@ -66,14 +66,14 @@ const PROTECTED_AREA_BASE_PENALTY = 50
 
 ## Buildings on the map (GDD section 6 - "every owned hex with a resource
 ## gives steady income each turn") ---------------------------------------------
-## How much of its resource a REPAIRED building produces per round. One
+## How much of its resource a WORKING building produces per round. One
 ## shared level for all buildings on the map for now - differentiating by
 ## building type is a topic for further balancing (GDD section 11).
 const BUILDING_RESOURCE_INCOME_PER_TURN = 10.0
 
-## Koszt naprawy budynku: [pieniądze, drewno], zależnie od tego, co daje.
+## Koszt naprawy budynku albo budowy gospodarstwa: [pieniądze, drewno], zależnie od tego, co daje.
 ## Rośnie wolniej niż wartość surowca, więc droga kopalnia zwraca się
-## najszybciej, ale trzeba na nią uzbierać i odłożyć naprawę kilku gospodarstw.
+## najszybciej, ale trzeba na nią uzbierać i odłożyć budowę kilku gospodarstw.
 ## Dwie waluty naraz, żeby od początku przydawał się las.
 const REPAIR_COST = {
 	HexData.ResourceType.NONE: [30.0, 5.0],
@@ -84,7 +84,7 @@ const REPAIR_COST = {
 	HexData.ResourceType.NICKEL: [250.0, 20.0],
 	HexData.ResourceType.OIL: [300.0, 20.0],
 }
-## Zapas drewna na pierwsze naprawy, zanim gracz zajmie las.
+## Zapas drewna na pierwsze gospodarstwa, zanim gracz zajmie las.
 const STARTING_WOOD = 20.0
 
 ## Bonusy za obiekty na mapie (HexData.Bonus) ---------------------------------

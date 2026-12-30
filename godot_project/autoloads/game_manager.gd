@@ -323,9 +323,10 @@ func unlock_skill(player_id: int, skill: SkillData) -> Dictionary:
 
 
 ## Repairing a building - GDD section 3 ("can repair it and make it generate
-## resources starting next round"). Costs money and wood - more for buildings
+## resources starting next round") - or building a farm on an empty field
+## (HexData.is_unbuilt()), which works exactly the same way. Costs money and wood - more for buildings
 ## that yield more valuable resources (GameBalance.REPAIR_COST), so a player
-## has to choose what to repair first.
+## has to choose where to start.
 ##
 ## If the building stands on protected terrain, the repair/build itself is
 ## what the GDD (section 4) calls "exploiting/damaging a protected hex" - and

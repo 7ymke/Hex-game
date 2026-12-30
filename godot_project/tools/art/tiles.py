@@ -282,9 +282,9 @@ def grow(before, x, y, k):
         o.matrix_world = piv @ Matrix.Scale(k, 4) @ piv.inverted() @ o.matrix_world
 
 
-def farm(v, ok):
+def farm(v):
     before = set(bpy.data.objects)
-    _farm(v, ok)
+    _farm(v)
     grow(before, -.4, .22, 1.3)
 
 
@@ -294,44 +294,29 @@ def industry(kind, ok):
     grow(before, -.22, .14, 1.2)
 
 
-def _farm(v, ok):
+def _farm(v):
     x, y = -.4, .28
-    if ok:
-        cyl(x, y - .02, 0, .3, .3, .022, mat("road", noise=.1), 18)
-        if v == 0:
-            house(x - .08, y + .06, 1.25, .15)
-            house(x + .17, y - .04, 1.1, -.35, "brick", "slate", .14, .24, .16, .12, False)
-            cyl(x + .1, y + .2, 0, .055, .055, .26, mat("steel", metal=.3), 12)
-            cyl(x + .1, y + .2, .26, .055, 0, .05, mat("steel2"), 12)
-        elif v == 1:
-            house(x + .12, y - .07, 1.2, -.2, "wall2", "roof2")
-            cyl(x - .1, y + .1, 0, .1, .07, .32, mat("white", noise=.05, snow=False), 8)
-            cyl(x - .1, y + .1, .32, .085, 0, .1, mat("roof"), 8)
-            for k in range(4):
-                a = .5 + k * math.pi / 2
-                c = (x - .1, y + .0, .33)
-                beam(c, (c[0] + .2 * math.cos(a), c[1] - .01, c[2] + .2 * math.sin(a)), .035, mat("wood", snow=False))
-        else:
-            house(x - .05, y + .08, 1.5, .0, "brick", "roof", .15, .3, .17, .13, False)
-            house(x + .16, y - .1, 1.0, .5, "wall", "roof2")
-            for k in range(3):
-                cyl(x - .16 + k * .08, y - .13, .02, .035, .035, .06, mat("hay"), 10)
-        for i in range(3):
-            bush(x - .26 + i * .02, y - .12 + i * .12, .9, i)
+    cyl(x, y - .02, 0, .3, .3, .022, mat("road", noise=.1), 18)
+    if v == 0:
+        house(x - .08, y + .06, 1.25, .15)
+        house(x + .17, y - .04, 1.1, -.35, "brick", "slate", .14, .24, .16, .12, False)
+        cyl(x + .1, y + .2, 0, .055, .055, .26, mat("steel", metal=.3), 12)
+        cyl(x + .1, y + .2, .26, .055, 0, .05, mat("steel2"), 12)
+    elif v == 1:
+        house(x + .12, y - .07, 1.2, -.2, "wall2", "roof2")
+        cyl(x - .1, y + .1, 0, .1, .07, .32, mat("white", noise=.05, snow=False), 8)
+        cyl(x - .1, y + .1, .32, .085, 0, .1, mat("roof"), 8)
+        for k in range(4):
+            a = .5 + k * math.pi / 2
+            c = (x - .1, y + .0, .33)
+            beam(c, (c[0] + .2 * math.cos(a), c[1] - .01, c[2] + .2 * math.sin(a)), .035, mat("wood", snow=False))
     else:
-        cyl(x, y - .02, 0, .27, .27, .012, mat("ruin2", noise=.2), 18)
-        r = -.1 if v else .15
-        box(x - .05, y + .05, 0, .26, .19, .09, mat("ruin", noise=.2), r)
-        box(x - .05, y + .05, .085, .2, .13, .012, mat("dark", snow=False), r)
-        for i, (a, b) in enumerate((((-.18, .0, .09), (-.1, .1, .22)), ((.06, -.02, .09), (-.02, .1, .2)), ((-.16, .14, .02), (.02, .13, .19)))):
-            beam((x + a[0], y + a[1], a[2]), (x + b[0], y + b[1], b[2]), .026, mat("wood2"))
-        if v == 0:
-            box(x + .17, y - .06, 0, .15, .12, .06, mat("ruin", noise=.2), -.4)
-        elif v == 1:
-            cyl(x + .15, y + .06, 0, .085, .08, .13, mat("ruin", noise=.2), 8)
-        for i in range(7):
-            rng = random.Random(i + v * 10)
-            box(x + rng.uniform(-.2, .24), y - rng.uniform(.08, .22), 0, .04, .03, .025, mat("ruin2"), rng.random() * 3)
+        house(x - .05, y + .08, 1.5, .0, "brick", "roof", .15, .3, .17, .13, False)
+        house(x + .16, y - .1, 1.0, .5, "wall", "roof2")
+        for k in range(3):
+            cyl(x - .16 + k * .08, y - .13, .02, .035, .035, .06, mat("hay"), 10)
+    for i in range(3):
+        bush(x - .26 + i * .02, y - .12 + i * .12, .9, i)
 
 
 def _industry(kind, ok):
@@ -713,8 +698,7 @@ def catalogue():
         for n in CITIES:
             c["city_%s_%s" % (n, s)] = (s, lambda n=n: city(n))
         for v in range(3):
-            for ok in (0, 1):
-                c["farm%d_%s_%s" % (v, "ok" if ok else "bad", s)] = (s, lambda v=v, ok=ok: (shadow_plane(), farm(v, ok)))
+            c["farm%d_ok_%s" % (v, s)] = (s, lambda v=v: (shadow_plane(), farm(v)))
     for s in ("summer", "winter"):
         for v in range(5):
             c["peak%d_%s" % (v, s)] = (s, lambda v=v: prop("peak", v))
