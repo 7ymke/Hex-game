@@ -55,6 +55,13 @@ const BOARD_TEXTURE = preload("res://assets/map/board.webp")
 ## fitted to the hex grid's own latitude/longitude data.
 const BOARD_POSITION = Vector2(-900, -800)
 const BOARD_SCALE = 1.0
+
+const TABLE_TEXTURE = preload("res://assets/ui/wood_side.png")
+const TABLE_SCALE = 3.0
+const TABLE_TINT = Color(0.62, 0.58, 0.56)
+## How far the table reaches beyond the board: more than the camera can show.
+const TABLE_MARGIN = 2400.0
+
 ## In winter the printed board cools down a little together with the terrain.
 const BOARD_WINTER_TINT = Color(0.90, 0.95, 1.04)
 ## Map pixels per texel of `_terrain_mask()`.
@@ -141,6 +148,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_prepare_layout()
 
+	_add_table()
 	_board = Sprite2D.new()
 	_board.texture = BOARD_TEXTURE
 	_board.centered = false
@@ -176,6 +184,35 @@ func _ready() -> void:
 	_overlay = HexMapOverlay.new()
 	_overlay.map_view = self
 	add_child(_overlay)
+
+
+## The wooden table the printed board lies on. It only comes into view once the
+## player has explored the whole map and the mist is gone (FogOfWarView).
+func _add_table() -> void:
+	var area = Rect2(BOARD_POSITION, BOARD_TEXTURE.get_size() * BOARD_SCALE)
+	var table = TextureRect.new()
+	table.texture = TABLE_TEXTURE
+	table.stretch_mode = TextureRect.STRETCH_TILE
+	table.scale = Vector2.ONE * TABLE_SCALE
+	table.position = area.position - Vector2.ONE * TABLE_MARGIN
+	table.size = (area.size + Vector2.ONE * TABLE_MARGIN * 2.0) / TABLE_SCALE
+	table.modulate = TABLE_TINT
+	table.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	table.z_index = -1
+	add_child(table)
+
+	var shadow = Panel.new()
+	var style = StyleBoxFlat.new()
+	style.bg_color = Color.BLACK
+	style.shadow_color = Color(0, 0, 0, 0.55)
+	style.shadow_size = 45
+	style.shadow_offset = Vector2(14, 20)
+	shadow.add_theme_stylebox_override("panel", style)
+	shadow.position = area.position
+	shadow.size = area.size
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shadow.z_index = -1
+	add_child(shadow)
 
 
 ## Soft cloud shadows drifting over the tiles and the faint sunbeams falling

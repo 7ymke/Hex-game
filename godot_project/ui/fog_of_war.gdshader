@@ -8,6 +8,7 @@ uniform vec2 world_position;
 uniform vec2 world_size;
 uniform vec2 mask_position;
 uniform vec2 mask_size;
+uniform float lifted = 0.0;     // 0 = mgła jak w masce, 1 = rozwiała się cała
 uniform vec3 light_color = vec3(0.95, 0.955, 0.96);
 uniform vec3 shade_color = vec3(0.70, 0.73, 0.765);
 
@@ -29,6 +30,8 @@ void fragment() {
 	if (mask_uv.x > 0.0 && mask_uv.y > 0.0 && mask_uv.x < 1.0 && mask_uv.y < 1.0) {
 		covered = texture(mask, mask_uv).r;
 	}
+
+	covered *= 1.0 - lifted;
 
 	// Szum przesuwa granicę mgły tylko w strefie przejścia, więc środek
 	// odkrytego terenu jest czysty, a nieodkryty zawsze w pełni zakryty.

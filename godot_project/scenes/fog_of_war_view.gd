@@ -26,11 +26,16 @@ extends Node2D
 ## (tools/art/make_backdrop.py). Zasięg wynika wprost ze stanu mgły, więc zapis
 ## gry i gra online nie muszą nic o nim wiedzieć.
 ##
+## Gdy gracz odkryje wszystkie pola mapy, mgła rozwiewa się cała ("jak się
+## odkrywa całą mapę to cały fog znika") i widać planszę aż po jej brzegi.
+##
 ## To wyłącznie widok - reguły (zasięg wzroku, trzy poziomy mgły) zostają w
 ## game_map_controller.gd i HexData. HexMapView nie rysuje nieodkrytych
 ## kafelków, więc przez rzadszą mgłę na krawędzi nie da się ich podejrzeć.
 
 const REVEAL_DURATION = 1.1
+## Ile sekund rozwiewa się cała mgła po odkryciu ostatniego pola.
+const LIFT_DURATION = 3.0
 ## Zasięg plamy odsłaniającej jedno pole, w promieniach heksa.
 const STAMP_RADIUS = 1.5
 const MASK_SCALE = 1.0 / 8.0
@@ -84,6 +89,11 @@ var _target: Dictionary = {}         # Vector2i -> float
 var _reveal: Dictionary = {}         # Vector2i -> float
 var _shown_player: int = -1
 
+## Rozwianie całej mgły: 0 = jest, 1 = nie ma jej wcale.
+var _lifted: float = 0.0
+var _is_all_explored: bool = false
+var _fog: ColorRect
+
 
 func _ready() -> void:
 	_mask_rect = Rect2(map_view.center_of(map_view.hexes_in_draw_order()[0].hex_id), Vector2.ZERO)
@@ -133,12 +143,12 @@ func _ready() -> void:
 	fog_material.set_shader_parameter("mask_position", _mask_rect.position)
 	fog_material.set_shader_parameter("mask_size", _mask_rect.size)
 
-	var fog = ColorRect.new()
-	fog.position = world.position
-	fog.size = world.size
-	fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fog.material = fog_material
-	add_child(fog)
+	_fog = ColorRect.new()
+	_fog.position = world.position
+	_fog.size = world.size
+	_fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fog.material = fog_material
+	add_child(_fog)
 
 
 ## Miękkie koło: krycie `alphas` w odległościach `offsets` od środka.
@@ -165,7 +175,9 @@ func refresh() -> void:
 				break
 	for border in _border:
 		border["target"] = _border_reach(border, player_id)
+	_is_all_explored = map_view.hexes_in_draw_order().all(func(hex): return hex.get_fog_state(player_id) != HexData.FogState.UNEXPLORED)
 	if player_id != _shown_player:
+		_set_lifted(1.0 if _is_all_explored else 0.0)
 		_shown_player = player_id
 		_reveal = _target.duplicate()
 		for border in _border:
@@ -226,10 +238,20 @@ func _process(delta: float) -> void:
 		if border["reach"] != border["target"]:
 			border["reach"] = move_toward(border["reach"], border["target"], delta * NEIGHBOR_REVEAL_SPEED)
 			changed = true
+	# Najpierw odsłania się ostatnie pole, a dopiero potem znika reszta mgły.
+	var is_lifting = _is_all_explored and _lifted < 1.0
+	if is_lifting and not changed:
+		_set_lifted(move_toward(_lifted, 1.0, delta / LIFT_DURATION))
 	if changed:
 		_repaint()
-	else:
+	elif not is_lifting:
 		set_process(false)
+
+
+func _set_lifted(amount: float) -> void:
+	_lifted = amount
+	_fog.visible = amount < 1.0
+	_fog.material.set_shader_parameter("lifted", smoothstep(0.0, 1.0, amount))
 
 
 func _repaint() -> void:
@@ -243,6 +265,8 @@ func _repaint() -> void:
 ## punktu i bez strzępienia szumem - do efektów, które mają się nie pokazywać
 ## nad mgłą (ui/ambient_weather_view.gd).
 func clearness_at(point: Vector2) -> float:
+	if _lifted >= 1.0:
+		return 1.0
 	var coord = HexGridUtils.pixel_to_offset(point, GameBalance.HEX_SIZE)
 	if not _sources.has(coord):
 		return _clearness_abroad(coord)

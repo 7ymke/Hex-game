@@ -1042,6 +1042,14 @@ brzegu, a w grze tuż przy nim, żeby dało się do niej dopłynąć.
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
 
+- **Odkrycie całej mapy rozwiewa mgłę** (na życzenie: "zrób że jak się odkrywa całą
+  mapę to cały fog znika"). Gdy gracz odkryje ostatnie pole (nie musi go zajmować),
+  chmury w 3 sekundy rozwiewają się wszędzie, także nad resztą sąsiadów
+  (`FogOfWarView`, `lifted` w `ui/fog_of_war.gdshader`). Liczy się każdy gracz osobno,
+  a stan wynika z jego mgły, więc nie ma go w zapisie gry.
+  - Widać wtedy brzegi planszy, więc dostała ramkę jak na starych mapach i dalsze
+    kraje ze stolicami, a pod nią jest drewniany stół (`HexMapView._add_table()`).
+
 - **Kraje sąsiednie wyłaniają się spod chmur** (na życzenie: "możesz zrobić że jak
   się dojdzie do krawędzi mapy to odkrywa się część chmur nad terenami krajów
   graniczących z tym polem (im więcej pól w tej okolichy wym wiecej mapy z tamtego

@@ -208,6 +208,10 @@ CITIES = [
     ("Brześć", 23.72, 52.09, 2), ("Grodno", 23.83, 53.68, 2), ("Pińsk", 26.10, 52.12, 1), ("Wołkowysk", 24.45, 53.16, 1), ("Lida", 25.30, 53.89, 1),
     ("Kobryń", 24.36, 52.21, 1), ("Baranowicze", 26.01, 53.13, 1),
     ("Wilno", 25.28, 54.69, 2), ("Kowno", 23.90, 54.90, 2), ("Mariampol", 23.35, 54.56, 1), ("Olita", 24.05, 54.40, 1), ("Kłajpeda", 21.14, 55.71, 1), ("Szawle", 23.32, 55.93, 1),
+    ("Wiedeń", 16.37, 48.21, 2), ("Bratysława", 17.11, 48.15, 2), ("Budapeszt", 19.04, 47.50, 2), ("Debreczyn", 21.63, 47.53, 1),
+    ("Kluż", 23.60, 46.77, 1), ("Kiszyniów", 28.85, 47.01, 2), ("Kopenhaga", 12.45, 55.68, 2), ("Ryga", 24.11, 56.90, 2),
+    ("Mińsk", 27.56, 53.90, 2), ("Winnica", 28.47, 49.23, 1), ("Żytomierz", 28.66, 50.25, 1), ("Linz", 14.29, 48.31, 1), ("Pilzno", 13.38, 49.75, 1),
+    ("Hamburg", 9.99, 53.55, 2), ("Hanower", 9.73, 52.37, 1), ("Magdeburg", 11.63, 52.13, 1), ("Norymberga", 11.08, 49.45, 1), ("Monachium", 11.58, 48.14, 2),
     ("Kaliningrad", 20.51, 54.71, 2), ("Czerniachowsk", 21.81, 54.63, 1),
 ]
 
@@ -252,6 +256,14 @@ lettering("SŁOWACJA", 940, 1712, 48, 14, INK, .72, 4)
 lettering("UKRAINA", 1840, 1235, 58, 30, INK, .72, -64)
 lettering("BIAŁORUŚ", 1800, 610, 54, 24, INK, .72, -84)
 lettering("LITWA", 1560, 25, 48, 16, INK, .72, -42)
+# Dalsze kraje zobaczy dopiero ten, kto odkryje całą mapę.
+lettering("SZWECJA", 70, -590, 52, 26, INK, .6, 12)
+lettering("DANIA", -625, -190, 34, 10, INK, .6)
+lettering("ŁOTWA", 1960, -560, 50, 28, INK, .6, 6)
+lettering("AUSTRIA", -20, 2010, 52, 30, INK, .6, -4)
+lettering("WĘGRY", 960, 2190, 58, 40, INK, .6)
+lettering("RUMUNIA", 1830, 2230, 56, 34, INK, .6, 4)
+lettering("MOŁDAWIA", 2350, 2010, 34, 10, INK, .6, -58)
 lettering("ROSJA", 1275, 62, 34, 14, INK, .72)
 
 for name, lon, lat, rank in CITIES:
@@ -331,12 +343,23 @@ drawing = layer.resize((W, H), Image.LANCZOS)
 alpha = drawing.getchannel("A").point(lambda v: int(v * .86))
 im.paste(drawing.convert("RGB"), (0, 0), alpha)
 
-# Cień rzucany przez teren gry na planszę + winieta do ciemnego stołu.
+# Cień rzucany przez teren gry na planszę.
 sh = np.asarray(board.filter(ImageFilter.GaussianBlur(20))) / 255.0
 sh = np.maximum(sh, (np.asarray(board) > 0) * .8) * np.exp(-sea_d / 8)   # na Bałtyku nie ma cienia - plaża schodzi wprost do wody
 arr = lerp(np.asarray(im).astype(float), c("3a2a1c"), sh * .62)
 yy, xx = np.mgrid[0:H, 0:W]
-edge = np.minimum(np.minimum(xx, W - xx), np.minimum(yy, H - yy))
-arr = lerp(arr, c("16232b"), 1 - edge / 260)
+# Brzeg arkusza widać, gdy cała mgła się rozwieje: przybrudzony papier, ramka z
+# podwójnej linii i podziałka jak na starych mapach.
+edge = np.minimum(np.minimum(xx, W - 1 - xx), np.minimum(yy, H - 1 - yy))
+arr = lerp(arr, c("5a4128"), (1 - edge / 420) * .38)
+MARGIN = 58
+margin = lerp(np.broadcast_to(c("e2cf9f"), (H, W, 3)), c("8a6b41"), .10 + n1 * .10 + np.exp(-edge / 14) * .55)
+arr = np.where((edge < MARGIN)[..., None], margin * (1 + n2 * .018)[..., None], arr)
+along = np.where(np.minimum(xx, W - 1 - xx) < np.minimum(yy, H - 1 - yy), yy, xx)
+ink = np.zeros((H, W))
+ink[(edge >= MARGIN - 4) & (edge < MARGIN + 1)] = .9
+ink[(edge >= MARGIN - 24) & (edge < MARGIN - 22)] = .8
+ink[(edge >= MARGIN - 20) & (edge < MARGIN - 8) & (along // 50 % 2 == 0)] = .7
+arr = lerp(arr, c("543820"), ink)
 Image.fromarray(np.clip(arr, 0, 255).astype("uint8")).save(project + "/assets/map/board.webp", quality=86, method=6)
 print("board", W, H, os.path.getsize(project + "/assets/map/board.webp"))
