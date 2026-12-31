@@ -1042,6 +1042,25 @@ brzegu, a w grze tuż przy nim, żeby dało się do niej dopłynąć.
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
 
+- **Kraje sąsiednie wyłaniają się spod chmur** (na życzenie: "możesz zrobić że jak
+  się dojdzie do krawędzi mapy to odkrywa się część chmur nad terenami krajów
+  graniczących z tym polem (im więcej pól w tej okolichy wym wiecej mapy z tamtego
+  terenu się odkrywa", potem: "bardziej płynne (nie po hexach) tylko bardziej w
+  kształcie jakiejś prostej krzywej").
+  - **Reguła** (`scenes/fog_of_war_view.gd`): odkryte pole przy granicy rozsuwa
+    chmury za nią miękkim kołem. Każde zajęte pole w promieniu 3 od niego je
+    powiększa: 1 pole to około 2 pola w głąb kraju, 5 pól - 4, cała okolica -
+    prawie 7. Koła sąsiednich pól zlewają się w jeden łuk i rosną płynnie. Na
+    odsłonięte tereny nie da się wejść i nic nie dają.
+  - Koła są wysunięte za granicę, bo wyśrodkowane na polu zawijały się rogami
+    wokół nieodkrytej części Polski. Nieodkryte pola mapy zostają zakryte.
+  - **Nic nowego w zapisie ani w sieci**: zasięg wynika ze zwykłej mgły gracza.
+    Każdy widzi swój, stare zapisy działają, a utrata pól niczego nie zakrywa.
+  - **Plansza** (`tools/art/make_backdrop.py`) jest ostrzejsza i ma co pokazać:
+    miasta, rzeki, góry i lasy sąsiadów, a nazwy krajów biegną blisko granicy.
+    Odra, Bug, Narew, Nysa i Łyna płyną dalej za granicą. Światło słońca jest nad
+    nią słabsze, bo na jasnym papierze raziło.
+
 - **Przegląd błędów i szlif** (na życzenie: "Polish and bugfix"). Przeczytane
   reguły gry, główny kontroler i okna, losowe klikanie po całej grze oraz
   oględziny wszystkich ekranów, także w najmniejszym oknie (1200x720).

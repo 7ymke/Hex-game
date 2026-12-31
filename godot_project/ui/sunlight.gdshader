@@ -5,6 +5,7 @@ render_mode blend_premul_alpha;
 // naraz: alfa przyciemnia to, co pod spodem, a kolor dodaje do niego światło.
 // Leży na kafelkach, a pod mgłą wojny, podpisami i pionkami.
 uniform sampler2D noise : repeat_enable, filter_linear_mipmap;
+uniform sampler2D terrain : filter_linear, repeat_disable;  // 1 = teren gry, 0 = plansza za granicą
 uniform vec2 size;              // rozmiar warstwy w pikselach mapy
 uniform vec2 sun_position;      // względem lewego górnego rogu warstwy
 uniform vec2 sun_direction;     // dokąd świeci (długość 1)
@@ -33,6 +34,9 @@ void fragment() {
 	float threads = texture(noise, vec2(across * 31.0 - TIME * 0.0100, along / 4200.0 + 0.43)).r;
 	float ray = smoothstep(0.42, 0.66, shafts) * mix(0.40, 1.0, smoothstep(0.32, 0.64, threads)) * gap * ray_strength;
 
-	float shade = cloud * shadow_strength;
+	// Na jasnym papierze planszy to samo światło byłoby dużo mocniejsze.
+	float on_terrain = texture(terrain, UV).r;
+	ray *= mix(0.30, 1.0, on_terrain);
+	float shade = cloud * shadow_strength * mix(0.55, 1.0, on_terrain);
 	COLOR = vec4(vec3(0.05, 0.08, 0.16) * shade + ray_color * ray, 1.0 - (1.0 - shade) * (1.0 - ray * ray_haze));
 }

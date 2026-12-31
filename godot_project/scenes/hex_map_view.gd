@@ -53,8 +53,12 @@ const BOARD_TEXTURE = preload("res://assets/map/board.webp")
 ## Where the board texture lies in map coordinates - must match X0/Y0/SC in
 ## tools/art/make_backdrop.py, which draws the real Baltic coast and borders
 ## fitted to the hex grid's own latitude/longitude data.
-const BOARD_POSITION = Vector2(-1500, -1200)
-const BOARD_SCALE = 1.0 / 0.6
+const BOARD_POSITION = Vector2(-900, -800)
+const BOARD_SCALE = 1.0
+## In winter the printed board cools down a little together with the terrain.
+const BOARD_WINTER_TINT = Color(0.90, 0.95, 1.04)
+## Map pixels per texel of `_terrain_mask()`.
+const MASK_STEP = 30.0
 
 ## Over this distance (map pixels) a spring grows into a river of full width.
 const RIVER_SOURCE_LENGTH = 170.0
@@ -124,6 +128,7 @@ var _props: TerrainProps
 var _props_layer: Node2D
 var _borders_layer: Node2D
 var _sunlight: ShaderMaterial
+var _board: Sprite2D
 
 
 ## The mist layer - also asked by the weather where it may draw particles.
@@ -136,13 +141,13 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_prepare_layout()
 
-	var board = Sprite2D.new()
-	board.texture = BOARD_TEXTURE
-	board.centered = false
-	board.position = BOARD_POSITION
-	board.scale = Vector2.ONE * BOARD_SCALE
-	board.z_index = -1
-	add_child(board)
+	_board = Sprite2D.new()
+	_board.texture = BOARD_TEXTURE
+	_board.centered = false
+	_board.position = BOARD_POSITION
+	_board.scale = Vector2.ONE * BOARD_SCALE
+	_board.z_index = -1
+	add_child(_board)
 
 	_terrain = TerrainView.new(self)
 	add_child(_terrain)
@@ -192,6 +197,7 @@ func _add_sunlight() -> void:
 	_sunlight = ShaderMaterial.new()
 	_sunlight.shader = preload("res://ui/sunlight.gdshader")
 	_sunlight.set_shader_parameter("noise", texture)
+	_sunlight.set_shader_parameter("terrain", _terrain_mask(area))
 	_sunlight.set_shader_parameter("size", area.size)
 	_sunlight.set_shader_parameter("sun_direction", toward)
 	_sunlight.set_shader_parameter("sun_position", area.size / 2.0 - toward * SUN_DISTANCE)
@@ -202,6 +208,17 @@ func _add_sunlight() -> void:
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.material = _sunlight
 	add_child(layer)
+
+
+## White where the game map lies, black over the board around it.
+func _terrain_mask(area: Rect2) -> ImageTexture:
+	var image = Image.create(int(area.size.x / MASK_STEP), int(area.size.y / MASK_STEP), false, Image.FORMAT_L8)
+	for y in range(image.get_height()):
+		for x in range(image.get_width()):
+			var cell = HexGridUtils.pixel_to_offset(area.position + (Vector2(x, y) + Vector2(0.5, 0.5)) * MASK_STEP, GameBalance.HEX_SIZE)
+			if MapData.get_hex_at(cell.x, cell.y) != null:
+				image.set_pixel(x, y, Color.WHITE)
+	return ImageTexture.create_from_image(image)
 
 
 func center_of(hex_id: String) -> Vector2:
@@ -269,6 +286,7 @@ func building_tile_name(hex: HexData) -> String:
 
 func _draw() -> void:
 	_terrain.refresh()
+	fog_view.refresh()
 	_overlay.update_regions()
 	_draw_territory_fill()
 	_draw_rivers()
@@ -278,6 +296,7 @@ func _draw() -> void:
 	var season = TurnManager.get_current_season()
 	var is_autumn = season == GameBalance.Season.AUTUMN
 	_props_layer.material.set_shader_parameter("strength", 1.3 if is_autumn else 1.0)
+	_board.modulate = BOARD_WINTER_TINT if season == GameBalance.Season.WINTER else Color.WHITE
 	var light: Color = SUNLIGHT[season]
 	_sunlight.set_shader_parameter("ray_color", Vector3(light.r, light.g, light.b))
 	_sunlight.set_shader_parameter("ray_strength", light.a)
