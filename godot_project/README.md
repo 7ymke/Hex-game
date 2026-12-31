@@ -1048,12 +1048,17 @@ brzegu, a w grze tuż przy nim, żeby dało się do niej dopłynąć.
   terenu się odkrywa", potem: "bardziej płynne (nie po hexach) tylko bardziej w
   kształcie jakiejś prostej krzywej").
   - **Reguła** (`scenes/fog_of_war_view.gd`): odkryte pole przy granicy rozsuwa
-    chmury za nią miękkim kołem. Każde zajęte pole w promieniu 3 od niego je
-    powiększa: 1 pole to około 2 pola w głąb kraju, 5 pól - 4, cała okolica -
-    prawie 7. Koła sąsiednich pól zlewają się w jeden łuk i rosną płynnie. Na
+    chmury za nią miękkim kołem. Każde odkryte pole w promieniu 3 od niego je
+    powiększa: 5 pól to około 3 pola w głąb kraju, 12 pól - 5, cała okolica -
+    prawie 7. Początkowo liczyły się tylko pola zajęte, więc na obejrzanej, ale
+    cudzej granicy zostawał wąski pasek ("z lewej odkrywa się więcej mapy krajów
+    niż z prawej strony"). Koła sąsiednich pól zlewają się w jeden łuk i rosną płynnie. Na
     odsłonięte tereny nie da się wejść i nic nie dają.
   - Koła są wysunięte za granicę, bo wyśrodkowane na polu zawijały się rogami
     wokół nieodkrytej części Polski. Nieodkryte pola mapy zostają zakryte.
+  - **Kamera** (`scenes/camera_controller.gd`) przesuwa się równie daleko w obie
+    strony, licząc od środka WIDOCZNEJ mapy. Wcześniej z prawej część odsłoniętego
+    terenu zostawała za panelem bocznym.
   - **Nic nowego w zapisie ani w sieci**: zasięg wynika ze zwykłej mgły gracza.
     Każdy widzi swój, stare zapisy działają, a utrata pól niczego nie zakrywa.
   - **Plansza** (`tools/art/make_backdrop.py`) jest ostrzejsza i ma co pokazać:

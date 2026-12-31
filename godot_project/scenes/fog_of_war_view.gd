@@ -19,7 +19,7 @@ extends Node2D
 ## Kraje sąsiednie ("jak się dojdzie do krawędzi mapy to odkrywa się część chmur
 ## nad terenami krajów graniczących z tym polem (im więcej pól w tej okolicy tym
 ## więcej mapy z tamtego terenu się odkrywa)"): każde odkryte pole przy granicy
-## rozsuwa chmury kołem, tym większym, im więcej pól w jego okolicy gracz zajął
+## rozsuwa chmury kołem, tym większym, im więcej pól w jego okolicy gracz odkrył
 ## (`_border_reach()`). Koła sąsiednich pól zlewają się w jeden łagodny łuk
 ## ("nie po hexach, tylko bardziej w kształcie jakiejś prostej krzywej") i rosną
 ## płynnie. Pod chmurami leży tam plansza z mapą sąsiadów
@@ -41,10 +41,12 @@ const WORLD_MARGIN = 3200.0
 ## Zasięg odsłaniania sąsiadów, w polach od granicy: tyle daje samo dojście do
 ## krawędzi mapy...
 const NEIGHBOR_BASE_REACH = 1.2
-## ...a tyle mnoży pierwiastek z liczby zajętych pól w promieniu
-## NEIGHBOR_SUPPORT_RADIUS od granicznego: 1 pole - 2,4 pola w głąb kraju,
-## 5 pól - 3,9, a cała okolica (ok. 22 pola) - prawie 7.
-const NEIGHBOR_REACH_PER_FIELD = 1.2
+## ...a tyle dochodzi, gdy odkryta jest cała okolica, czyli NEIGHBOR_FULL_AREA pól
+## w promieniu NEIGHBOR_SUPPORT_RADIUS od granicznego. Po drodze rośnie trochę
+## szybciej na początku: 5 pól - 3,1, 12 pól - 4,8, wszystkie - 6,8.
+const NEIGHBOR_FULL_REACH = 5.6
+const NEIGHBOR_FULL_AREA = 22.0
+const NEIGHBOR_GROWTH = 0.75
 const NEIGHBOR_SUPPORT_RADIUS = 3
 ## Szerokość jednego pola w pikselach mapy - tyle znaczy zasięg 1.
 const FIELD_STEP = 65.0
@@ -173,16 +175,16 @@ func refresh() -> void:
 
 
 ## Jak głęboko (w polach) widać sąsiedni kraj sprzed tego pola granicznego.
-## Liczą się pola, które gracz kiedykolwiek zajął - tak jak reszta mgły, raz
-## odkryta mapa nie znika, gdy ktoś mu je odbierze.
+## Liczy się każde odkryte pole, nie tylko zajęte - inaczej tam, gdzie gracz
+## wszystko obejrzał, ale ziemię mają rywale, zostawał wąski pasek.
 func _border_reach(border: Dictionary, player_id: int) -> float:
 	if border["hex"].get_fog_state(player_id) == HexData.FogState.UNEXPLORED:
 		return 0.0
-	var annexed = 0
+	var explored = 0
 	for hex in border["area"]:
-		if hex.get_fog_state(player_id) == HexData.FogState.ANNEXED:
-			annexed += 1
-	return NEIGHBOR_BASE_REACH + NEIGHBOR_REACH_PER_FIELD * sqrt(annexed)
+		if hex.get_fog_state(player_id) != HexData.FogState.UNEXPLORED:
+			explored += 1
+	return NEIGHBOR_BASE_REACH + NEIGHBOR_FULL_REACH * pow(explored / NEIGHBOR_FULL_AREA, NEIGHBOR_GROWTH)
 
 
 ## Pola stykające się z zagranicą, czyli z czymś, co nie jest ani mapą, ani morzem.

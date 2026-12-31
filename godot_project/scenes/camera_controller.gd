@@ -16,6 +16,9 @@ const SMOOTHING = 12.0
 ## O ile środek widocznej mapy jest przesunięty względem środka okna -
 ## z prawej zasłania ją panel boczny, z góry pasek surowców.
 const VIEW_OFFSET = Vector2(145, -42)
+## Ile pikseli za skrajne pola można przesunąć środek widoku. Tyle, żeby także
+## przy największym zbliżeniu obejrzeć cały odsłonięty teren sąsiadów.
+const PAN_MARGIN = 320.0
 
 var _dragging = false
 var _target_position = Vector2.ZERO
@@ -72,10 +75,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _zoom_at(screen_position: Vector2, factor: float) -> void:
 	var new_zoom = clampf(_target_zoom * factor, MIN_ZOOM, MAX_ZOOM)
 	var from_center = screen_position - get_viewport_rect().size / 2.0
-	_target_position = _clamped(_target_position + from_center * (1.0 / _target_zoom - 1.0 / new_zoom))
+	_target_position = _clamped(_target_position + from_center * (1.0 / _target_zoom - 1.0 / new_zoom), new_zoom)
 	_target_zoom = new_zoom
 
 
-func _clamped(p: Vector2) -> Vector2:
-	var area = _bounds.grow(220.0)
-	return p.clamp(area.position, area.end)
+## Granice liczą się dla środka WIDOCZNEJ mapy, a nie okna - inaczej z prawej,
+## za panelem, dałoby się obejrzeć mniej terenu za granicą niż z lewej.
+func _clamped(p: Vector2, at_zoom: float = _target_zoom) -> Vector2:
+	var area = _bounds.grow(PAN_MARGIN)
+	var offset = VIEW_OFFSET / at_zoom
+	return (p - offset).clamp(area.position, area.end) + offset
