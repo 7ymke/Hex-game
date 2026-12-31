@@ -2,3 +2,8 @@
 **/.godot
 **/__pycache__
 godot_project/tools
+.env
+README.md
+godot_project/README.md
+compose.yaml
+Dockerfile

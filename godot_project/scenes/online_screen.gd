@@ -3,10 +3,15 @@ extends Control
 ## tym komputerze, albo dołączenie do czyjejś po adresie. Oba prowadzą do
 ## poczekalni (scenes/online_lobby.gd). Tu też ląduje gracz, któremu zerwało
 ## się połączenie - adres jest wtedy już wpisany, więc wraca jednym kliknięciem.
+##
+## Na stronie, pod której adresem jest też serwer gry, nie ma czego wpisywać ani
+## zakładać: zostaje imię i "Dołącz" (OnlineManager.site_address()).
 
 @onready var nick_edit: LineEdit = $CenterContainer/Panel/VBox/NickRow/NickEdit
+@onready var host_box: PanelContainer = $CenterContainer/Panel/VBox/Columns/HostBox
 @onready var host_button: Button = $CenterContainer/Panel/VBox/Columns/HostBox/VBox/HostButton
 @onready var host_saved_button: Button = $CenterContainer/Panel/VBox/Columns/HostBox/VBox/HostSavedButton
+@onready var join_text: Label = $CenterContainer/Panel/VBox/Columns/JoinBox/VBox/TextLabel
 @onready var address_edit: LineEdit = $CenterContainer/Panel/VBox/Columns/JoinBox/VBox/AddressEdit
 @onready var join_button: Button = $CenterContainer/Panel/VBox/Columns/JoinBox/VBox/JoinButton
 @onready var message_label: Label = $CenterContainer/Panel/VBox/MessageLabel
@@ -29,7 +34,14 @@ func _ready() -> void:
 	OnlineManager.join_failed.connect(_on_join_failed)
 
 	host_saved_button.disabled = not SaveManager.has_save()
-	if OS.has_feature("web"):
+	if OnlineManager.site_address() != "":
+		host_box.hide()
+		address_edit.hide()
+		message_label.custom_minimum_size.x = 0.0
+		address_edit.text = OnlineManager.site_address()
+		join_text.text = "Gra trwa na serwerze tej strony, także gdy nikogo na niej nie ma. Kto wejdzie pierwszy, zostaje hostem: zaczyna grę i zmienia rundy."
+		nick_edit.text_submitted.connect(func(_text): _on_join_pressed())
+	elif OS.has_feature("web"):
 		# Przeglądarka nie pozwala stronie przyjmować połączeń.
 		host_button.disabled = true
 		host_saved_button.disabled = true

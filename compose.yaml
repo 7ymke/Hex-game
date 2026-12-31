@@ -1,0 +1,37 @@
+# Strona z grą i serwer gry na jednym komputerze:
+#
+#   echo "DOMENA=gra.przyklad.pl" > .env
+#   docker compose up -d --build
+#
+# Opis krok po kroku: godot_project/README.md, "Własny serwer ze stroną".
+name: polska
+
+services:
+  gra:
+    build:
+      context: .
+      target: serwer
+    restart: unless-stopped
+    init: true
+    volumes:
+      - dane:/data             # trwająca gra i zapisy
+
+  strona:
+    build:
+      context: .
+      target: strona
+    restart: unless-stopped
+    environment:
+      DOMENA: ${DOMENA:?Wpisz adres strony do pliku .env, np. DOMENA=gra.przyklad.pl}
+    ports:
+      - "${PORT_HTTP:-80}:80"
+      - "${PORT_HTTPS:-443}:443"
+      - "${PORT_HTTPS:-443}:443/udp"
+    volumes:
+      - certyfikaty:/data
+    depends_on:
+      - gra
+
+volumes:
+  dane:
+  certyfikaty:

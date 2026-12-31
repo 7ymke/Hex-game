@@ -52,6 +52,7 @@ text = "Kliknij wolne miasto, żeby je zająć. Kto pierwszy, ten lepszy."
 horizontal_alignment = 1
 
 [node name="CityGrid" type="GridContainer" parent="CenterContainer/Columns/Panel/VBox"]
+size_flags_horizontal = 4
 columns = 3
 theme_override_constants/h_separation = 14
 theme_override_constants/v_separation = 14

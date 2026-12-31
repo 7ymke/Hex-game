@@ -122,6 +122,8 @@ func _refresh_address() -> void:
 	if OnlineManager.on_server:
 		address_label.text = UserSettings.read(OnlineManager.ADDRESS_KEY, "")
 		address_note.text = "To adres Waszego serwera. Wyślij go znajomym."
+		if OnlineManager.site_address() != "":
+			address_note.text = "Wyślij ten adres znajomym. Wystarczy otworzyć go w przeglądarce."
 		return
 	if not OnlineManager.is_host():
 		return

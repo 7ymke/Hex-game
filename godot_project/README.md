@@ -232,7 +232,8 @@ na czyjąkolwiek gotowość. Są dwa sposoby:
 
 - **u hosta** - gra trwa, dopóki host ma ją włączoną (kroki niżej),
 - **na osobnym serwerze** - gra trwa cały czas i każdy wchodzi, kiedy chce,
-  także gdy hosta nie ma (patrz "Osobny serwer").
+  także gdy hosta nie ma (patrz "Osobny serwer"). Ten sam serwer może też
+  wystawiać stronę, na której się gra (patrz "Własny serwer ze stroną").
 
 1. **Host**: "Gra online" → "Nowa gra" (albo "Wczytaj zapis"). W poczekalni
    jest adres z przyciskiem "Kopiuj" - wyślij go znajomym.
@@ -284,6 +285,46 @@ wysłaniem adresu znajomym. Wszyscy, także host, łączą się przez "Gra onlin
   serwer raz z opcją `--new-host`: hostem zostanie następna osoba, która wejdzie.
 - Gra zapisuje się 2 sekundy po ruchu, więc restart serwera nic nie psuje.
 
+### Własny serwer ze stroną
+
+Jeden komputer wystawia stronę z grą i prowadzi grę online. Gracze otwierają
+adres w przeglądarce, klikają "Gra online" → "Dołącz" i niczego nie instalują ani
+nie wpisują. Gra lokalna też działa na stronie.
+
+**Co jest potrzebne:** serwer VPS z Linuksem i Dockerem (do budowania ok. 2 GB
+pamięci, sama gra zużywa ok. 300 MB) oraz domena albo subdomena, której rekord A
+wskazuje na ten serwer. Zwykły hosting stron (sam FTP i PHP) nie wystarczy, bo nie
+pozwala uruchomić programu. W zaporze muszą być otwarte porty 80 i 443.
+
+W głównym folderze repozytorium na serwerze:
+
+```
+echo "DOMENA=gra.przyklad.pl" > .env     # adres strony, bez https://
+docker compose up -d --build             # pierwszy raz trwa kilka minut
+docker compose logs gra                  # "Serwer: działa na porcie TCP 24680"
+```
+
+Certyfikat HTTPS zdobywa i odnawia sam serwer strony (Caddy). **Wejdź do gry jako
+pierwszy**, zanim wyślesz adres znajomym: pierwsza osoba zostaje hostem.
+
+- **Aktualizacja gry:** `git pull`, a potem `docker compose up -d --build`. Trwająca
+  gra zostaje, gracze odświeżają stronę.
+- **Host zmienił komputer:** `docker compose stop gra`, potem
+  `docker compose run --rm gra --new-host`, po napisie "Serwer: działa" Ctrl+C
+  i `docker compose up -d`. Hostem zostanie następna osoba, która wejdzie.
+- **Zapisy gry** są w wolumenie Dockera `polska_dane`. Nie używaj
+  `docker compose down -v`, bo je usuwa.
+- **Na serwerze działa już inna strona** (porty 80 i 443 zajęte): wpisz do `.env`
+  trzy linie `DOMENA=:80`, `PORT_HTTP=127.0.0.1:8080` i `PORT_HTTPS=127.0.0.1:8443`,
+  a w dotychczasowym serwerze WWW przekaż całą subdomenę gry na
+  `http://127.0.0.1:8080`, razem z WebSocketami (nginx: `proxy_http_version 1.1` oraz
+  nagłówki `Upgrade` i `Connection "upgrade"`). HTTPS zapewnia wtedy on. Gra musi
+  mieć własną (sub)domenę, nie podfolder.
+
+Kto ma zainstalowaną grę, też może dołączyć: wpisuje adres `https://gra.przyklad.pl`.
+
+### Sam serwer gry, bez strony
+
 **Uruchomienie w Dockerze** (własny serwer VPS albo komputer z Linuksem), w
 głównym folderze repozytorium:
 
@@ -307,7 +348,8 @@ darmowe plany, które dysku nie dają, się nie nadają. Jeśli hosting daje adr
 `https://...`, wpisujcie w grze właśnie jego.
 
 **Eksport.** `export_presets.cfg` ma gotowe "Windows" i "Web" (Project →
-Export; Godot poprosi o pobranie szablonów 4.2.2). W przeglądarce można grać
+Export; Godot poprosi o pobranie szablonów 4.2.2). "Strona serwera" to "Web",
+który sam łączy się z adresem swojej strony - używa go `../Dockerfile`. W przeglądarce można grać
 lokalnie i **dołączać** do gry online, ale nie da się jej założyć u siebie, bo
 strona nie może przyjmować połączeń. Z osobnym serwerem wystarczy przeglądarka
 każdemu, także hostowi. Strona pod `https://` połączy się tylko z adresem
@@ -352,7 +394,8 @@ godot_project/
 │   └── city_buildings_data.gd    # statyczne dane Karty Miasta per miasto startowe
 ├── scripts/
 │   ├── game_server.gd           # GameServer: osobny serwer gry online
-│   │                              # (`-- --server`, ../Dockerfile)
+│   │                              # (`-- --server`, ../Dockerfile,
+│   │                              # ../compose.yaml, ../serwer/)
 │   ├── game_balance.gd          # WSZYSTKIE stałe balansu w jednym miejscu -
 │   │                              # tu tweakuj prędkość ludzika, MP, wygląd
 │   │                              # zaznaczenia...
@@ -1041,6 +1084,20 @@ brzegu, a w grze tuż przy nim, żeby dało się do niej dopłynąć.
 - granice państw: Natural Earth (domena publiczna).
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
+
+- **Strona z grą i serwer gry na jednym komputerze** (na życzenie: "Chcę aby gra
+  online działała na osobnym serwerze na którym postawię stronę internetową z grą").
+  - Strona i gra mają **jeden adres**: Caddy (`../serwer/Caddyfile`) wysyła pliki
+    strony, a połączenia WebSocket przekazuje do programu gry. Nie trzeba otwierać
+    dodatkowego portu, a certyfikat HTTPS obejmuje jedno i drugie.
+  - Strona sama wie, gdzie jest serwer: eksport "Strona serwera" ma cechę
+    `strona_serwera`, a adres bierze z przeglądarki (`OnlineManager.site_address()`).
+    Domeny nie ma więc w plikach gry i można ją zmienić bez budowania od nowa.
+    Zwykły eksport "Web" (np. na itch.io) dalej pyta o adres.
+  - `../Dockerfile` pobiera tylko szablon przeglądarkowy (8 MB) z paczki 0,9 GB
+    (`../serwer/szablon_web.py`), a pliki strony kompresuje z góry.
+  - `--new-host` zapisuje się od razu. Wcześniej, gdy nikt nie wszedł przed kolejnym
+    restartem, stary host wracał.
 
 - **Odkrycie całej mapy rozwiewa mgłę** (na życzenie: "zrób że jak się odkrywa całą
   mapę to cały fog znika"). Gdy gracz odkryje ostatnie pole (nie musi go zajmować),

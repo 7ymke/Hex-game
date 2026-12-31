@@ -218,8 +218,18 @@ static func address_to_url(address: String) -> String:
 		return text
 	if text.begins_with("https://"):
 		return "wss://" + text.trim_prefix("https://")
-	text = text.trim_prefix("http://").trim_suffix("/")
+	if text.begins_with("http://"):
+		return "ws://" + text.trim_prefix("http://")
+	text = text.trim_suffix("/")
 	return "ws://" + (text if text.contains(":") else "%s:%d" % [text, DEFAULT_PORT])
+
+
+## Adres strony, na której działa ta gra, gdy pod tym samym adresem jest też jej
+## serwer ("Chcę aby gra online działała na osobnym serwerze na którym postawię
+## stronę internetową z grą"); w każdej innej wersji gry "". Taką stronę buduje
+## ../Dockerfile z ustawienia eksportu "Strona serwera" (cecha "strona_serwera").
+static func site_address() -> String:
+	return str(JavaScriptBridge.eval("window.location.origin", true)) if OS.has_feature("strona_serwera") else ""
 
 
 ## Kończy połączenie (u hosta: całą grę dla wszystkich).
@@ -576,7 +586,7 @@ func _hello(version: int, nick: String, token: String) -> void:
 	if mode != Mode.HOST or not person_by_peer(peer).is_empty():
 		return
 	if version != GAME_VERSION:
-		_reject(peer, "Host ma inną wersję gry. Pobierzcie tę samą.")
+		_reject(peer, "Host ma inną wersję gry. Pobierz tę samą, a w przeglądarce odśwież stronę.")
 		return
 	token = token.left(64)
 	_last_heard[peer] = _now()

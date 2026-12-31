@@ -55,6 +55,7 @@ custom_minimum_size = Vector2(260, 0)
 placeholder_text = "Gracz"
 
 [node name="Columns" type="HBoxContainer" parent="CenterContainer/Panel/VBox"]
+alignment = 1
 theme_override_constants/separation = 16
 
 [node name="HostBox" type="PanelContainer" parent="CenterContainer/Panel/VBox/Columns"]

@@ -1,0 +1,23 @@
+# Strona z grą i połączenia graczy pod jednym adresem. Certyfikat HTTPS dla
+# domeny Caddy zdobywa i odnawia sam; bez HTTPS przeglądarka nie uruchomi gry.
+{$DOMENA:localhost} {
+	# Gracz łączy się WebSocketem - to idzie do programu, który prowadzi grę.
+	@gracz header Upgrade websocket
+	handle @gracz {
+		reverse_proxy gra:24680
+	}
+
+	handle {
+		root * /srv
+		header {
+			# Godot używa wątków, a te działają tylko z tymi dwoma nagłówkami.
+			Cross-Origin-Opener-Policy same-origin
+			Cross-Origin-Embedder-Policy require-corp
+			# Po aktualizacji serwera nikt nie może zostać przy starej wersji gry.
+			Cache-Control no-cache
+		}
+		file_server {
+			precompressed gzip
+		}
+	}
+}

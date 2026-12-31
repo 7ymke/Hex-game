@@ -48,6 +48,8 @@ func _start() -> void:
 	TurnManager.round_ended.connect(func(number): print("Serwer: runda %d" % number))
 	_resume()
 	OnlineManager.lobby_changed.connect(_on_people_changed)
+	if OS.get_cmdline_user_args().has("--new-host"):
+		_save_state.call_deferred()  # żeby kolejny start, już bez tej opcji, też o tym wiedział
 	print("Serwer: działa na porcie TCP %d. Adresy w tej sieci: %s" % [port, ", ".join(OnlineManager.local_addresses())])
 
 
