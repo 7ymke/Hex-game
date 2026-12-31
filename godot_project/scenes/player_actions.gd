@@ -12,6 +12,23 @@ extends RefCounted
 ## Argumenty mogą pochodzić z cudzego komputera, więc nic nie jest w nich
 ## pewne - stąd `_text()` / `_number()` i sprawdzanie każdego identyfikatora.
 
+## Powody odmowy po polsku - reguły gry zwracają je jako krótkie kody.
+const REASONS = {
+	"not_adjacent": "pole musi sąsiadować z Twoim terenem",
+	"already_owned": "pole ma już właściciela",
+	"impassable": "tego pola nie da się zająć",
+	"no_owner": "pole nie ma właściciela, użyj aneksji",
+	"already_owner": "to już Twoje pole",
+	"capital_protected": "stolicy nie da się przejąć",
+	"pact_active": "macie pakt o nieagresji",
+	"not_owner": "to nie jest Twoje pole",
+	"no_building": "nie ma tu budynku",
+	"already_repaired": "budynek już działa",
+	"not_a_forest_hex": "to nie jest las",
+	"nothing_to_extinguish": "nic się tu Twojego nie pali",
+	"cannot_afford": "masz za mało pieniędzy",
+}
+
 var _map  # GameMapController (scena główna nie ma class_name)
 
 
@@ -68,6 +85,10 @@ func _failed(text: String = "", sound: String = "") -> Dictionary:
 	return {"success": false, "text": text, "sound": sound}
 
 
+func _reason(result: Dictionary) -> String:
+	return REASONS.get(result["reason"], "to niemożliwe")
+
+
 func _quiet(result: Dictionary) -> Dictionary:
 	return _done() if result["success"] else _failed()
 
@@ -98,9 +119,10 @@ func _unit(player_id: int, args: Dictionary) -> Unit:
 func _route(player_id: int, unit: Unit, target: String) -> Dictionary:
 	if unit == null or MapData.get_hex(target) == null or target == unit.current_hex_id:
 		return _failed()
-	var path = _map.find_path_toward(unit.current_hex_id, target, _map.blocked_hexes_for(player_id))
+	var blocked = _map.blocked_hexes_for(player_id)
+	var path = _map.find_path_toward(unit.current_hex_id, target, blocked)
 	if path.size() < 2:
-		return _failed("Brak dostępnej trasy do %s." % target, "error")
+		return _failed(_map.describe_no_route(target, blocked), "error")
 	unit.queued_route = path.slice(1)
 	unit.route_destination = target
 	# Przed ruszeniem, bo w drodze mogą przyjść już następne komunikaty.
@@ -128,23 +150,19 @@ func _set_auto_annex(unit: Unit, on: bool) -> Dictionary:
 func _annex(player_id: int, hex_id: String) -> Dictionary:
 	var unit = _map.find_unit_of(player_id, hex_id)
 	if unit == null:
-		return _failed("Musisz stać ludzikiem na polu %s, żeby je zaanektować." % hex_id)
+		return _failed("Żeby zająć pole %s, ludzik musi na nim stać." % hex_id)
 
 	var annex_cost = _map.annex_cost_for(player_id)
 	if not unit.spend_movement_points(annex_cost):
-		return _failed("Brak punktów ruchu na aneksację (koszt: %d)." % annex_cost, "error")
+		return _failed("Brak punktów ruchu na aneksję (koszt: %d)." % annex_cost, "error")
 
 	var result = GameManager.annex_hex(hex_id, player_id)
 	if result["success"]:
 		_map.reveal_around(hex_id, player_id)  # SEEN -> ANNEXED + reveals the building
-		return _done("Zaanektowano %s (koszt: %d MP)." % [hex_id, annex_cost], "annex")
+		return _done("Zaanektowano %s. Koszt w punktach ruchu: %d." % [hex_id, annex_cost], "annex")
 
 	unit.refund_movement_points(annex_cost)
-	var reason_text = {
-		"not_adjacent": "pole musi sąsiadować z już posiadanym.",
-		"already_owned": "pole ma już właściciela.",
-	}.get(result["reason"], result["reason"])
-	return _failed("Nie udało się zaanektować %s (%s)." % [hex_id, reason_text], "error")
+	return _failed("Nie udało się zaanektować %s: %s." % [hex_id, _reason(result)], "error")
 
 
 ## Territory takeover (PvP) - GDD section 5 / Phase 9 (update): like
@@ -164,26 +182,21 @@ func _annex(player_id: int, hex_id: String) -> Dictionary:
 func _take_over(player_id: int, hex_id: String) -> Dictionary:
 	var unit = _map.find_unit_of(player_id, hex_id)
 	if unit == null:
-		return _failed("Musisz stać ludzikiem na polu %s, żeby przejąć je siłą." % hex_id)
+		return _failed("Żeby przejąć pole %s, ludzik musi na nim stać." % hex_id)
 
 	var cost = _map.annex_cost_for(player_id)
 	var result = _map.take_over(hex_id, player_id, unit)
 	if result["success"]:
-		return _done("Przejęto %s (koszt: %d MP, -%d prestiżu)." % [hex_id, cost, result["cost"]], "takeover")
+		return _done("Przejęto %s. Koszt w punktach ruchu: %d, w prestiżu: %d." % [hex_id, cost, result["cost"]], "takeover")
 	if result["reason"] == "insufficient_prestige":
 		return _failed((
 			"Nieudana próba przejęcia %s - za mało prestiżu względem obrońcy (-%d prestiżu za ryzykowną próbę)."
 			% [hex_id, result.get("attacker_penalty", 0)]
 		), "takeover")
 
-	var reason_text = {
-		"no_movement_points": "brak punktów ruchu, koszt: %d" % cost,
-		"no_owner": "pole nie ma właściciela - użyj Aneksacji.",
-		"already_owner": "to już twoje pole.",
-		"capital_protected": "stolica miasta jest chroniona przed przejęciem.",
-		"pact_active": "obowiązuje pakt o nieagresji z tym graczem.",
-	}.get(result["reason"], result["reason"])
-	return _failed("Nie udało się przejąć %s (%s)." % [hex_id, reason_text], "error")
+	if result["reason"] == "no_movement_points":
+		return _failed("Brak punktów ruchu na przejęcie %s (koszt: %d)." % [hex_id, cost], "error")
+	return _failed("Nie udało się przejąć %s: %s." % [hex_id, _reason(result)], "error")
 
 
 ## --- Pola (działają na własnym polu z dowolnej odległości) --------------------
@@ -198,8 +211,8 @@ func _repair(player_id: int, hex_id: String) -> Dictionary:
 			return _failed("%s na %s kosztuje %s." % [
 				"Budowa gospodarstwa" if is_new else "Naprawa", hex_id, hex.building.describe_repair_cost(),
 			], "error")
-		return _failed("Nie udało się %s na %s (%s)." % [
-			"zbudować gospodarstwa" if is_new else "naprawić budynku", hex_id, result["reason"],
+		return _failed("Nie udało się %s na %s: %s." % [
+			"zbudować gospodarstwa" if is_new else "naprawić budynku", hex_id, _reason(result),
 		])
 	var building = hex.building
 	var text = "%s na %s za %s." % [
@@ -217,7 +230,7 @@ func _repair(player_id: int, hex_id: String) -> Dictionary:
 func _harvest(player_id: int, hex_id: String, percent: float) -> Dictionary:
 	var result = GameManager.harvest_forest(hex_id, player_id, percent)
 	if not result["success"]:
-		return _failed("Nie udało się wydobyć drewna z %s (%s)." % [hex_id, result["reason"]])
+		return _failed("Nie udało się pozyskać drewna z %s: %s." % [hex_id, _reason(result)])
 	var text = "Wydobyto %.1f drewna z %s." % [result["wood_gained"], hex_id]
 	if result["prestige_penalty"] > 0:
 		text += " Kara prestiżowa: -%d (poziom zasobu spadł poniżej progu %.0f%%)." % [
@@ -232,7 +245,7 @@ func _harvest(player_id: int, hex_id: String, percent: float) -> Dictionary:
 func _extinguish(player_id: int, hex_id: String) -> Dictionary:
 	var result = RandomEventManager.extinguish_fire(hex_id, player_id)
 	if not result["success"]:
-		return _failed("Nie udało się ugasić pożaru na %s (%s)." % [hex_id, result["reason"]])
+		return _failed("Nie udało się gasić pożaru na %s: %s." % [hex_id, _reason(result)])
 	return _done(
 		"Pożar na %s ugaszony!" % hex_id if result["extinguished"]
 		else "Próba ugaszenia pożaru na %s nie powiodła się. Spróbuj ponownie." % hex_id,

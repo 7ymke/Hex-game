@@ -247,9 +247,31 @@ var online_session: OnlineSession = null
 var _active_market_resource: HexData.ResourceType = HexData.ResourceType.NONE
 
 
+## Hint shown above the map while nothing is planned.
+const SELECT_HINT = "Kliknij ludzika, żeby go wybrać, a potem pole, na które ma pójść."
+
+
 ## Zanim ruszą _ready() widoków mapy, które zapamiętują pola z MapData.
 func _enter_tree() -> void:
 	GameSetup.reset_world()
+
+
+## Zamknięcie okna gry krzyżykiem też zapisuje ruchy z niedokończonej rundy.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and active_player != null:
+		_save_unfinished_round()
+
+
+## Esc zamyka to, co otwarte (okna robią to same, PanelMotion.press_with_escape()),
+## potem odznacza ludzika, a gdy nie ma już czego zamknąć, otwiera ustawienia.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event.pressed or event.echo or event.keycode != KEY_ESCAPE or active_player == null:
+		return
+	if selected_unit != null:
+		_on_unit_card_closed()
+	else:
+		settings_panel.open()
+	get_viewport().set_input_as_handled()
 
 
 func _ready() -> void:
@@ -582,11 +604,18 @@ func _find_own_unit_at(hex_id: String) -> Unit:
 	return find_unit_of(active_player.player_id, hex_id)
 
 
+## When several of the player's units share the hex, the one with the most
+## movement points left - it can still act there.
 func find_unit_of(player_id: int, hex_id: String) -> Unit:
-	for u in player_units.get(player_id, []):
-		if u.current_hex_id == hex_id:
-			return u
-	return null
+	var best: Unit = null
+	for u in _units_at(player_id, hex_id):
+		if best == null or u.movement_points_current > best.movement_points_current:
+			best = u
+	return best
+
+
+func _units_at(player_id: int, hex_id: String) -> Array:
+	return player_units.get(player_id, []).filter(func(u): return u.current_hex_id == hex_id)
 
 
 ## Ludzik w argumentach akcji: numer na liście gracza, bo węzła sceny nie da
@@ -666,7 +695,7 @@ func _on_player_turn_started(player_id: int) -> void:
 	# restyle) - the sidebar's city name IS that indicator, since every
 	# player has exactly one, unique starting city (see the comment on
 	# `_update_stats_labels()`).
-	info_label.text = "Kliknij ludzika, żeby go zaznaczyć/odznaczyć, potem kliknij pole, żeby go tam przesunąć."
+	info_label.text = SELECT_HINT
 
 	_refresh_map_view()
 	ambient_weather_view.refresh()
@@ -703,16 +732,19 @@ func _on_round_ended(_round_number: int) -> void:
 	# scenes/main_test.gd (smoke testy) woła end_round() bezpośrednio, bez tej
 	# klasy w ogóle - autosave należy do warstwy rozgrywki (ta scena), nie do
 	# czystej logiki tury.
-	SaveManager.save_game()
+	_save_game()
 
 
 func _on_hex_clicked(hex_id: String) -> void:
-	var own_unit = _find_own_unit_at(hex_id)
+	var own_units = _units_at(active_player.player_id, hex_id)
 
-	if own_unit != null:
-		# Clicking your own unit -> select it (or deselect, if it was
-		# already selected).
-		_set_selected_unit(null if selected_unit == own_unit else own_unit)
+	if not own_units.is_empty():
+		# Clicking your own unit -> select it, clicking again -> the next one
+		# standing on the same hex, and after the last one -> deselect.
+		var next = own_units.find(selected_unit) + 1
+		_set_selected_unit(own_units[next] if next < own_units.size() else null)
+		if selected_unit == null:
+			info_label.text = SELECT_HINT
 	elif selected_unit != null and not selected_unit.is_moving:
 		# Clicking elsewhere with a unit selected -> ONLY previews the route
 		# (a yellow line), NOT a move order - see the Unit Card.
@@ -731,7 +763,8 @@ func _on_hex_clicked(hex_id: String) -> void:
 ## select an enemy-occupied hex as a route target: the unit will get as
 ## close as it can and wait (see `_recompute_route`) until the enemy moves
 ## or the player cancels the route. Returns an empty array if there's no
-## route even to any neighbor.
+## route even to any neighbor, or if the unit already stands next to the
+## occupied destination (it waits there instead of circling around it).
 func find_path_toward(from_hex_id: String, target_hex_id: String, blocked: Array[String]) -> Array[String]:
 	pathfinder.build(blocked)
 
@@ -739,15 +772,30 @@ func find_path_toward(from_hex_id: String, target_hex_id: String, blocked: Array
 		return pathfinder.find_path(from_hex_id, target_hex_id)
 
 	var best_path: Array[String] = []
+	if MapData.get_neighbors(target_hex_id).any(func(neighbor): return neighbor.hex_id == from_hex_id):
+		return best_path
+
+	var best_cost = INF
 	for neighbor in MapData.get_neighbors(target_hex_id):
 		if blocked.has(neighbor.hex_id) or not neighbor.is_passable():
 			continue
 		var candidate = pathfinder.find_path(from_hex_id, neighbor.hex_id)
 		if candidate.size() < 2:
 			continue
-		if best_path.is_empty() or candidate.size() < best_path.size():
+		var cost = 0
+		for hex_id in candidate.slice(1):
+			cost += MapData.get_hex(hex_id).get_movement_cost()
+		if cost < best_cost:
+			best_cost = cost
 			best_path = candidate
 	return best_path
+
+
+## Why find_path_toward() found nothing.
+func describe_no_route(target_hex_id: String, blocked: Array[String]) -> String:
+	if blocked.has(target_hex_id):
+		return "Na polu %s stoi ludzik innego gracza. Poczekaj, aż odejdzie." % target_hex_id
+	return "Brak dostępnej trasy do %s." % target_hex_id
 
 
 ## Computes a route to `target_hex_id` and shows it as a preview (does not
@@ -770,7 +818,7 @@ func _preview_route_to(unit: Unit, target_hex_id: String) -> void:
 	var blocked = blocked_hexes_for(unit.player_id)
 	var path = find_path_toward(unit.current_hex_id, target_hex_id, blocked)
 	if path.size() < 2:
-		info_label.text = "Brak dostępnej trasy do %s." % target_hex_id
+		info_label.text = describe_no_route(target_hex_id, blocked)
 		return
 
 	preview_route = path
@@ -780,12 +828,12 @@ func _preview_route_to(unit: Unit, target_hex_id: String) -> void:
 
 	if path[-1] != target_hex_id:
 		info_label.text = (
-			"Pole %s jest zajęte przez wrogiego ludzika - podgląd trasy do najbliższego osiągalnego pola (%s); ludzik zaczeka, aż cel się zwolni."
+			"Na polu %s stoi ludzik innego gracza. Twój dojdzie do %s i zaczeka, aż się zwolni."
 			% [target_hex_id, path[-1]]
 		)
 	else:
 		info_label.text = (
-			"Podgląd trasy do %s - potwierdź na Karcie ludzika, żeby ludzik ruszył." % target_hex_id
+			"Podgląd trasy do %s. Potwierdź ją na karcie ludzika." % target_hex_id
 		)
 
 
@@ -821,6 +869,7 @@ func _on_cancel_route_pressed() -> void:
 ## spec: "X zamyka kartę, nie anuluje trasę".
 func _on_unit_card_closed() -> void:
 	_set_selected_unit(null)
+	info_label.text = SELECT_HINT
 	_refresh_map_view()
 	_refresh_action_panel()
 	_refresh_route_panel()
@@ -926,7 +975,7 @@ func advance_queued_route(unit: Unit) -> void:
 			var annex_cost_here = annex_cost_for(unit.player_id)
 			if unit.movement_points_current < annex_cost_here:
 				tell(unit.player_id, (
-					"Brak punktów ruchu na aneksację %s (potrzeba %d MP) - spróbuje ponownie w kolejnej rundzie."
+					"Brak punktów ruchu na aneksję %s (potrzeba %d) - ludzik spróbuje w kolejnej rundzie."
 					% [unit.current_hex_id, annex_cost_here]
 				))
 				break
@@ -993,7 +1042,7 @@ func advance_queued_route(unit: Unit) -> void:
 			# Otherwise it arrived but is still waiting on MP to annex this
 			# hex - `route_destination` stays set, `info_label` already has
 			# the right message set above in the loop ("Brak punktów ruchu
-			# na aneksację...").
+			# na aneksję...").
 		elif not needs_auto_annex(unit):
 			tell(unit.player_id, (
 				"Ludzik dotarł najbliżej jak się dało (%s) - czeka, aż pole %s stanie się osiągalne."
@@ -1003,7 +1052,7 @@ func advance_queued_route(unit: Unit) -> void:
 			# stopped here NOT because the destination is occupied, but
 			# because it ran out of MP to annex THIS hex - `info_label`
 			# already has the right message set above in the loop ("Brak
-			# punktów ruchu na aneksację..."); don't overwrite it with a
+			# punktów ruchu na aneksję..."); don't overwrite it with a
 			# misleading message about waiting for the destination to free up.
 	_refresh_action_panel()
 	_refresh_route_panel()
@@ -1115,12 +1164,22 @@ func _update_unit_visibility() -> void:
 
 	for pid in player_units:
 		var is_own = pid == active_player.player_id
+		_spread_shared_hexes(player_units[pid])
 		for u in player_units[pid]:
 			if is_own:
 				u.visible = true
 				continue
 			var hex = MapData.get_hex(u.current_hex_id)
 			u.visible = hex != null and hex.get_fog_state(active_player.player_id) != HexData.FogState.UNEXPLORED
+
+
+## Units of one player standing on the same hex are drawn side by side,
+## otherwise they would look like a single pawn.
+func _spread_shared_hexes(units: Array) -> void:
+	for u in units:
+		var together = units.filter(func(other): return other.current_hex_id == u.current_hex_id and not other.is_moving)
+		var place = together.find(u)
+		u.stand_offset_x = 0.0 if place == -1 else Unit.SHARED_HEX_SPACING * (place - (together.size() - 1) / 2.0)
 
 
 func _on_hex_hovered(hex_id: String) -> void:
@@ -1144,11 +1203,17 @@ func _on_hex_hovered(hex_id: String) -> void:
 ## Short name of a hex: the city, the real place standing on it, or just
 ## the kind of terrain, always with its ID ("Kopalnia miedzi Lubin (F17)").
 static func _hex_title(hex: HexData) -> String:
-	var title = hex.label_raw if hex.label_raw != "" else HexData.TERRAIN_DISPLAY_NAMES[hex.terrain_type].capitalize()
+	var title = hex.label_raw if hex.label_raw != "" else _terrain_title(hex)
 	for setup in PlayerSetup.LIST:
 		if setup["start_hex"] == hex.hex_id:
 			title = setup["city"]
 	return "%s (%s)" % [title, hex.hex_id]
+
+
+## "Pola uprawne", not "Pola Uprawne" as String.capitalize() would have it.
+static func _terrain_title(hex: HexData) -> String:
+	var name = HexData.TERRAIN_DISPLAY_NAMES[hex.terrain_type]
+	return name.left(1).to_upper() + name.substr(1)
 
 
 ## Description of a hex visible at the SEEN fog level (terrain type visible,
@@ -1159,7 +1224,7 @@ static func _hex_title(hex: HexData) -> String:
 static func _seen_hex_title(hex: HexData) -> String:
 	if hex.is_protected() or hex.terrain_type == HexData.TerrainType.CITY:
 		return _hex_title(hex)
-	return "%s (%s)" % [HexData.TERRAIN_DISPLAY_NAMES[hex.terrain_type].capitalize(), hex.hex_id]
+	return "%s (%s)" % [_terrain_title(hex), hex.hex_id]
 
 
 static func _describe_seen_hex(hex: HexData) -> String:
@@ -1586,7 +1651,7 @@ func _recruit_extra_unit(player: PlayerData) -> void:
 	unit.movement_points_max = GameBalance.UNIT_MOVEMENT_POINTS_MAX + player.movement_points_bonus
 	unit.reset_movement_points()
 
-	var spawn_hex_id = _resolve_start_hex(setup, player.player_name)
+	var spawn_hex_id = _free_hex_near(_resolve_start_hex(setup, player.player_name), player.player_id)
 	unit.place_on_hex(spawn_hex_id)
 
 	if not player_units.has(player.player_id):
@@ -1595,7 +1660,19 @@ func _recruit_extra_unit(player: PlayerData) -> void:
 
 	reveal_around(spawn_hex_id, player.player_id)
 	_refresh_map_view()
-	tell(player.player_id, "Zrekrutowano drugiego ludzika w %s." % player.starting_city)
+	tell(player.player_id, "Masz drugiego ludzika! Czeka na polu %s." % spawn_hex_id)
+
+
+## `hex_id`, or a neighbor of it when another player's unit is standing there -
+## two players never share a hex.
+func _free_hex_near(hex_id: String, player_id: int) -> String:
+	var blocked = blocked_hexes_for(player_id)
+	if not blocked.has(hex_id):
+		return hex_id
+	for neighbor in MapData.get_neighbors(hex_id):
+		if neighbor.is_passable() and not blocked.has(neighbor.hex_id):
+			return neighbor.hex_id
+	return hex_id
 
 
 func setup_of(player_id: int) -> Dictionary:
@@ -1629,6 +1706,8 @@ func end_round() -> void:
 		return
 	set_resolving_round(true)
 	player_selector.disabled = true
+	if players.any(func(player): return player.is_computer):
+		_save_game()
 	await _play_computer_turns()
 	AudioManager.play("round_end")
 	TurnManager.end_round()  # does NOT change which player is in control
@@ -1671,10 +1750,20 @@ func _new_round_text() -> String:
 
 
 ## Zapis obejmuje też ruchy z niedokończonej rundy. W trakcie jej rozliczania
-## nie zapisujemy, bo stan jest wtedy w połowie drogi - zostaje ostatni autosave.
-func _on_leave_requested() -> void:
+## nie zapisujemy, bo stan jest wtedy w połowie drogi - zostaje zapis zrobiony
+## tuż przed ruchami komputerów (end_round()).
+func _save_unfinished_round() -> void:
 	if not OnlineManager.is_client() and not _round_in_progress:
-		SaveManager.save_game()
+		_save_game()
+
+
+func _save_game() -> void:
+	if not SaveManager.save_game():
+		info_label.text = "Nie udało się zapisać gry. Sprawdź, czy na dysku jest wolne miejsce."
+
+
+func _on_leave_requested() -> void:
+	_save_unfinished_round()
 	OnlineManager.leave()
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
@@ -1770,6 +1859,10 @@ func _refresh_action_panel() -> void:
 
 	_refresh_repair(hex if is_owned_by_me and hex.building != null and hex.building_damaged else null)
 	extinguish_fire_button.visible = is_owned_by_me and hex.is_on_fire
+	extinguish_fire_button.disabled = active_player.money < GameBalance.FOREST_FIRE_EXTINGUISH_COST
+	extinguish_fire_button.tooltip_text = "Koszt: %.0f pieniędzy za próbę. Szansa, że się uda: %.0f%%." % [
+		GameBalance.FOREST_FIRE_EXTINGUISH_COST, GameBalance.FOREST_FIRE_EXTINGUISH_CHANCE * 100.0
+	]
 
 	var is_forest = hex.is_forest()
 	harvest_block.visible = is_forest and is_owned_by_me
@@ -1785,6 +1878,7 @@ func _refresh_repair(hex: HexData) -> void:
 	repair_button.icon = ICON_HAMMER if is_new else ICON_WRENCH
 	repair_cost.get_child(0).text = "KOSZT BUDOWY" if is_new else "KOSZT NAPRAWY"
 	repair_cost.visible = building != null
+	repair_button.visible = building != null
 	repair_button.disabled = building == null or not active_player.can_afford(building.required_resources, building.required_money)
 	repair_button.tooltip_text = "Za mało pieniędzy albo drewna." if building != null and repair_button.disabled else ""
 	if building == null:
@@ -1830,7 +1924,7 @@ func _refresh_route_panel() -> void:
 	# the UI (see the "Decyzje projektowe" section of the README) - hence
 	# the tooltip deliberately doesn't give an exact number.
 	route_takeover_button.tooltip_text = (
-		"Koszt: %d MP oraz nieznana liczba prestiżu (zależy od siły przeciwnika)."
+		"Koszt w punktach ruchu: %d. Do tego prestiż, tym więcej, im silniejszy jest przeciwnik."
 		% annex_cost_for(active_player.player_id)
 	)
 	if is_enemy_owned and GameManager.is_castle_protected(hex):
@@ -1845,10 +1939,10 @@ func _refresh_route_panel() -> void:
 		if preview_target_hex_id != "" and preview_route[-1] != preview_target_hex_id:
 			target_note = " (najbliżej jak się da - %s jest zajęte przez przeciwnika)" % preview_target_hex_id
 		unit_card_status_label.text = (
-			"Podgląd trasy do %s%s: %d pól, koszt %d MP - zajmie %s (masz %d MP)."
+			"Trasa do %s%s: %s. Koszt: %d z %d punktów ruchu, zajmie %s."
 			% [
-				preview_route[-1], target_note, preview_route.size() - 1, cost,
-				_format_rounds(rounds), selected_unit.movement_points_current
+				preview_route[-1], target_note, Plural.hexes(preview_route.size() - 1), cost,
+				selected_unit.movement_points_current, Plural.rounds(rounds)
 			]
 		)
 		unit_card_confirm_button.visible = true
@@ -1867,8 +1961,8 @@ func _refresh_route_panel() -> void:
 		var target_note = ""
 		if true_target != selected_unit.queued_route[-1]:
 			target_note = " (na razie do %s - %s jest zajęte przez przeciwnika)" % [selected_unit.queued_route[-1], true_target]
-		unit_card_status_label.text = "Trasa w toku do %s%s: pozostało %d pól, zajmie jeszcze %s." % [
-			true_target, target_note, selected_unit.queued_route.size(), _format_rounds(rounds)
+		unit_card_status_label.text = "Ludzik idzie do %s%s. Zostało: %s, jeszcze %s." % [
+			true_target, target_note, Plural.hexes(selected_unit.queued_route.size()), Plural.rounds(rounds)
 		]
 		unit_card_confirm_button.visible = false
 		cancel_route_link.visible = true
@@ -1880,12 +1974,12 @@ func _refresh_route_panel() -> void:
 			# below, even though both have an empty `queued_route` and a
 			# set `route_destination`.
 			unit_card_status_label.text = (
-				"Ludzik dotarł na miejsce (%s), ale brakuje MP na aneksację - zaanektuje automatycznie, gdy tylko starczy."
+				"Ludzik dotarł na miejsce (%s). Zajmie to pole, gdy starczy mu punktów ruchu."
 				% selected_unit.route_destination
 			)
 		else:
 			unit_card_status_label.text = (
-				"Ludzik czeka na miejscu - pole %s jest obecnie zajęte przez przeciwnika. Trasa ruszy dalej automatycznie, gdy się zwolni."
+				"Ludzik czeka, bo na polu %s stoi ludzik innego gracza. Ruszy sam, gdy się zwolni."
 				% selected_unit.route_destination
 			)
 		unit_card_confirm_button.visible = false
@@ -1896,7 +1990,7 @@ func _refresh_route_panel() -> void:
 		# _continue_all_queued_routes(), which will try to finish this every
 		# round regardless of whether a route exists.
 		unit_card_status_label.text = (
-			"Ludzik czeka na miejscu (%s) - zaanektuje automatycznie, gdy tylko starczy MP."
+			"Ludzik czeka (%s). Zajmie to pole, gdy starczy mu punktów ruchu."
 			% selected_unit.current_hex_id
 		)
 		unit_card_confirm_button.visible = false
@@ -1950,20 +2044,6 @@ func _route_rounds_needed(cost: int, unit: Unit) -> int:
 	return 1 + (remaining + per_round - 1) / per_round
 
 
-## Polish inflection of "rundę"/"rundy"/"rund" (round) after a number (e.g.
-## "1 rundę", "3 rundy", "5 rund", "12 rund", "22 rundy") - this label is
-## player-facing, so it stays in Polish.
-static func _format_rounds(n: int) -> String:
-	var word: String
-	if n == 1:
-		word = "rundę"
-	elif n % 10 in [2, 3, 4] and not (n % 100 in [12, 13, 14]):
-		word = "rundy"
-	else:
-		word = "rund"
-	return "%d %s" % [n, word]
-
-
 ## UI restyle: movement points are shown EXCLUSIVELY on the Unit Card, as
 ## hex pips (no numeric "X/Y" anywhere anymore, restyle spec 4.3) - unlike
 ## the old top-bar mp_label, there's no "fall back to the player's primary
@@ -1993,7 +2073,7 @@ func _update_stats_labels() -> void:
 	]
 	season_label.text = season_name
 	season_icon.texture = GameIcons.SEASONS[TurnManager.get_current_season()]
-	money_value_label.text = "%.0f" % active_player.money
+	money_value_label.text = _whole(active_player.money)
 	prestige_value_label.text = str(active_player.prestige)
 	var prestige_income = GameManager.get_prestige_income(active_player.player_id)
 	prestige_income_label.text = "+%d" % prestige_income
@@ -2002,17 +2082,23 @@ func _update_stats_labels() -> void:
 	city_name_label.text = active_player.starting_city
 	city_pawn_icon.modulate = active_player.color.lightened(0.12)
 
-	resource_wood_value.text = "%.0f" % active_player.get_resource_amount(HexData.ResourceType.WOOD)
-	resource_food_value.text = "%.0f" % active_player.get_resource_amount(HexData.ResourceType.FOOD)
-	resource_copper_value.text = "%.0f" % active_player.get_resource_amount(HexData.ResourceType.COPPER)
-	resource_coal_value.text = "%.0f" % active_player.get_resource_amount(HexData.ResourceType.COAL)
-	resource_gas_value.text = "%.0f" % active_player.get_resource_amount(HexData.ResourceType.GAS)
-	resource_nickel_value.text = "%.0f" % active_player.get_resource_amount(HexData.ResourceType.NICKEL)
-	resource_oil_value.text = "%.0f" % active_player.get_resource_amount(HexData.ResourceType.OIL)
+	resource_wood_value.text = _whole(active_player.get_resource_amount(HexData.ResourceType.WOOD))
+	resource_food_value.text = _whole(active_player.get_resource_amount(HexData.ResourceType.FOOD))
+	resource_copper_value.text = _whole(active_player.get_resource_amount(HexData.ResourceType.COPPER))
+	resource_coal_value.text = _whole(active_player.get_resource_amount(HexData.ResourceType.COAL))
+	resource_gas_value.text = _whole(active_player.get_resource_amount(HexData.ResourceType.GAS))
+	resource_nickel_value.text = _whole(active_player.get_resource_amount(HexData.ResourceType.NICKEL))
+	resource_oil_value.text = _whole(active_player.get_resource_amount(HexData.ResourceType.OIL))
 
 	for resource in resource_production_labels:
 		var label: Label = resource_production_labels[resource]
 		label.text = "+%.0f" % _estimate_resource_production(active_player, resource)
+
+
+## Always rounded DOWN: 29.6 shown as "30" next to a price of 30 that can't be
+## paid looks like a bug.
+static func _whole(amount: float) -> String:
+	return str(floori(amount))
 
 
 ## Estimate of how much of `resource` `player` will actually receive at the

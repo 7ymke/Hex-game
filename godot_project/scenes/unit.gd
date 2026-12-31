@@ -23,6 +23,8 @@ const PAWN_HEIGHT = 34.0
 ## Punkt siatki to środek heksa - pionek stoi stopami nieco poniżej niego.
 const PAWN_FEET = Vector2(0, 17)
 const HOP_HEIGHT = 15.0
+## Odstęp między ludzikami jednego gracza stojącymi na tym samym polu.
+const SHARED_HEX_SPACING = 20.0
 
 @export var player_id: int = -1
 @export var color: Color = Color(0.9, 0.2, 0.2)
@@ -81,6 +83,11 @@ var route_destination: String = ""
 ## heads somewhere specific on purpose).
 var auto_annex: bool = false
 
+## Przesunięcie samego rysunku w bok, gdy na polu stoi więcej ludzików gracza
+## (ustawia je game_map_controller.gd).
+var stand_offset_x: float = 0.0
+var _drawn_offset_x: float = 0.0
+
 var _time: float = 0.0
 var _hop: float = 0.0
 var _glide: Tween = null
@@ -96,11 +103,13 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	if selected or is_moving:
+	if selected or is_moving or _drawn_offset_x != stand_offset_x:
+		_drawn_offset_x = move_toward(_drawn_offset_x, stand_offset_x, delta * 90.0)
 		queue_redraw()
 
 
 func _draw() -> void:
+	draw_set_transform(Vector2(_drawn_offset_x, 0.0))
 	# Cień na ziemi - zostaje na dole, gdy pionek podskakuje.
 	var shadow = 1.0 - _hop * 0.35
 	_draw_ellipse(PAWN_FEET + Vector2(3, 1), Vector2(15, 6) * shadow, Color(0.05, 0.04, 0.05, 0.4 * shadow))

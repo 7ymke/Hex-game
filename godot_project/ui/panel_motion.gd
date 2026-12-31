@@ -1,7 +1,8 @@
 class_name PanelMotion
 extends RefCounted
 ## Wspólna animacja pojawiania się okien i kart: krótkie "wyskoczenie" ze
-## środka z rozjaśnieniem. Jedno miejsce, żeby każde okno ruszało się tak samo.
+## środka z rozjaśnieniem. Jedno miejsce, żeby każde okno ruszało się tak samo -
+## i tak samo zamykało klawiszem Esc.
 
 const DURATION = 0.18
 
@@ -18,3 +19,12 @@ static func pop_in(panel: Control) -> void:
 	var tween = panel.create_tween().set_parallel()
 	tween.tween_property(panel, "modulate:a", 1.0, DURATION)
 	tween.tween_property(panel, "scale", Vector2.ONE, DURATION).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Esc wciska `button` (zamknięcie okna albo "Wstecz"), gdy tylko go widać.
+static func press_with_escape(button: Button) -> void:
+	var escape = InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	button.shortcut = Shortcut.new()
+	button.shortcut.events = [escape]
+	button.shortcut_in_tooltip = false

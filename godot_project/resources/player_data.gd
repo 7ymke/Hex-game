@@ -42,6 +42,8 @@ extends Resource
 @export var unlocked_skills: Array[String] = []
 @export var movement_points_bonus: int = 0
 @export var vision_radius_bonus: int = 0
+## By how many percentage points deeper than normal this player may cut a forest
+## without a penalty - see get_forest_safe_threshold().
 @export var forest_safe_threshold_bonus: float = 0.0
 @export var annex_cost_reduction: int = 0
 ## "Infrastruktura drogowa" (skill tree) - CITY-terrain hexes cost 0 MP to
@@ -58,6 +60,12 @@ extends Resource
 ## duration by GameBalance.CRISIS_MANAGEMENT_ROUND_REDUCTION rounds (min 1),
 ## patrz autoloads/random_event_manager.gd.
 @export var crisis_management: bool = false
+
+
+## The stock level (%) a forest must keep after harvesting for this player not
+## to be penalized. The skill LOWERS it: it lets the player take more wood.
+func get_forest_safe_threshold() -> float:
+	return GameBalance.FOREST_SAFE_THRESHOLD_PERCENT - forest_safe_threshold_bonus
 
 
 func add_resource(res_type: HexData.ResourceType, amount: float) -> void:

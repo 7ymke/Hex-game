@@ -39,11 +39,17 @@ var _q_sell_this_round: Dictionary = {}
 var _player_trade_log: Dictionary = {}
 
 
+## resource -> price multiplier waiting for the end of this round
+## (trigger_price_shock()).
+var _price_shock: Dictionary = {}
+
+
 func _ready() -> void:
 	reset()
 
 
 func reset() -> void:
+	_price_shock.clear()
 	_player_trade_log.clear()
 	for resource in MarketBalance.RESOURCE_PARAMS:
 		price_history[resource] = [MarketBalance.RESOURCE_PARAMS[resource]["p_eq"]]
@@ -232,6 +238,7 @@ func process_round_end() -> void:
 		_update_price(resource, _q_buy_this_round.get(resource, 0.0), _q_sell_this_round.get(resource, 0.0))
 		_q_buy_this_round[resource] = 0.0
 		_q_sell_this_round[resource] = 0.0
+	_price_shock.clear()
 	_player_trade_log.clear()
 
 
@@ -264,7 +271,7 @@ func _update_price(resource: HexData.ResourceType, q_buy: float, q_sell: float) 
 	# longer to fully unwind than small, everyday wobbles (doc sections
 	# 3.4 and 6.6).
 	var history: Array = price_history[resource]
-	var p_t: float = history[-1]
+	var p_t = clampf(history[-1] * _price_shock.get(resource, 1.0), 0.2 * p_eq, 5.0 * p_eq)
 	var deviation = absf(log(p_t / p_eq))
 	var lambda_eff = MarketBalance.LAMBDA / (1.0 + MarketBalance.GAMMA * deviation)
 
@@ -298,17 +305,10 @@ func _recent_trend(resource: HexData.ResourceType) -> float:
 	return total / window
 
 
-## Forces an immediate, large price jump for `resource` - the "Market Crash"
-## random event (autoloads/random_event_manager.gd), the only caller.
-## Appends a NEW price point (rather than mutating the last one), so it
-## shows as a visible jump on the market page's chart, exactly like a
-## normal round-end price move - clamped to the same [0.2, 5.0] x p_eq
-## bounds _update_price() itself uses, so a crash can never send a price to
-## an absurd or non-positive value.
+## A large price jump for `resource` - the "Market Crash" random event
+## (autoloads/random_event_manager.gd), the only caller, always right before
+## process_round_end(). It becomes part of THIS round's price move instead of a
+## price point of its own: the chart (ui/price_chart_view.gd) counts rounds by
+## points, so an extra one shifted the label of every earlier round.
 func trigger_price_shock(resource: HexData.ResourceType, multiplier: float) -> void:
-	if not MarketBalance.RESOURCE_PARAMS.has(resource):
-		return
-	var p_eq: float = MarketBalance.RESOURCE_PARAMS[resource]["p_eq"]
-	var history: Array = price_history[resource]
-	var new_price = clampf(history[-1] * multiplier, 0.2 * p_eq, 5.0 * p_eq)
-	history.append(new_price)
+	_price_shock[resource] = _price_shock.get(resource, 1.0) * multiplier

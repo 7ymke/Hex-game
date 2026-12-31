@@ -96,7 +96,7 @@ func _own_hexes() -> Array[HexData]:
 ## Gasi pożary, tnie las tylko do bezpiecznego progu i stawia budynki na nogi.
 func _manage_hexes() -> void:
 	# Zapas 1 p.p. nad progiem, żeby zaokrąglenia nie naliczyły kary.
-	var keep = GameBalance.FOREST_SAFE_THRESHOLD_PERCENT + _player.forest_safe_threshold_bonus + 1.0
+	var keep = _player.get_forest_safe_threshold() + 1.0
 	for hex in _own_hexes():
 		if hex.is_on_fire:
 			RandomEventManager.extinguish_fire(hex.hex_id, _player.player_id)

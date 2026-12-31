@@ -1023,7 +1023,7 @@ text = "0.00"
 
 [node name="BuyButton" type="Button" parent="MarketPanel/Background/VBox/BuyRow/BuyRowHBox"]
 custom_minimum_size = Vector2(120, 0)
-theme_type_variation = &"RedButton"
+theme_type_variation = &"GreenButton"
 text = "Kup"
 
 [node name="SellRow" type="PanelContainer" parent="MarketPanel/Background/VBox"]
@@ -1054,7 +1054,7 @@ text = "0.00"
 
 [node name="SellButton" type="Button" parent="MarketPanel/Background/VBox/SellRow/SellRowHBox"]
 custom_minimum_size = Vector2(120, 0)
-theme_type_variation = &"GreenButton"
+theme_type_variation = &"RedButton"
 text = "Sprzedaj"
 
 [node name="SkillTreePanel" type="CanvasLayer" parent="."]

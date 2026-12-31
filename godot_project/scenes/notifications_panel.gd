@@ -50,8 +50,12 @@ var _viewing_player_id: int = -1
 
 func _ready() -> void:
 	visible = false
+	PanelMotion.press_with_escape(close_button)
 	close_button.pressed.connect(_on_close_pressed)
-	RandomEventManager.notification_added.connect(_refresh)
+	RandomEventManager.notification_added.connect(func():
+		if visible:
+			_refresh()
+	)
 
 
 ## Otwarcie od razu oznacza wszystko jako przeczytane DLA TEGO GRACZA

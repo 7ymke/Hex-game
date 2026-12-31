@@ -39,6 +39,7 @@ var _viewing_player_id: int = -1
 
 func _ready() -> void:
 	visible = false
+	PanelMotion.press_with_escape(close_button)
 	close_button.pressed.connect(_on_close_pressed)
 
 

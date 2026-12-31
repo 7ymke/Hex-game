@@ -67,6 +67,7 @@ func end_round() -> void:
 		GameManager.change_prestige(player_id, GameManager.get_prestige_income(player_id))
 	MarketManager.process_round_end()
 	round_number += 1
+	DiplomacyManager.process_round_end()
 	round_ended.emit(round_number)
 
 

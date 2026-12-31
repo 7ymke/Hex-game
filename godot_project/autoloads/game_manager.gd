@@ -109,10 +109,10 @@ func harvest_forest(hex_id: String, player_id: int, harvest_percent: float) -> D
 	# resulting STOCK LEVEL after harvesting, which is what "sustainable" is
 	# actually about - cutting is only safe if the forest still has a
 	# healthy amount of resource left afterwards, however much of it was
-	# taken to get there. The threshold is raised by any skill-tree bonus
+	# taken to get there. The threshold is lowered by any skill-tree bonus
 	# (skill "advanced_logging" - see scripts/skill_tree_data.gd), 0.0 by
 	# default.
-	var safe_threshold = GameBalance.FOREST_SAFE_THRESHOLD_PERCENT + player.forest_safe_threshold_bonus
+	var safe_threshold = player.get_forest_safe_threshold()
 	var shortfall: float = safe_threshold - hex.resource_level
 	var prestige_penalty = 0
 	if wood_gained > 0.0 and shortfall > 0.0:

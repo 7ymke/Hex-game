@@ -20,6 +20,7 @@ const SCREEN_MARGIN = 14.0
 var _map  # GameMapController (scena główna nie ma class_name)
 var _steps: Array[Dictionary] = []
 var _index = -1
+var _skipped = 0  # kroki pominięte, bo akurat nie ma czego pokazać (np. brak własnego lasu)
 var _time = 0.0
 var _target = Rect2()
 
@@ -76,21 +77,21 @@ func _make_steps() -> Array[Dictionary]:
 		{
 			"title": "Zbuduj gospodarstwo",
 			"text": "Na polach uprawnych możesz postawić gospodarstwo. Kosztuje pieniądze i drewno, ale potem co rundę daje żywność. Wybierz swoje pole i kliknij \"Zbuduj gospodarstwo\".",
-			"target": func(): return _control_rect(_map.repair_button),
+			"target": func(): return _field_action_rect(_map.repair_button, func(hex): return hex.is_unbuilt()),
 			"when": func(): return _owns(func(hex): return hex.is_unbuilt()),
 			"done": func(): return _owns(func(hex): return hex.building != null and hex.building.is_farm() and not hex.building_damaged),
 		},
 		{
 			"title": "Napraw budynek",
 			"text": "Kopalnie, porty i zakłady stoją na mapie zniszczone. Po naprawie kopalnia co rundę daje surowce. Wybierz swoje pole i kliknij \"Napraw budynek\".",
-			"target": func(): return _control_rect(_map.repair_button),
+			"target": func(): return _field_action_rect(_map.repair_button, func(hex): return hex.is_ruined()),
 			"when": func(): return _owns(func(hex): return hex.is_ruined()),
 			"done": func(): return not _owns(func(hex): return hex.is_ruined()),
 		},
 		{
 			"title": "Zetnij trochę drzew",
 			"text": "Wybierz swój las i ustaw suwakiem, ile wyciąć. Zostaw co najmniej 60% drzew, bo za większą wycinkę tracisz prestiż.",
-			"target": func(): return _control_rect(_map.harvest_block),
+			"target": func(): return _field_action_rect(_map.harvest_block, func(hex): return hex.is_forest()),
 			"when": func(): return _owns(func(hex): return hex.is_forest()),
 		},
 		{
@@ -132,6 +133,7 @@ func _process(delta: float) -> void:
 func _go_to(index: int) -> void:
 	while index < _steps.size() and _steps[index].has("when") and not _steps[index]["when"].call():
 		index += 1
+		_skipped += 1
 	if index >= _steps.size():
 		_finish()
 		return
@@ -139,7 +141,7 @@ func _go_to(index: int) -> void:
 	var step = _steps[index]
 	_title.text = step["title"]
 	_text.text = step["text"]
-	_counter.text = "%d / %d" % [index + 1, _steps.size()]
+	_counter.text = "%d / %d" % [index + 1 - _skipped, _steps.size() - _skipped]
 	_next_button.text = "Gotowe" if step.get("last", false) else "Dalej"
 	PanelMotion.pop_in(_bubble)
 
@@ -172,8 +174,24 @@ func _owns(condition: Callable) -> bool:
 
 
 ## Kwadrat ekranu wokół węzła mapy; `radius` w jednostkach mapy.
+## Przycisk działa na wybranym polu, więc dopóki go nie widać, dymek pokazuje
+## pole gracza, które trzeba kliknąć.
+func _field_action_rect(control: Control, condition: Callable) -> Rect2:
+	var selected = MapData.get_hex(_map.selected_hex_id)
+	if selected != null and selected.owner_id == _map.active_player.player_id and condition.call(selected):
+		return _control_rect(control)
+	for hex: HexData in MapData.hexes.values():
+		if hex.owner_id == _map.active_player.player_id and condition.call(hex):
+			var place = _map.hex_map_view.get_global_transform_with_canvas().translated_local(_map.hex_map_view.center_of(hex.hex_id))
+			return _rect_around(place, 40.0)
+	return Rect2()
+
+
 func _node_rect(node: Node2D, radius: float) -> Rect2:
-	var transform_to_screen = node.get_global_transform_with_canvas()
+	return _rect_around(node.get_global_transform_with_canvas(), radius)
+
+
+func _rect_around(transform_to_screen: Transform2D, radius: float) -> Rect2:
 	var half = Vector2.ONE * radius * transform_to_screen.get_scale().x
 	return Rect2(transform_to_screen.origin - half, half * 2.0)
 

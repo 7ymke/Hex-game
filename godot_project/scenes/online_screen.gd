@@ -24,6 +24,7 @@ func _ready() -> void:
 	host_saved_button.pressed.connect(_on_host_saved_pressed)
 	join_button.pressed.connect(_on_join_pressed)
 	address_edit.text_submitted.connect(func(_text): _on_join_pressed())
+	PanelMotion.press_with_escape(back_button)
 	back_button.pressed.connect(_on_back_pressed)
 	OnlineManager.join_failed.connect(_on_join_failed)
 

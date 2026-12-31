@@ -33,6 +33,7 @@ from scipy import ndimage
 from scipy.optimize import linear_sum_assignment
 
 from grid import COLUMNS, FIT_X, FIT_Y, HEX_X, HEX_Y, KM_PER_PX, ROWS, center, geo_px, hex_id
+from rivers import drop_river_lakes
 
 COL_W = 1.5 * HEX_X
 
@@ -352,6 +353,7 @@ for h in hexes:
 water = ndimage.binary_opening(water)
 label, count = ndimage.label(water)
 water &= (ndimage.sum(water, label, range(count + 1)) > 12)[label]
+water = drop_river_lakes(water, geography["rivers"], LAKE_STEP, LAKE_ORIGIN)
 depth = (ndimage.distance_transform_edt(water) - ndimage.distance_transform_edt(~water)) * LAKE_STEP
 depth = ndimage.gaussian_filter(depth, .8)
 Image.fromarray(np.clip(128 + depth / LAKE_RANGE * 127, 0, 255).astype("uint8")).save(project + "/assets/map/lakes.png")

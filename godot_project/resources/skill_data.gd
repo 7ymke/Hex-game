@@ -16,7 +16,7 @@ enum EffectType {
 	EXTRA_UNIT,             # adds another Unit to player_units (recruited in the starting city)
 	MOVEMENT_POINTS_BONUS,  # +N to movement_points_max for each of the player's units (current and future)
 	VISION_RADIUS_BONUS,    # +N to vision radius (VISION_RADIUS) for the player
-	FOREST_THRESHOLD_BONUS, # +N percentage points to the safe forest harvesting threshold (FOREST_SAFE_THRESHOLD_PERCENT)
+	FOREST_THRESHOLD_BONUS, # lowers the safe forest stock level (FOREST_SAFE_THRESHOLD_PERCENT) by N percentage points
 	ANNEX_COST_REDUCTION,   # -N to the MP cost of annexation (ANNEX_MP_COST), never below 1
 	ROAD_INFRASTRUCTURE,    # boolean unlock (effect_amount unused) - CITY-terrain hexes cost 0 MP to move through instead of 1
 	FORTIFICATIONS,         # boolean unlock (effect_amount unused) - multiplies an ATTACKER's cost when taking over one of this player's hexes

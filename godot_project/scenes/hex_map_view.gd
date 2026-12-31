@@ -56,6 +56,10 @@ const BOARD_TEXTURE = preload("res://assets/map/board.webp")
 const BOARD_POSITION = Vector2(-1500, -1200)
 const BOARD_SCALE = 1.0 / 0.6
 
+## Over this distance (map pixels) a spring grows into a river of full width.
+const RIVER_SOURCE_LENGTH = 170.0
+const RIVER_EDGE_BLEND = 0.7
+
 ## One hex radius in map pixels, along x and y (the grid is slightly squashed).
 const HEX_SCALE = Vector2(GameBalance.HEX_SIZE * HexGridUtils.GEO_SCALE_X, GameBalance.HEX_SIZE * HexGridUtils.GEO_SCALE_Y)
 const TILE_SCALE = HEX_SCALE.x / TileAtlas.PX_PER_RADIUS
@@ -113,6 +117,7 @@ var _draw_order: Array[HexData] = []       # back to front (north to south)
 var _centers: Dictionary = {}              # hex_id -> Vector2
 var _city_names: Dictionary = {}           # hex_id -> city name
 var _river_lines: Array[PackedVector2Array] = []
+var _river_widths: Array[PackedFloat32Array] = []  # width at every point of the line above
 var _border_corners: Array[Vector2] = []
 var _terrain: TerrainView
 var _props: TerrainProps
@@ -242,6 +247,7 @@ func _prepare_layout() -> void:
 			curve.add_point(pts[i], -tangent, tangent)
 		curve.bake_interval = 9.0
 		_river_lines.append(curve.get_baked_points())
+		_river_widths.append(_river_width_along(_river_lines[-1], river["width"]))
 
 
 ## The building standing on a hex, or "" if there is none. Strategic sites
@@ -289,24 +295,64 @@ func tint_for(hex: HexData, fog: HexData.FogState) -> Color:
 	return tint * FIRE_TINT if hex.is_on_fire else tint
 
 
+## A river starts as a thin stream and only then reaches its full width - unless
+## it flows in from abroad, i.e. its first point lies at the edge of the map.
+func _river_width_along(line: PackedVector2Array, width: float) -> PackedFloat32Array:
+	var upstream = HexGridUtils.pixel_to_offset(line[0] - line[0].direction_to(line[3]) * GameBalance.HEX_SIZE * 1.6, GameBalance.HEX_SIZE)
+	var is_source = MapData.get_hex_at(upstream.x, upstream.y) != null
+	var result = PackedFloat32Array()
+	var distance = 0.0
+	for i in range(line.size()):
+		if i > 0:
+			distance += line[i].distance_to(line[i - 1])
+		result.append(width * lerpf(0.2, 1.0, smoothstep(0.0, RIVER_SOURCE_LENGTH, distance)) if is_source else width)
+	return result
+
+
 func _draw_rivers() -> void:
 	var frozen = TurnManager.get_current_season() == GameBalance.Season.WINTER
 	var water = Color(0.72, 0.86, 0.92) if frozen else Color(0.33, 0.68, 0.82)
 	var bank = Color(0.55, 0.66, 0.74) if frozen else Color(0.20, 0.42, 0.46)
-	for index in range(_river_lines.size()):
-		var line = _river_lines[index]
-		var width: float = MapData.rivers[index]["width"]
-		var bank_colors = PackedColorArray()
-		var water_colors = PackedColorArray()
-		var glint_colors = PackedColorArray()
+	var visibility: Array[PackedVector2Array] = []
+	for line in _river_lines:
+		var along = PackedVector2Array()
 		for p in line:
-			var visibility = _river_visibility(p)
-			bank_colors.append(Color(bank * visibility.y, visibility.x * 0.8))
-			water_colors.append(Color(water * visibility.y, visibility.x))
-			glint_colors.append(Color(1.0, 1.0, 1.0, visibility.x * 0.28 * visibility.y))
-		draw_polyline_colors(line, bank_colors, width + 3.5, true)
-		draw_polyline_colors(line, water_colors, width, true)
-		draw_polyline_colors(line, glint_colors, 1.3, true)
+			along.append(_river_visibility(p))
+		visibility.append(along)
+	# All the banks first, then all the water - otherwise the bank of a
+	# tributary would cut across the river it flows into.
+	for index in range(_river_lines.size()):
+		_draw_river_ribbon(index, visibility[index], bank, 0.8, 3.5)
+	for index in range(_river_lines.size()):
+		_draw_river_ribbon(index, visibility[index], water, 1.0, 0.0)
+		_draw_river_ribbon(index, visibility[index], Color.WHITE, 0.28, 1.3, 0.0)
+
+
+## A strip along the river with softly blended edges, as wide as the river in
+## each place times `width_ratio`, plus `extra_width`.
+func _draw_river_ribbon(
+	index: int, visibility: PackedVector2Array, color: Color, alpha: float, extra_width: float, width_ratio: float = 1.0
+) -> void:
+	var line = _river_lines[index]
+	var points = PackedVector2Array()
+	var colors = PackedColorArray()
+	var indices = PackedInt32Array()
+	for i in range(line.size()):
+		var side = line[maxi(i - 1, 0)].direction_to(line[mini(i + 1, line.size() - 1)]).orthogonal()
+		var half = (_river_widths[index][i] * width_ratio + extra_width) / 2.0
+		var solid = Color(color * visibility[i].y, visibility[i].x * alpha)
+		var clear = Color(solid, 0.0)
+		points.append_array([
+			line[i] - side * (half + RIVER_EDGE_BLEND), line[i] - side * maxf(half - RIVER_EDGE_BLEND, 0.0),
+			line[i] + side * maxf(half - RIVER_EDGE_BLEND, 0.0), line[i] + side * (half + RIVER_EDGE_BLEND),
+		])
+		colors.append_array([clear, solid, solid, clear])
+		if i == 0:
+			continue
+		var a = i * 4
+		for k in range(3):
+			indices.append_array([a - 4 + k, a - 3 + k, a + k, a - 3 + k, a + 1 + k, a + k])
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, points, colors)
 
 
 ## x = alpha (rivers stay hidden under the clouds), y = brightness

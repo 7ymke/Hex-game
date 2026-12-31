@@ -241,17 +241,23 @@ func _process_burning_fires() -> void:
 		hex.resource_level *= (1.0 - GameBalance.FOREST_FIRE_DECAY_RATIO)
 		if hex.resource_level < FIRE_BURNOUT_THRESHOLD:
 			hex.is_on_fire = false
-			log_notification("🔥 Pożar lasu na polu %s wypalił się doszczętnie." % hex.hex_id, hex.owner_id)
+			if hex.owner_id != -1:  # -1 to las niczyj, a dla dziennika znaczyłoby "wszyscy gracze"
+				log_notification("🔥 Las na polu %s wypalił się doszczętnie." % hex.hex_id, hex.owner_id)
 			continue
 
 		if randf() < GameBalance.FOREST_FIRE_SPREAD_CHANCE:
 			var spread_target = _pick_spread_target(hex.hex_id)
 			if spread_target != null:
 				newly_ignited.append(spread_target)
-				# Dotyczy właściciela ŹRÓDŁA (heksa, który już płonął) - jeśli
-				# ogień akurat przeskoczył na teren innego gracza, ten drugi
-				# i tak dowie się, gdy ten heks sam zacznie tracić zasób.
-				log_notification("🔥 Pożar rozprzestrzenił się z pola %s na %s!" % [hex.hex_id, spread_target.hex_id], hex.owner_id)
+				# Wie o tym ten, czyj las się właśnie zajął, a gdy zajął się
+				# las niczyj - właściciel pola, z którego ogień przyszedł.
+				if spread_target.owner_id != -1:
+					log_notification(
+						"🔥 Ogień przeniósł się na Twój las na polu %s! Możesz go gasić w pasku bocznym." % spread_target.hex_id,
+						spread_target.owner_id
+					)
+				elif hex.owner_id != -1:
+					log_notification("🔥 Pożar z pola %s przeniósł się na sąsiednie pole %s." % [hex.hex_id, spread_target.hex_id], hex.owner_id)
 
 	# Zapalane DOPIERO po pętli, żeby nowo zapalony heks nie dostał od razu
 	# tej samej rundy dodatkowego, "darmowego" tiku spadku (kolejność
@@ -277,7 +283,7 @@ func extinguish_fire(hex_id: String, player_id: int) -> Dictionary:
 	var hex = MapData.get_hex(hex_id)
 	var player = GameManager.get_player(player_id)
 	if hex == null or player == null or not hex.is_on_fire or hex.owner_id != player_id:
-		return {"success": false, "reason": "invalid"}
+		return {"success": false, "reason": "nothing_to_extinguish"}
 	if player.money < GameBalance.FOREST_FIRE_EXTINGUISH_COST:
 		return {"success": false, "reason": "cannot_afford"}
 
@@ -386,8 +392,8 @@ func _apply_forest_fire(player: PlayerData) -> void:
 	var hex = _pick_unburning_forest_hex(player.player_id)
 	hex.is_on_fire = true
 	log_notification(
-		"🔥 Pożar lasu wybuchł na polu %s gracza %s! Las traci %.0f%% drzew z każdą rundą, dopóki się nie wypali albo nie zostanie ugaszony (przycisk w pasku bocznym, koszt %.0f pieniędzy, %.0f%% szansy powodzenia)." % [
-			hex.hex_id, player.player_name, GameBalance.FOREST_FIRE_DECAY_RATIO * 100.0,
+		"🔥 Na Twoim polu %s wybuchł pożar lasu! Las traci %.0f%% drzew z każdą rundą, dopóki się nie wypali albo go nie ugasisz (przycisk w pasku bocznym, koszt %.0f pieniędzy, %.0f%% szans powodzenia)." % [
+			hex.hex_id, GameBalance.FOREST_FIRE_DECAY_RATIO * 100.0,
 			GameBalance.FOREST_FIRE_EXTINGUISH_COST, GameBalance.FOREST_FIRE_EXTINGUISH_CHANCE * 100.0,
 		],
 		player.player_id
@@ -398,8 +404,8 @@ func _apply_mining_damage(player: PlayerData) -> void:
 	var hex = _pick_undamaged_mining_hex(player.player_id)
 	hex.building_damaged = true
 	log_notification(
-		"⛏️ Szkody górnicze uszkodziły budynek \"%s\" (%s) gracza %s - przestał produkować. Napraw go przyciskiem w pasku bocznym (koszt: %s)." % [
-			hex.building.building_name, hex.hex_id, player.player_name, hex.building.describe_repair_cost(),
+		"⛏️ Szkody górnicze zniszczyły Twój budynek: %s (%s). Nic nie daje, dopóki go nie naprawisz (koszt: %s)." % [
+			hex.building.building_name, hex.hex_id, hex.building.describe_repair_cost(),
 		],
 		player.player_id
 	)
@@ -415,8 +421,8 @@ func _apply_pest_plague(player: PlayerData) -> void:
 	var until_round = TurnManager.round_number + rounds - 1
 	_pest_plague_until_round[player.player_id] = until_round
 	log_notification(
-		"🐛 Plaga szkodników uderzyła w pola gracza %s - żywność nie urośnie przez %d rundy (do rundy %d włącznie)." % [
-			player.player_name, rounds, until_round,
+		"🐛 Plaga szkodników na Twoich polach! Żywność nie rośnie przez %s (do rundy %d włącznie)." % [
+			Plural.rounds(rounds), until_round,
 		],
 		player.player_id
 	)
@@ -425,7 +431,7 @@ func _apply_pest_plague(player: PlayerData) -> void:
 func _apply_grant(player: PlayerData) -> void:
 	var amount = randf_range(GameBalance.GRANT_MONEY_MIN, GameBalance.GRANT_MONEY_MAX)
 	player.add_money(amount)
-	log_notification("💶 Dotacja unijna! Gracz %s otrzymał %.0f pieniędzy." % [player.player_name, amount], player.player_id)
+	log_notification("💶 Dotacja unijna! Dostajesz %.0f pieniędzy." % amount, player.player_id)
 
 
 func _apply_mining_strike(player: PlayerData) -> void:
@@ -435,8 +441,8 @@ func _apply_mining_strike(player: PlayerData) -> void:
 	var until_round = TurnManager.round_number + rounds - 1
 	_mining_strike_until_round[player.player_id] = until_round
 	log_notification(
-		"⚒️ Strajk górniczy u gracza %s - kopalnie i gazoporty nie produkują przez %d rundy (do rundy %d włącznie)." % [
-			player.player_name, rounds, until_round,
+		"⚒️ Strajk górniczy! Twoje kopalnie i gazoporty nic nie dają przez %s (do rundy %d włącznie)." % [
+			Plural.rounds(rounds), until_round,
 		],
 		player.player_id
 	)
@@ -446,8 +452,8 @@ func _apply_record_harvest(player: PlayerData) -> void:
 	var until_round = TurnManager.round_number + GameBalance.RECORD_HARVEST_ROUNDS - 1
 	_record_harvest_until_round[player.player_id] = until_round
 	log_notification(
-		"🌾 Rekordowe żniwa stulecia u gracza %s - produkcja żywności x%.0f przez %d rund (do rundy %d włącznie)." % [
-			player.player_name, GameBalance.RECORD_HARVEST_MULTIPLIER, GameBalance.RECORD_HARVEST_ROUNDS, until_round,
+		"🌾 Rekordowe żniwa! Twoje pola dają %.0f razy więcej żywności przez %s (do rundy %d włącznie)." % [
+			GameBalance.RECORD_HARVEST_MULTIPLIER, Plural.rounds(GameBalance.RECORD_HARVEST_ROUNDS), until_round,
 		],
 		player.player_id
 	)
@@ -467,7 +473,7 @@ func _apply_environmental_inspection() -> void:
 		log_notification("🔍 Inspekcja środowiskowa nie znalazła żadnych naruszeń.")
 	else:
 		log_notification(
-			"🔍 Inspekcja środowiskowa ukarała graczy: %s (-%d prestiżu, -%.0f pieniędzy każdy)." % [
+			"🔍 Inspekcja środowiskowa ukarała: %s. Każdy traci %d prestiżu i %.0f pieniędzy." % [
 				", ".join(affected), GameBalance.ENVIRONMENTAL_INSPECTION_PRESTIGE_PENALTY,
 				GameBalance.ENVIRONMENTAL_INSPECTION_MONEY_PENALTY,
 			]
@@ -483,8 +489,8 @@ func _apply_tourism_boom(player: PlayerData) -> void:
 	player.add_money(money)
 	GameManager.change_prestige(player.player_id, prestige)
 	log_notification(
-		"🏰 Turystyczny boom u gracza %s - +%.0f pieniędzy, +%d prestiżu." % [
-			player.player_name, money, prestige,
+		"🏰 Najazd turystów! Zyskujesz %.0f pieniędzy i %d prestiżu." % [
+			money, prestige,
 		],
 		player.player_id
 	)
@@ -501,8 +507,8 @@ func _apply_market_crash() -> void:
 	)
 	MarketManager.trigger_price_shock(resource, multiplier)
 	log_notification(
-		"📉 Market Crash! Cena surowca %s gwałtownie %s." % [
-			HexData.RESOURCE_DISPLAY_NAMES.get(resource, "?"), "wzrosła" if crashes_up else "spadła",
+		"📉 Zamieszanie na rynku! %s gwałtownie %s." % [
+			HexData.RESOURCE_DISPLAY_NAMES.get(resource, "?"), "drożeje" if crashes_up else "tanieje",
 		]
 	)
 
@@ -510,7 +516,7 @@ func _apply_market_crash() -> void:
 ## --- Kwalifikowalność graczy do poszczególnych wydarzeń ---------------------
 
 func _is_player_abusing_environment(player: PlayerData) -> bool:
-	var safe_threshold = GameBalance.FOREST_SAFE_THRESHOLD_PERCENT + player.forest_safe_threshold_bonus
+	var safe_threshold = player.get_forest_safe_threshold()
 	for hex: HexData in MapData.hexes.values():
 		if hex.owner_id != player.player_id:
 			continue

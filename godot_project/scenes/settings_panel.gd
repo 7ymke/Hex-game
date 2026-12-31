@@ -39,6 +39,7 @@ func _ready() -> void:
 	background.offset_left -= sidebar_width / 2.0
 	background.offset_right -= sidebar_width / 2.0
 	tutorial_button.visible = show_tutorial_button
+	PanelMotion.press_with_escape(close_button)
 	close_button.pressed.connect(func(): visible = false)
 	tutorial_button.pressed.connect(_on_tutorial_pressed)
 	leave_button.visible = show_tutorial_button

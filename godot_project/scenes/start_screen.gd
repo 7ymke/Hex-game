@@ -33,6 +33,7 @@ func _ready() -> void:
 		_set_role(card, false, false)
 
 	start_button.pressed.connect(_on_start_pressed)
+	PanelMotion.press_with_escape(back_button)
 	back_button.pressed.connect(_on_back_pressed)
 	_update_start_button_state()
 

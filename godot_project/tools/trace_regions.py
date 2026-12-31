@@ -31,6 +31,7 @@ from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 
 from grid import COLUMNS, FIT_X, FIT_Y, HEX_X, HEX_Y, ROWS, center, hex_id
+from rivers import join_mouths
 
 mezo_path, macro_path, project = sys.argv[1:4]
 OUT = project + "/tools/geography/"
@@ -215,5 +216,5 @@ for name, (width, points) in RIVERS.items():
     game = simplify(ndimage.gaussian_filter1d(game, 1.5, axis=0, mode="nearest"), .8)
     rivers.append({"name": name, "width": width, "points": [round(v, 1) for p in game for v in p]})
     print("%s %d" % (name, len(game)), end=", ")
-json.dump({"hexes": regions, "macro_of": macro_of, "landscape_of": landscape_of, "rivers": rivers},
+json.dump({"hexes": regions, "macro_of": macro_of, "landscape_of": landscape_of, "rivers": join_mouths(rivers)},
           open(OUT + "regions.json", "w"), ensure_ascii=False, separators=(",", ":"))

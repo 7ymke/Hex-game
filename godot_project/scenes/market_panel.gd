@@ -60,6 +60,7 @@ var _chart_window: int = CHART_WINDOW_ALL
 
 func _ready() -> void:
 	visible = false
+	PanelMotion.press_with_escape(close_button)
 	close_button.pressed.connect(_on_close_pressed)
 	buy_button.pressed.connect(_on_buy_pressed)
 	sell_button.pressed.connect(_on_sell_pressed)
@@ -110,8 +111,6 @@ func _refresh() -> void:
 
 	var limit = MarketManager.get_trade_limit(_current_resource, _current_player.player_id)
 	qty_slider.max_value = maxf(1.0, limit)
-	if qty_slider.value < qty_slider.min_value:
-		qty_slider.value = maxf(1.0, roundf(limit / 2.0))
 
 	_update_totals()
 
@@ -144,7 +143,6 @@ func _on_qty_changed(_value: float) -> void:
 ## are actually usable right now.
 func _update_totals() -> void:
 	var qty = qty_slider.value
-	qty_value_label.text = "%d szt." % int(qty)
 
 	var prices = MarketManager.get_trade_prices(_current_resource, _current_player.player_id)
 	var buy_total = qty * prices["buy_price"]
@@ -156,8 +154,21 @@ func _update_totals() -> void:
 	var bought = MarketManager.get_traded_this_round(_current_player.player_id, _current_resource, MarketManager.DIRECTION_BUY)
 	var sold = MarketManager.get_traded_this_round(_current_player.player_id, _current_resource, MarketManager.DIRECTION_SELL)
 
-	buy_button.disabled = (bought + qty > limit) or (_current_player.money < buy_total)
-	sell_button.disabled = (sold + qty > limit) or (_current_player.get_resource_amount(_current_resource) < qty)
+	qty_value_label.text = "%d z %d na rundę" % [int(qty), limit]
+	_set_refusal(buy_button, _limit_refusal(bought, limit) if bought + qty > limit
+		else "Masz za mało pieniędzy." if _current_player.money < buy_total else "")
+	_set_refusal(sell_button, _limit_refusal(sold, limit) if sold + qty > limit
+		else "Masz za mało tego surowca." if _current_player.get_resource_amount(_current_resource) < qty else "")
+
+
+## Pusty powód = przycisk działa.
+func _set_refusal(button: Button, reason: String) -> void:
+	button.disabled = reason != ""
+	button.tooltip_text = reason
+
+
+func _limit_refusal(done: float, limit: int) -> String:
+	return "Limit na tę rundę: zostało %d z %d." % [limit - int(done), limit]
 
 
 func _on_buy_pressed() -> void:

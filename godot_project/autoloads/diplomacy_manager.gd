@@ -26,7 +26,7 @@ extends Node
 ## sens dopiero, gdy realnie zaczyna obowiązywać.
 ##
 ## Pakt blokuje WYŁĄCZNIE `GameManager.attempt_takeover()` między jego
-## dwoma stronami ("blokującą przejęcie heksów między sobą") - aneksacja
+## dwoma stronami ("blokującą przejęcie heksów między sobą") - aneksja
 ## nie jest tym dotknięta, bo działa tylko na heksach NICZYJICH, więc nigdy
 ## nie dotyczy "heksów między graczami" w pierwszej kolejności.
 ##
@@ -36,7 +36,7 @@ extends Node
 ## Pakt inaczej wygasa sam, bez kary, gdy `TurnManager.round_number`
 ## przekroczy `expires_round` (leniwe sprawdzenie w `has_pact()`, ten sam
 ## wzorzec co `RandomEventManager.is_pest_plague_active()` i inne efekty
-## "aktywne do rundy X" - bez osobnego przetwarzania przy końcu rundy).
+## "aktywne do rundy X"). `process_round_end()` tylko mówi o tym obu stronom.
 ##
 ## Powiadomienia idą do WSPÓLNEGO dziennika `RandomEventManager.log_notification()`
 ## (patrz komentarz tam) zamiast własnego - panel powiadomień i licznik
@@ -195,6 +195,26 @@ func break_pact(breaker_player_id: int, other_player_id: int) -> Dictionary:
 ## Zapis stanu (autoloads/save_manager.gd) - oba słowniki są już w pełni
 ## JSON-bezpiecznym kształcie (klucze i wartości String/int), więc kopiowane
 ## wprost, bez dodatkowej konwersji.
+## Wołane, gdy numer rundy już się zmienił. Pakty wygasłe dawniej (stare
+## zapisy) znikają bez słowa.
+func process_round_end() -> void:
+	for key in _pacts.keys():
+		var pact: Dictionary = _pacts[key]
+		if TurnManager.round_number <= pact["expires_round"]:
+			continue
+		_pacts.erase(key)
+		if pact["expires_round"] == TurnManager.round_number - 1:
+			_announce_expiry(pact["player_a"], pact["player_b"])
+			_announce_expiry(pact["player_b"], pact["player_a"])
+
+
+func _announce_expiry(player_id: int, other_id: int) -> void:
+	RandomEventManager.log_notification(
+		"🤝 Pakt o nieagresji z graczem %s wygasł. Znów możecie przejmować swoje pola." % GameManager.get_player(other_id).player_name,
+		player_id
+	)
+
+
 func get_save_state() -> Dictionary:
 	return {
 		"pacts": _pacts.duplicate(true),

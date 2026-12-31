@@ -20,6 +20,7 @@ extends Control
 
 
 func _ready() -> void:
+	PanelMotion.press_with_escape(back_button)
 	back_button.pressed.connect(_on_back_pressed)
 	_populate_list()
 

@@ -50,7 +50,7 @@ static func get_skills() -> Array[SkillData]:
 		_make(
 			"advanced_logging",
 			"Zrównoważona wycinka",
-			"Podnosi bezpieczny próg wycinki lasu o 15 punktów procentowych, zanim naliczy się kara prestiżowa.",
+			"Bez kary prestiżowej możesz wyciąć las aż do 45% drzew, a nie tylko do 60%.",
 			{
 				HexData.ResourceType.WOOD: 30.0,
 				HexData.ResourceType.COAL: 15.0,
@@ -72,7 +72,7 @@ static func get_skills() -> Array[SkillData]:
 		_make(
 			"territorial_logistics",
 			"Logistyka terytorialna",
-			"Zmniejsza koszt aneksacji o 1 punkt ruchu (minimum 1).",
+			"Aneksja i przejmowanie pól kosztują o 1 punkt ruchu mniej (minimum 1).",
 			{
 				HexData.ResourceType.COPPER: 20.0,
 				HexData.ResourceType.OIL: 5.0,
@@ -83,7 +83,7 @@ static func get_skills() -> Array[SkillData]:
 		_make(
 			"road_infrastructure",
 			"Infrastruktura drogowa",
-			"Ulepszone drogi w mieście - ludzik zużywa o połowę mniej punktów ruchu, przechodząc przez pole miasta.",
+			"Ulepszone drogi w mieście - wejście na pole miasta nic ludzika nie kosztuje.",
 			{
 				HexData.ResourceType.COAL: 25.0,
 				HexData.ResourceType.COPPER: 15.0,

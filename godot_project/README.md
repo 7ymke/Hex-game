@@ -359,6 +359,7 @@ godot_project/
 │   ├── player_setup.gd          # PlayerSetup.LIST - lista miast/graczy,
 │   │                              # współdzielona przez start_screen.gd i
 │   │                              # game_map_controller.gd
+│   ├── plural.gd                # Plural: odmiana po liczbie (1 rundę, 2 rundy, 5 rund)
 │   ├── user_settings.gd         # UserSettings: user://settings.cfg (głośność,
 │   │                              # obejrzany samouczek) - osobno od zapisu gry
 │   ├── skill_tree_data.gd       # SkillTreeData.get_skills() - 9 upgrade'ów
@@ -472,6 +473,7 @@ godot_project/
 │   ├── generate_map.py          # mapa z prawdziwej geografii (lista obiektów!)
 │   ├── grid.py                  # siatka pól wspólna dla generatorów
 │   ├── trace_regions.py         # krainy, jeziora i rzeki z map zpe.gov.pl
+│   ├── rivers.py                # poprawki rzek: ujścia, jeziorka w korytach
 │   ├── geography/               # wynik trace_regions.py + spis krain
 │   ├── convert_kml_to_json.py   # dawny konwerter KML - już nieużywany
 │   ├── audio/make_audio.py      # generator wszystkich dźwięków i muzyki
@@ -727,9 +729,9 @@ Umiejętności":
 |---|---|---|
 | Drugi ludzik | Rekrutuje kolejnego Ludzika w mieście startowym - dwa niezależne ruchy/akcje na rundę | 40 żywności, 40 drewna, 20 węgla |
 | Wytrzymałość marszowa | +2 punkty ruchu dla każdego ludzika (obecnego i przyszłego) | 25 żywności, 15 drewna |
-| Zrównoważona wycinka | +15 pkt. proc. do bezpiecznego progu wycinki lasu | 30 drewna, 15 węgla |
+| Zrównoważona wycinka | Bez kary można wyciąć las do 45% drzew zamiast do 60% | 30 drewna, 15 węgla |
 | Rozpoznanie terenu | +1 promień widzenia dla wszystkich ludzików gracza | 15 niklu, 20 gazu |
-| Logistyka terytorialna | -1 MP kosztu aneksacji (min. 1) | 20 miedzi, 5 ropy |
+| Logistyka terytorialna | -1 MP kosztu aneksji i przejmowania pól (min. 1) | 20 miedzi, 5 ropy |
 | Infrastruktura drogowa | Pole miasta kosztuje 0 MP ruchu zamiast 1 | 25 węgla, 15 miedzi |
 | Umocnienia (nowość) | Przejęcie TWOJEGO terenu kosztuje napastnika +50% prestiżu | 30 węgla, 20 miedzi |
 | Rozwój gospodarczy (nowość) | +20% dochodu ze WSZYSTKICH budynków (żywność i wydobycie razem) | 25 gazu, 10 niklu |
@@ -1040,6 +1042,38 @@ brzegu, a w grze tuż przy nim, żeby dało się do niej dopłynąć.
 
 ## Decyzje projektowe podjęte przy domykaniu Faz 6-9
 
+- **Przegląd błędów i szlif** (na życzenie: "Polish and bugfix"). Przeczytane
+  reguły gry, główny kontroler i okna, losowe klikanie po całej grze oraz
+  oględziny wszystkich ekranów, także w najmniejszym oknie (1200x720).
+  - **Zasady.** "Zrównoważona wycinka" PODNOSIŁA próg, od którego liczy się kara,
+    więc szkodziła temu, kto ją kupił. Teraz obniża go z 60% do 45%
+    (`PlayerData.get_forest_safe_threshold()`). Ludzik czekający obok zajętego
+    pola stoi w miejscu, zamiast co rundę krążyć wokół niego, a drogę do
+    zajętego pola wybiera według kosztu, nie liczby kroków. Nowy ludzik nie
+    pojawia się na polu, na którym stoi cudzy.
+  - **Kilka ludzików na jednym polu** widać obok siebie, kolejne kliknięcia
+    wybierają je po kolei, a aneksję wykonuje ten, któremu zostały punkty ruchu.
+  - **Zapis.** Gra zapisuje się też przy zamknięciu okna krzyżykiem i tuż przed
+    ruchami komputerów, więc wyjście w tym momencie nie cofa całej rundy.
+  - **Powiadomienia.** Pożar niczyjego lasu nie jest już ogłaszany wszystkim
+    (właściciel -1 to dla dziennika "wszyscy gracze"), a o ogniu, który
+    przeskoczył na cudze pole, dowiaduje się jego właściciel. O wygaśnięciu paktu
+    dowiadują się obie strony. Wydarzenia mówią wprost do gracza ("Dostajesz...")
+    z poprawną odmianą liczb.
+  - **Rynek.** Gwałtowny skok ceny jest częścią ruchu ceny w danej rundzie, a nie
+    dodatkowym punktem - wykres przesuwał przez to numery wszystkich
+    wcześniejszych rund. Widać limit na rundę i powód, dla którego przycisk nie
+    działa. "Kup" jest zielone, jak wszędzie indziej.
+  - **Ekran.** Esc zamyka okno, potem odznacza ludzika, a na końcu otwiera
+    ustawienia; w menu to "Wstecz". W poczekalni online celowo nie działa, bo
+    zakończyłby grę wszystkim. Zapasy zaokrąglają się w dół (29,6 pokazane jako 30
+    przy cenie 30 wyglądało na zepsuty przycisk). Przycisk naprawy widać tylko tam,
+    gdzie jest co naprawić, a samouczek pokazuje wtedy pole do kliknięcia. Odmowy
+    podają powód po polsku zamiast kodów z reguł gry.
+  - **Rzeki** (`tools/rivers.py`, `HexMapView._draw_river_ribbon()`) zaczynają się
+    cienkim strumieniem i kończą dokładnie w rzece, do której wpadają (Narew nie
+    dochodziła do Wisły). Ze szerszych miejsc zniknęły jeziorka wystające spod koryta.
+
 - **Woda należy do terenu, a nie do ekranu** (na życzenie: "Ta losowa woda wygląda
   jakby była na ekranie a nie na terenie").
   - **Deszcz** (`scenes/rain_view.gd`) jest teraz częścią mapy: leży pod napisami,
@@ -1273,7 +1307,7 @@ brzegu, a w grze tuż przy nim, żeby dało się do niej dopłynąć.
   - **Dźwięki** są w całości syntezowane skryptem (bez cudzych nagrań i
     licencji): efekty akcji, szum wiatru i kujawiak w pętli. Klik podpina się
     sam do każdego przycisku. Głośność muzyki i efektów osobno w "Ustawieniach".
-  - **Samouczek**: dziewięć dymków, które niczego nie blokują i przechodzą
+  - **Samouczek**: dziesięć dymków, które niczego nie blokują i przechodzą
     dalej po wykonaniu zadania; krok bez sensu w danej chwili (np. las, gdy
     nie masz lasu) jest pomijany. Pokazuje się raz.
 
